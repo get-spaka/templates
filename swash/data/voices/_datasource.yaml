@@ -1,0 +1,10 @@
+label: Students' words
+fields:
+  - name: quote
+    kind: text
+    required: true
+  - name: name
+    kind: text
+  - name: lesson
+    kind: text
+order: [june, dev, harriet, ollie]

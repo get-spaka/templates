@@ -1,0 +1,9 @@
+{%- comment -%} The tide over the day: the model's curve, and its highs and lows. {%- endcomment -%}
+<figure class="rounded-box border border-base-300 bg-base-100 p-5">
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-2"><span class="label">The tide today</span><span class="text-[0.875rem]">{% for turn in tide.turns %}{{ turn.kind }} {{ turn.time }}{% unless forloop.last %} · {% endunless %}{% endfor %}</span></figcaption>
+  <svg class="mt-4 block h-20 w-full text-secondary" viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">
+    <path d="{{ tide.path }} L240 60 L0 60 Z" class="fill-secondary/15"/>
+    <path d="{{ tide.path }}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="mt-1 flex justify-between text-[0.75rem] text-base-content/60"><span>Midnight</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>Midnight</span></div>
+</figure>

@@ -1,0 +1,21 @@
+:root {
+  --theme-color-primary: oklch(0.71 0.178 52);
+  --theme-color-primary-content: oklch(0.235 0.045 245);
+  --theme-color-secondary: oklch(0.42 0.11 240);
+  --theme-color-secondary-content: oklch(0.975 0.006 240);
+  --theme-color-accent: oklch(0.5 0.15 45);
+  --theme-color-accent-content: oklch(0.975 0.006 240);
+  --theme-color-neutral: oklch(0.235 0.045 245);
+  --theme-color-neutral-content: oklch(0.955 0.008 240);
+  --theme-color-surface: oklch(0.975 0.006 240);
+  --theme-color-surface-alt: oklch(0.932 0.013 240);
+  --theme-color-border: oklch(0.86 0.016 240);
+  --theme-color-text: oklch(0.235 0.045 245);
+  --theme-font-heading: "Sofia Sans Extra Condensed", "Arial Narrow", "Roboto Condensed", ui-sans-serif, sans-serif;
+  --theme-font-body: "Sofia Sans", "Avenir Next", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --theme-radius: 0.75rem;
+  --theme-radius-field: 2rem;
+  --theme-depth: 0;
+  --theme-size: 0.28125rem;
+  --theme-border: 1px;
+}

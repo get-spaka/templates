@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Book a lesson — Fogline Surf School</title>
+<meta name="description" content="The next two weeks of surf lessons at Linda Mar, with the places left in each: choose a time, say how many of you, and you are booked.">
+<meta property="og:title" content="Book a lesson — Fogline Surf School">
+<meta property="og:description" content="The next two weeks of surf lessons at Linda Mar, with the places left in each: choose a time, say how many of you, and you are booked.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load schedule %}
+{% render 'page-title', label: "Book", title: "Choose a morning. We bring the suit.", line: "Every lesson shows the places it has left. You pay on the beach, and if the sea is wrong on the day we move you for free." %}
+{% render 'timetable', schedule: schedule %}
+{% render 'book-form', schedule: schedule %}
+{% render 'questions' %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

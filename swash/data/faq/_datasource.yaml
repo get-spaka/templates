@@ -1,0 +1,9 @@
+label: Questions
+fields:
+  - name: question
+    kind: text
+    required: true
+  - name: answer
+    kind: text
+    required: true
+order: [cold, swim, bad-day, bring, age, cancel]

@@ -1,0 +1,8 @@
+label: What we bring
+fields:
+  - name: thing
+    kind: text
+    required: true
+  - name: detail
+    kind: text
+order: [suit, board, booties, shower, drinks]

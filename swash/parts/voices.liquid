@@ -1,0 +1,13 @@
+<section class="bg-base-100 text-base-content">
+  <div class="mx-auto max-w-[84rem] px-5 py-20 md:px-8 md:py-28">
+    <p class="label">After the lesson</p>
+    <div class="mt-8 grid gap-x-12 gap-y-14 md:grid-cols-3">
+      {% for voice in data.voices %}
+      <figure class="{% if forloop.first %}md:col-span-3{% endif %}">
+        <blockquote class="heading {% if forloop.first %}text-[clamp(2.5rem,5.5vw,4.5rem)] max-w-[22ch]{% else %}text-[1.875rem] max-w-[24ch]{% endif %} leading-[0.95]">“{{ voice.quote }}”</blockquote>
+        <figcaption class="mt-4 text-[0.9375rem]"><strong>{{ voice.name }}</strong> · {{ voice.lesson }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>

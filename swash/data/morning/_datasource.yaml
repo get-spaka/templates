@@ -1,0 +1,11 @@
+label: Your first morning
+fields:
+  - name: time
+    kind: text
+    required: true
+  - name: step
+    kind: text
+    required: true
+  - name: detail
+    kind: text
+order: [meet, suits, sand, whitewater, rides, tailgate]

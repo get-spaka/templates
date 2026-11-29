@@ -1,0 +1,16 @@
+label: Coaches
+fields:
+  - name: name
+    kind: text
+    required: true
+  - name: role
+    kind: text
+  - name: since
+    label: Coaching since
+    kind: text
+  - name: photo
+    kind: image
+  - name: line
+    label: In a sentence
+    kind: text
+order: [rosa, malia, teo]

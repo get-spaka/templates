@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Today at Linda Mar — Fogline Surf School</title>
+<meta name="description" content="The waves, the wind, the water and the tide at Linda Mar this morning and for the next three days, and the call for first lessons.">
+<meta property="og:title" content="Today at Linda Mar — Fogline Surf School">
+<meta property="og:description" content="The waves, the wind, the water and the tide at Linda Mar this morning and for the next three days, and the call for first lessons.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load conditions %}{% assign spot = data.spot | first %}{% capture label %}Today at {{ spot.beach }}{% endcapture %}
+{% if conditions %}{% capture line %}Updated {{ conditions.updated }}: {{ conditions.waves }} every {{ conditions.period }}, {{ conditions.wind }} {{ conditions.wind_side }}, {{ conditions.water }} in the water.{% endcapture %}{% render 'page-title', label: label, title: conditions.call, line: line %}{% else %}{% capture title %}We make the call at {{ spot.call_time }}.{% endcapture %}{% render 'page-title', label: label, title: title, line: "The forecast is on its way. Until it comes, the coach in the parking lot has the last word, as always." %}{% endif %}
+{% render 'today', conditions: conditions %}
+{% render 'how-we-call', conditions: conditions %}
+{% render 'forecast', conditions: conditions %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

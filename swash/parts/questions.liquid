@@ -1,0 +1,17 @@
+<section class="relative bg-base-200 text-base-content">
+  {% render 'swell', class: 'text-base-200 absolute -top-[1.9rem] inset-x-0' %}
+  <div class="mx-auto grid max-w-[84rem] gap-10 px-5 py-20 md:grid-cols-[1fr_2fr] md:px-8 md:py-28">
+    <div>
+      <p class="label">Questions</p>
+      <h2 class="mt-3 text-[clamp(2.5rem,5vw,4rem)]">What people ask before the first one.</h2>
+    </div>
+    <div class="divide-y divide-base-300 border-y border-base-300">
+      {% for item in data.faq %}
+      <details class="group py-5" {% if forloop.first %}open{% endif %}>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-[1.25rem] font-semibold">{{ item.question }}<span class="text-primary transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+        <p class="mt-3 max-w-prose text-base-content/85">{{ item.answer }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

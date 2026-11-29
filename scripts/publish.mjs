@@ -19633,6 +19633,23 @@ function registerDateFilters(liquid) {
 }
 /** A server module's name: its file's, server/<name>.ts or .js. */
 const MODULE_NAME = /^[a-z0-9][\w-]*$/i;
+/** The files a module may be, by preference when two share a name. */
+const MODULE_EXTENSIONS = [
+	".ts",
+	".mts",
+	".js",
+	".mjs"
+];
+/** The server modules among the names of server/'s files, by name: weather.ts is `weather`. */
+function modulesAmong(files) {
+	const found = {};
+	for (const extension of MODULE_EXTENSIONS) for (const file of [...files].sort()) {
+		if (!file.endsWith(extension) || file.endsWith(`.d${extension}`) || /\.test\.[mc]?[jt]s$/.test(file)) continue;
+		const name = file.slice(0, -extension.length);
+		if (MODULE_NAME.test(name) && !Object.hasOwn(found, name)) found[name] = file;
+	}
+	return found;
+}
 /** At most `limit` requests per visitor and module in a window, kept in memory (Q532). */
 var VisitorLimiter = class {
 	limit;
@@ -20708,6 +20725,7 @@ const TEMPLATE_ENTRIES = /* @__PURE__ */ new Set([
 	"media",
 	"fonts",
 	"scripts",
+	"server",
 	"styles",
 	"package.json",
 	"pnpm-lock.yaml",
@@ -20926,13 +20944,16 @@ async function checkTemplate(files, { finished = false } = {}) {
 		}
 		for (const address of moduleSpecifiers(src).filter((s) => /^[a-z][a-z0-9+.-]*:/i.test(s))) errors.push(`${path}: ${address} is imported from an address: list the package in package.json and import it by its name.`);
 	}
+	const server = serverModules(files, declared, imported, errors, warnings);
+	if (Object.keys(server).length && olderVersion(manifest.app ?? "0.0.0", "0.2.0")) errors.push(`server/: server modules need Spaka ${PACKAGES_APP} or later: add "app": "${PACKAGES_APP}" to template.json.`);
 	for (const name of declared.keys()) if (!imported.has(name)) warnings.push(`package.json lists ${name}, which no script imports: remove it.`);
 	const source = textSource(files);
 	const tests = textSource(files, `${TEST_RECORDS_DIR}/`);
 	const runtime = new Runtime(source, {
 		repair: false,
 		trace: false,
-		testRecords: tests
+		testRecords: tests,
+		server: silentServer(server)
 	});
 	const routes = runtime.routes();
 	for (const { route, file } of routes) {
@@ -21035,7 +21056,8 @@ async function checkTemplate(files, { finished = false } = {}) {
 		}, {
 			repair: false,
 			trace: false,
-			testRecords: tests
+			testRecords: tests,
+			server: silentServer(server)
 		});
 		for (const note of (await checking.renderRoute("/spaka-block-check")).notes) errors.push(`${BLOCKS}/${b.kind}/${b.id}, dropped into a page: ${note.note}`);
 	}
@@ -21107,6 +21129,60 @@ function changelogProblems(text, version) {
 * pnpm wrote for them. The packages it lists, by name and version; the
 * problems go into `errors`.
 */
+/** The exports a server module has, read from its text: `export async function load`, `export const route = …`. */
+const MODULE_EXPORT = /\bexport\s+(?:async\s+)?(?:function\s*\*?\s*|(?:const|let|var)\s+)(load|action|route)\b/g;
+/**
+* A template's server modules (Q511), by name with the kinds they export;
+* their imports checked as a script's are, a package they import counting as
+* one the template uses, and each file of their own imported with its
+* extension, as Spaka runs TypeScript as it is.
+*/
+function serverModules(files, declared, imported, errors, warnings) {
+	const inServer = [...files.keys()].filter((p) => p.startsWith("server/"));
+	const sources = inServer.filter((p) => /\.(?:m?[jt]s)$/.test(p));
+	for (const path of inServer) if (!sources.includes(path) && !/^server\/migrations\/[^/]+\.sql$/.test(path)) warnings.push(`${path}: server/ holds modules (.ts, .js) and migrations (migrations/*.sql) only.`);
+	for (const path of sources) {
+		const src = files.get(path).toString("utf8");
+		for (const specifier of moduleSpecifiers(src)) {
+			if (/^node:/.test(specifier)) continue;
+			if (/^[a-z][a-z0-9+.-]*:/i.test(specifier)) errors.push(`${path}: ${specifier} is imported from an address: list the package in package.json and import it by its name.`);
+			else if (/^\.\.?\//.test(specifier)) {
+				if (!/\.(?:m?[jt]s|json)$/.test(specifier)) errors.push(`${path} imports "${specifier}" without its extension: write "${specifier}.ts" (or .js).`);
+			} else {
+				const named = specifierPackage(specifier);
+				if (!named) errors.push(`${path}: "${specifier}" is not the name of a package, nor a path inside one.`);
+				else if (!declared.has(named.name)) errors.push(`${path} imports ${named.name}, which package.json does not list.`);
+				else imported.add(named.name);
+			}
+		}
+	}
+	const modules = {};
+	for (const [name, file] of Object.entries(modulesAmong(sources.filter((p) => !p.slice(7).includes("/")).map((p) => p.slice(7))))) {
+		const src = files.get(`server/${file}`).toString("utf8");
+		modules[name] = [...new Set([...src.matchAll(MODULE_EXPORT)].map((m) => m[1]))];
+	}
+	return modules;
+}
+/** Server modules that answer nothing, as when the service a load calls does not answer. */
+function silentServer(modules) {
+	const needed = (name, kind) => {
+		const kinds = Object.hasOwn(modules, name) ? modules[name] : void 0;
+		if (!kinds) throw new Error(`there is no server module named ${name} (server/${name}.ts or .js)`);
+		if (!kinds.includes(kind)) throw new Error(`server/${name} exports no ${kind} function`);
+	};
+	return {
+		kinds: async (name) => Object.hasOwn(modules, name) ? modules[name] : void 0,
+		load: async (name) => needed(name, "load"),
+		action: async (name) => {
+			needed(name, "action");
+			return { problems: ["server modules do not run in the checks"] };
+		},
+		route: async (name) => {
+			needed(name, "route");
+			return new Response("server modules do not run in the checks", { status: 503 });
+		}
+	};
+}
 function packagesProblems(files, errors) {
 	const declared = /* @__PURE__ */ new Map();
 	const manifest = files.get("package.json")?.toString("utf8");

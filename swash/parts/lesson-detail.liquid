@@ -1,0 +1,17 @@
+{%- comment -%} A lesson's own page below its title: its picture, what you learn, the facts, the story, and its next times. {%- endcomment -%}
+<section class="bg-base-100 text-base-content">
+  <div class="mx-auto grid max-w-[84rem] gap-12 px-5 py-16 md:grid-cols-[1.1fr_1fr] md:px-8 md:py-24">
+    <figure class="relative min-h-[22rem] overflow-hidden rounded-box md:min-h-[32rem]"><img src="{{ lesson.cover }}" class="absolute inset-0 size-full object-cover"></figure>
+    <div>
+      <dl class="grid grid-cols-2 gap-5 border-b border-base-300 pb-8">
+        <div><dt class="label">How long</dt><dd class="mt-1 text-[1.125rem]">{{ lesson.length }}</dd></div>
+        <div><dt class="label">Group</dt><dd class="mt-1 text-[1.125rem]">{{ lesson.group }}</dd></div>
+        <div><dt class="label">Ages</dt><dd class="mt-1 text-[1.125rem]">{{ lesson.ages }}</dd></div>
+        <div><dt class="label">From</dt><dd class="mt-1 heading text-[2.5rem] leading-none">{{ lesson.price }}</dd></div>
+      </dl>
+      <h2 class="mt-8 text-[2.5rem] leading-none">What you learn</h2>
+      <ul class="mt-4 grid gap-3 text-[1.0625rem]">{% for item in lesson.learn %}<li class="tick">{{ item }}</li>{% endfor %}</ul>
+      <div class="mt-8 grid max-w-prose gap-4 text-[1.0625rem]">{{ lesson.body }}</div>
+    </div>
+  </div>
+</section>

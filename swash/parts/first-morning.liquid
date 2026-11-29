@@ -1,0 +1,20 @@
+{%- comment -%} A first lesson hour by hour, from the morning datasource, beside a picture of the beach. {%- endcomment -%}
+<section class="bg-base-100 text-base-content">
+  <div class="mx-auto grid max-w-[84rem] gap-12 px-5 py-20 md:grid-cols-[1.15fr_1fr] md:px-8 md:py-28">
+    <div>
+      <p class="label">Your first morning</p>
+      <h2 class="mt-3 max-w-[14ch] text-[clamp(2.75rem,6vw,4.75rem)]">Standing up by nine fifteen.</h2>
+      <ol class="morning mt-10">
+        {% for step in data.morning %}
+        <li class="morning-step">
+          <span class="morning-time">{{ step.time }}</span>
+          <div><h3 class="text-[1.75rem] leading-none">{{ step.step }}</h3><p class="mt-1 text-base-content/80">{{ step.detail }}</p></div>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <figure class="relative min-h-[24rem] overflow-hidden rounded-box">
+      <img src="/media/boards-on-sand.jpg" class="absolute inset-0 size-full object-cover" loading="lazy">
+    </figure>
+  </div>
+</section>

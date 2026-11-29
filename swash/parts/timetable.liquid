@@ -1,0 +1,32 @@
+{%- comment -%} The days ahead (schedule.days), each with its lessons and their places left; a lesson leads to the form with it chosen. Without schedule, the week as it repeats. {%- endcomment -%}
+<section class="bg-base-100 text-base-content" id="timetable">
+  <div class="mx-auto max-w-[84rem] px-5 py-16 md:px-8 md:py-24">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="label">The next two weeks</p>
+        <h2 class="mt-3 text-[clamp(2.5rem,5vw,4rem)]">Pick a morning.</h2>
+      </div>
+      <a href="/_server/calendar" class="btn btn-outline">Subscribe to the timetable</a>
+    </div>
+    {% if schedule.days.size > 0 %}
+    <div class="days mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% for day in schedule.days %}
+      <div class="rounded-box border border-base-300 bg-base-200 p-5">
+        <h3 class="text-[1.875rem] leading-none">{{ day.day }}</h3>
+        <ul class="mt-4 grid gap-2">
+          {% for slot in day.slots %}
+          <li>{% if slot.full %}<span class="slot-chip slot-chip-full"><span>{{ slot.time_label }} · {{ slot.title }}</span><span>Full</span></span>{% else %}<a href="?slot={{ slot.key }}#book" class="slot-chip {% if slot.few %}slot-chip-few{% endif %}" data-slot="{{ slot.key }}"><span>{{ slot.time_label }} · {{ slot.title }}</span><span class="whitespace-nowrap">{{ slot.left }} left</span></a>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="days mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% for session in data.sessions %}{% unless session.from %}{% assign lesson = data.lessons | where: "id", session.lesson | first %}
+      <div class="rounded-box border border-base-300 bg-base-200 p-5"><h3 class="text-[1.875rem] leading-none capitalize">{{ session.day }}s</h3><p class="mt-3">{{ session.time }} · {{ lesson.title }}</p><p class="text-base-content/70">{{ session.places }} places</p></div>
+      {% endunless %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>

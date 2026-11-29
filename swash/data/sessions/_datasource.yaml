@@ -1,0 +1,31 @@
+label: Timetable
+fields:
+  - name: lesson
+    label: Lesson (its record's name, as in Lessons)
+    kind: text
+    required: true
+  - name: day
+    label: Day
+    kind: choice
+    required: true
+    choices: [monday, tuesday, wednesday, thursday, friday, saturday, sunday, weekdays, weekends]
+  - name: time
+    label: Start, as 08:30
+    kind: text
+    required: true
+  - name: minutes
+    label: Length in minutes
+    kind: number
+  - name: places
+    label: Places
+    kind: number
+    required: true
+  - name: coach
+    label: Coaches
+    kind: text
+  - name: from
+    label: Runs from
+    kind: date
+  - name: until
+    label: Runs until
+    kind: date

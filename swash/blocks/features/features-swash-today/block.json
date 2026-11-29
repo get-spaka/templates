@@ -1,0 +1,9 @@
+{
+  "name": "Swash today's sea",
+  "kind": "features",
+  "source": "spaka",
+  "description": "Today's sea in a band: the call, four figures, the tide's curve and a link to the whole report; without conditions, how the school makes the call.",
+  "tags": ["features", "conditions", "forecast", "tide", "surf"],
+  "mood": ["practical", "bright"],
+  "synonyms": ["conditions", "today's waves", "surf report", "weather", "conditions du jour", "météo", "marée"]
+}

@@ -1,0 +1,27 @@
+{% assign spot = data.spot | first %}
+<footer class="relative bg-secondary text-secondary-content">
+  {% render 'swell', class: 'text-secondary absolute -top-[1.9rem] inset-x-0' %}
+  <div class="mx-auto grid max-w-[84rem] gap-12 px-5 pt-20 pb-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
+    <div>
+      <p class="heading text-[3.5rem] leading-[0.9] md:text-[4.5rem]">See you<br>in the water.</p>
+      <a href="/book" class="btn btn-primary mt-8">Book a lesson</a>
+    </div>
+    <div>
+      <h2 class="label">Where we meet</h2>
+      <p class="mt-3 max-w-[22rem]">{{ spot.address }}</p>
+      <p class="mt-3">The orange van, from 7:45 on lesson days.</p>
+    </div>
+    <div>
+      <h2 class="label">Ask us</h2>
+      <p class="mt-3"><a class="link link-hover" href="tel:{{ spot.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ spot.phone }}</a></p>
+      <p><a class="link link-hover" href="mailto:{{ spot.email }}">{{ spot.email }}</a></p>
+      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+        {% for item in data.navigation %}{% if item.place == "both" or item.place == "footer" or item.place == "social" %}<li><a class="link link-hover" href="{{ item.href }}">{{ item.label }}</a></li>{% endif %}{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="mx-auto flex max-w-[84rem] flex-wrap justify-between gap-3 border-t border-secondary-content/20 px-5 py-6 text-[0.875rem] text-secondary-content/80 md:px-8">
+    <p>© {{ "now" | date: "%Y" }} {{ spot.school }}, {{ spot.town }}. Permitted to teach at {{ spot.beach }}.</p>
+    <p>Sea and weather data by <a class="link" href="https://open-meteo.com/">Open-Meteo.com</a> (<a class="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+  </div>
+</footer>

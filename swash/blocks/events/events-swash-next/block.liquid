@@ -1,0 +1,36 @@
+{% load schedule next: 5 %}
+<section class="relative bg-secondary text-secondary-content">
+  {% render 'swell', class: 'text-secondary absolute -top-[1.9rem] inset-x-0' %}
+  <div class="mx-auto grid max-w-[84rem] gap-12 px-5 py-20 md:grid-cols-[1fr_1.6fr] md:px-8 md:py-28">
+    <div>
+      <p class="label">{{ label | default: "Coming up" }}</p>
+      <h2 class="mt-3 text-[clamp(2.75rem,6vw,4.75rem)]">{{ title | default: "Places this week." }}</h2>
+      <p class="mt-5 max-w-[26rem] text-[1.0625rem] text-secondary-content/85">Eight places in each First Waves, six in Green Waves. When a lesson is full it says so, and the next one is a few days away.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/book" class="btn btn-primary">Book a lesson</a>
+        <a href="/_server/calendar" class="btn btn-ghost border-secondary-content/40">Add the timetable to your calendar</a>
+      </div>
+    </div>
+    {% if schedule.next.size > 0 %}
+    <ul class="slots grid content-start">
+      {% for slot in schedule.next %}
+      <li><a href="/book?slot={{ slot.key }}" class="slot">
+        <span class="slot-when"><span class="heading text-[1.75rem] leading-none">{{ slot.day }}</span><span>{{ slot.time_label }}</span></span>
+        <span class="slot-what"><strong>{{ slot.title }}</strong><span class="text-secondary-content/75">{{ slot.coach }}</span></span>
+        <span class="slot-left {% if slot.few %}slot-few{% endif %}"><span data-places="{{ slot.left }}">{{ slot.left }}</span> of {{ slot.places }} left</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <ul class="slots grid content-start">
+      {% for session in data.sessions %}{% unless session.from %}{% assign lesson = data.lessons | where: "id", session.lesson | first %}
+      <li><a href="/book" class="slot">
+        <span class="slot-when"><span class="heading text-[1.75rem] leading-none capitalize">{{ session.day }}s</span><span>{{ session.time }}</span></span>
+        <span class="slot-what"><strong>{{ lesson.title }}</strong><span class="text-secondary-content/75">{{ session.coach }}</span></span>
+        <span class="slot-left">{{ session.places }} places</span>
+      </a></li>
+      {% endunless %}{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
