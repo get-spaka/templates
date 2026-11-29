@@ -20,9 +20,17 @@ node scripts/release.mjs . dist v0-local [previous catalogue.json, a path or an 
 
 The CI gives it the latest release's catalogue, so that the earlier versions an older app takes are kept; this repository's first release, v16, has none before it.
 
+## Pull requests
+
+Each pull request runs `.github/workflows/check.yml`: every template whose files it changes (its `CHANGELOG.md` aside) has a new `version` in `template.json`, not published yet, an entry for it in `CHANGELOG.md`, and passes the checks of a finished template, its packages checked online (Q560). A template removed leaves the catalogue at the next publish. Locally, with Node 24 or later and nothing installed:
+
+```sh
+node scripts/publish.mjs . --changed-since origin/main
+```
+
 ## Making one
 
-Spaka's own repository has this one as a submodule, with the commands that check a template, photograph its pages and find its images, and the skill its agents follow to make one. `scripts/release.mjs` is the app's own checks, bundled there: it is not edited here.
+Spaka's own repository has this one as a submodule, with the commands that check a template, photograph its pages and find its images, and the skill its agents follow to make one. `scripts/release.mjs` and `scripts/publish.mjs` are the app's own checks, bundled there: they are not edited here.
 
 ## Lint
 
