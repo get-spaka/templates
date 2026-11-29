@@ -4,8 +4,10 @@ Each version of this template, the newest first: what it changes.
 
 ## 1.1.1
 
-Its styles pass the lint with no warning: the terms' keys and the printed sheet's own sizes reordered, a repeated selector removed, and the two warnings that are meant (a list's points, the printed reveal) said so. Its look unchanged.
+- style: its styles pass the lint with no warning: the terms' keys and the printed sheet's sizes reordered, its look unchanged.
+- refactor: `body > footer` removed from the print rules, which `footer` covers.
+- docs: the two warnings that are meant say why: a sheet's points are never in `.prose-cursus`; print's `!important` beats `scripts/reveal.js`'s inline styles.
 
 ## 1.1.0
 
-As published in release v17, the first on packages.
+- feat: as published in release v17, the first on packages.
