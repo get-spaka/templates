@@ -39895,7 +39895,7 @@ async function publishMain(args, env = process.env) {
 		const online = empty ? {
 			format: 2,
 			templates: []
-		} : await readOnline(catalogue);
+		} : r2 && !value("--catalogue") ? await readFromBucket(bucket, { missingIsEmpty: release !== void 0 }) : await readOnline(catalogue, { missingIsEmpty: release !== void 0 });
 		if (empty) console.warn("! --empty: every template is published, as if none were.");
 		const plan = release ? await planFromRelease(await readRelease(release), releasesOf(release), online) : await planPublish(resolve(root), online, options);
 		report(plan);
@@ -39968,8 +39968,9 @@ async function checkChanged(root, since, online, options) {
 }
 /**
 * The published catalogue; without it nothing is published, lest a version be
-* sent again over itself. A pull request's check, which sends nothing, takes
-* a catalogue not published yet for an empty one.
+* sent again over itself. A pull request's check, which sends nothing, and
+* the first publish, taking up a release, take a catalogue not published yet
+* (a 404, never another error) for an empty one.
 */
 async function readOnline(from, { missingIsEmpty = false } = {}) {
 	let text;
@@ -39987,6 +39988,23 @@ async function readOnline(from, { missingIsEmpty = false } = {}) {
 	} else text = readFileSync(from, "utf8");
 	const catalogue = parsePublished(text);
 	if (!catalogue) throw new Error(`The published catalogue is of a format this script does not read: ${from}`);
+	return catalogue;
+}
+/** The catalogue as the bucket holds it now. */
+async function readFromBucket(bucket, { missingIsEmpty = false } = {}) {
+	const bytes = await bucket.get(CATALOGUE_FILE);
+	if (!bytes) {
+		if (missingIsEmpty) {
+			console.warn("! The bucket holds no catalogue yet: this is the first publish.");
+			return {
+				format: 2,
+				templates: []
+			};
+		}
+		throw new Error("The bucket holds no catalogue.json: take up a release first (--from-release), or --empty.");
+	}
+	const catalogue = parsePublished(bytes.toString("utf8"));
+	if (!catalogue) throw new Error("The bucket's catalogue.json is of a format this script does not read.");
 	return catalogue;
 }
 /** A GitHub release's catalogue (format 1). */

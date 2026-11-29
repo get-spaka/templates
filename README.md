@@ -2,23 +2,22 @@
 
 The templates a new website starts from in Spaka, one folder each, in the format described in [`FORMAT.md`](FORMAT.md). This repository is their only source.
 
-## Releases
+## Publishing
 
-Each tag `v*` builds a release from these sources (`.github/workflows/release.yml`): every template is checked as a finished one, then the release gets
+The templates are published one by one to `https://templates.spaka.app`, a Cloudflare R2 bucket (Q560, ADR 0016 in Spaka's repository). Each push to main runs `.github/workflows/publish.yml`: every template version main has and the published catalogue lacks is checked as a finished template, then sent into a folder of its own, written once and never overwritten:
 
-- `catalogue.json`: each template's manifest, its `.zip`'s name, sha256 and size, and its pictures; and under `earlier`, the earlier versions an older app still needs (a template that says `"app"`, the oldest app version it needs), each with the release that holds its files, carried forward from the previous release's catalogue;
-- each template's cover and hover sequence;
-- one `.zip` per template, without its pictures.
+- `templates/<id>/<version>/template.zip`: the template, without its cover, hover or `CHANGELOG.md`;
+- `templates/<id>/<version>/cover.webp` and `hover.webp`, which the app shows before it downloads the template.
 
-The Spaka app ships a copy of the catalogue and the pictures, reads the latest release's catalogue when it starts, and downloads a template's `.zip`, checked against its sha256, when someone views it large or chooses it. Nothing built is committed: the release is built here, on each tag. A template that changes gets a higher `version` in its `template.json`, so that the app downloads it again.
+Then `catalogue.json`, last: every published version of the templates main has, each with its manifest, its `.zip`'s path, sha256 and size, and its pictures. Merging a template publishes it alone. A template whose folder leaves main leaves the catalogue; its files stay, until deleted on purpose. The Spaka app ships a copy of the catalogue and the pictures, reads the catalogue when it starts, takes each template's newest version it can open (a template says the oldest app it needs in `"app"`), and downloads its `.zip`, checked against its sha256, when someone views it large or chooses it.
 
-To build a release locally, with Node 24 or later and nothing installed:
+The workflow runs in the `publish` environment, open to main alone, which holds the bucket's token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) and its name (`R2_BUCKET`). A bucket lock on `templates/` keeps any version from being overwritten or deleted, even with that token. Run by hand with a release's `catalogue.json`, the workflow first takes up that release's files as they are: the first publish took up v17 and the earlier versions it kept. Releases v16 and v17 stay on GitHub; there are no more releases.
+
+To see what would be published, with Node 24 or later and nothing installed:
 
 ```sh
-node scripts/release.mjs . dist v0-local [previous catalogue.json, a path or an address]
+node scripts/publish.mjs . --to dist
 ```
-
-The CI gives it the latest release's catalogue, so that the earlier versions an older app takes are kept; this repository's first release, v16, has none before it.
 
 ## Pull requests
 
