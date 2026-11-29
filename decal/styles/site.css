@@ -157,6 +157,7 @@
     }
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: the bays' corners and white lines are set in this order on purpose: each later rule sets what the earlier ones leave, and where both meet, a rule of its own decides (the last bay's back line). */
   /* ---- The parking row: the week from above, bays on a band of asphalt. ---- */
   .lot {
     position: relative;
@@ -412,6 +413,7 @@
     .bays-bottom .bay:last-child .bay-asphalt {
       border-bottom-right-radius: var(--radius-box);
     }
+    /* biome-ignore-end lint/style/noDescendingSpecificity: the bays end here. */
     .lane {
       display: block;
       height: 4.5rem;
