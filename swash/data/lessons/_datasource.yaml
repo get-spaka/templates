@@ -1,0 +1,39 @@
+label: Lessons
+fields:
+  - name: title
+    label: Name
+    kind: text
+    required: true
+  - name: level
+    label: Level
+    kind: choice
+    choices: [first waves, green waves, the lineup, kids]
+  - name: step
+    label: Step on the ladder (1 to 3)
+    kind: number
+  - name: summary
+    label: In a sentence
+    kind: text
+  - name: length
+    label: How long
+    kind: text
+  - name: group
+    label: Group
+    kind: text
+  - name: ages
+    label: Ages
+    kind: text
+  - name: price
+    label: Price from
+    kind: text
+  - name: learn
+    label: What you learn
+    kind: list
+  - name: cover
+    label: Picture
+    kind: image
+  - name: body
+    label: About the lesson
+    kind: markdown
+body: body
+order: [first-waves, green-waves, private, groms-camp]

@@ -1,0 +1,25 @@
+{
+  "id": "swash",
+  "version": "1.0.0",
+  "name": "Swash",
+  "description": "A beginners' surf school that reads today's sea: the opening says whether it is a good morning for a first lesson from the real swell and wind, every lesson time shows the places left, and a booking takes two fields.",
+  "category": "business",
+  "tags": [
+    "surf school",
+    "surf lessons",
+    "surf camp",
+    "water sports",
+    "beach",
+    "booking",
+    "lesson schedule",
+    "conditions",
+    "swell forecast",
+    "kids camp"
+  ],
+  "author": {
+    "name": "Spaka",
+    "url": "https://spaka.app"
+  },
+  "licence": "MIT",
+  "app": "0.2.0"
+}

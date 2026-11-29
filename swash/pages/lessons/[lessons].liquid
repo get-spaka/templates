@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>{{ record.title }} — Fogline Surf School</title>
+<meta name="description" content="{{ record.summary }}">
+<meta property="og:title" content="{{ record.title }} — Fogline Surf School">
+<meta property="og:description" content="{{ record.summary }}">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load schedule lesson: record.id, next: 4 %}
+<section class="relative bg-primary text-primary-content">
+  <div class="mx-auto max-w-[84rem] px-5 pt-10 pb-20 md:px-8 md:pt-14 md:pb-24">
+    <p><a href="/lessons" class="font-semibold underline underline-offset-4">All the lessons</a></p>
+    <p class="label mt-10">{{ record.level }}</p>
+    <h1 class="call mt-3 text-[clamp(3.5rem,10vw,8rem)]">{{ record.title }}.</h1>
+    <p class="mt-6 max-w-[38rem] text-[1.1875rem]">{{ record.summary }}</p>
+    <a href="/book{% if schedule.first %}?slot={{ schedule.first.key }}{% endif %}#book" class="btn btn-neutral mt-8">Book {{ record.title }}</a>
+  </div>
+</section>
+{% render 'lesson-detail', lesson: record %}
+{% if schedule.next.size > 0 %}{% render 'next-lessons', schedule: schedule, label: "Next times", title: "When it runs next." %}{% endif %}
+{% render 'questions' %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

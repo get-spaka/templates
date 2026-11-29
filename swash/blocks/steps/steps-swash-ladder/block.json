@@ -1,0 +1,9 @@
+{
+  "name": "Swash ladder",
+  "kind": "steps",
+  "source": "spaka",
+  "description": "Three levels as steps that rise to the right and climb into view, each with where you are, what you learn and its lesson's price from.",
+  "tags": ["steps", "levels", "lessons", "progression"],
+  "mood": ["bright", "sporty"],
+  "synonyms": ["levels", "ladder", "progression", "from beginner", "niveaux", "échelle", "progression"]
+}

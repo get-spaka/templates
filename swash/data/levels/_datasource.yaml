@@ -1,0 +1,14 @@
+label: The ladder
+fields:
+  - name: name
+    kind: text
+    required: true
+  - name: you
+    label: Where you are
+    kind: text
+  - name: lesson
+    label: The lesson for it (its record's name)
+    kind: text
+  - name: skills
+    kind: list
+order: [whitewater, green, lineup]

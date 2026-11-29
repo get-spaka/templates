@@ -1,0 +1,8 @@
+{%- comment -%} The first screen of a page that is not the home page: a label, a headline in the display face, a line, on the buoy orange. {%- endcomment -%}
+<section class="relative bg-primary text-primary-content">
+  <div class="mx-auto max-w-[84rem] px-5 pt-16 pb-20 md:px-8 md:pt-24 md:pb-28">
+    <p class="label">{{ label }}</p>
+    <h1 class="call mt-4 max-w-[18ch] text-[clamp(3.25rem,9vw,7rem)]">{{ title }}</h1>
+    {% if line %}<p class="mt-6 max-w-[38rem] text-[1.1875rem]">{{ line }}</p>{% endif %}
+  </div>
+</section>

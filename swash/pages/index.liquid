@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Fogline Surf School — Surf lessons at Linda Mar, Pacifica</title>
+<meta name="description" content="Two-hour surf lessons for first-timers at Linda Mar Beach in Pacifica, in 4/3 wetsuits and on soft-top boards, with today's waves and the places left in every lesson.">
+<meta property="og:title" content="Fogline Surf School — Surf lessons at Linda Mar, Pacifica">
+<meta property="og:description" content="Two-hour surf lessons for first-timers at Linda Mar Beach in Pacifica, in 4/3 wetsuits and on soft-top boards, with today's waves and the places left in every lesson.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load conditions %}{% load schedule next: 5 %}
+{% render 'hero', conditions: conditions, schedule: schedule %}
+{% render 'today', conditions: conditions %}
+{% render 'ladder' %}
+{% render 'next-lessons', schedule: schedule %}
+{% render 'first-morning' %}
+{% render 'included' %}
+{% render 'voices' %}
+{% render 'questions' %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

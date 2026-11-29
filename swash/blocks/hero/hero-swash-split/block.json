@@ -1,0 +1,17 @@
+{
+  "name": "Swash split opening",
+  "kind": "hero",
+  "source": "spaka",
+  "description": "A split screen: a lesson in the whitewater beside a buoy-orange panel with today's call read from the sea, its four figures and the next lesson with its places left, the seam between them today's swell.",
+  "tags": ["hero", "split screen", "conditions", "booking", "surf"],
+  "mood": ["bright", "bold"],
+  "synonyms": [
+    "split hero",
+    "today's call",
+    "surf report hero",
+    "conditions hero",
+    "en-tête partagé",
+    "appel du jour",
+    "accroche"
+  ]
+}

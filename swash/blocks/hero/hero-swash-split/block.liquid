@@ -1,0 +1,32 @@
+{% load conditions %}{% load schedule next: 1 %}
+{% assign spot = data.spot | first %}
+<section class="hero-split relative grid overflow-hidden bg-primary text-primary-content md:min-h-[min(46rem,calc(100dvh-4.5rem))] md:grid-cols-[1.08fr_1fr]">
+  <figure class="relative min-h-[19rem] sm:min-h-[26rem] md:min-h-0">
+    <img src="/media/hero-whitewater.jpg" class="absolute inset-0 size-full object-cover" fetchpriority="high">
+    <figcaption class="absolute bottom-4 left-4 rounded-full bg-neutral/75 px-3 py-1 text-[0.8125rem] text-neutral-content md:bottom-6 md:left-6">First Waves, a Saturday at 8:30</figcaption>
+  </figure>
+  <div class="relative flex flex-col gap-7 px-5 pt-12 pb-10 sm:px-8 md:py-14 md:pr-10 md:pl-14 lg:pl-20">
+    {% render 'seam' %}
+    <p class="label">Today at {{ spot.beach }}{% if conditions %} · {{ conditions.updated }}{% endif %}</p>
+    <h1 class="call text-[clamp(3.25rem,10vw,7.5rem)]">{% if conditions %}{{ conditions.call }}{% else %}{{ spot.promise }}{% endif %}</h1>
+    {% if conditions %}
+    <dl class="figures">
+      <div><dt>Waves</dt><dd>{{ conditions.waves }}</dd></div>
+      <div><dt>Every</dt><dd>{{ conditions.period }}</dd></div>
+      <div><dt>Wind</dt><dd>{{ conditions.wind }} <span class="whitespace-nowrap">{{ conditions.wind_side }}</span></dd></div>
+      <div><dt>Water</dt><dd>{{ conditions.water }}</dd></div>
+    </dl>
+    {% else %}
+    <p class="max-w-[30rem] text-[1.125rem]">Two-hour lessons for people who have never stood on a board, in 4/3 suits and on soft-tops, every week of the year. We make the call at {{ spot.call_time }} every morning.</p>
+    {% endif %}
+    <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-primary-content/25 pt-6">
+      {% if schedule.first %}
+      <p class="text-[1.0625rem]">Next: <strong>{{ schedule.first.title }}</strong>, {{ schedule.first.day }} at {{ schedule.first.time_label }} · <strong class="whitespace-nowrap">{{ schedule.first.left }} {% if schedule.first.left == 1 %}place{% else %}places{% endif %} left</strong></p>
+      {% else %}
+      <p class="text-[1.0625rem]">Lessons every weekend, and on weekday mornings.</p>
+      {% endif %}
+      <a href="/book{% if schedule.first %}?slot={{ schedule.first.key }}{% endif %}" class="btn btn-neutral whitespace-nowrap">Book a lesson</a>
+    </div>
+    {% if conditions %}<p class="text-[0.75rem] text-primary-content/75">Sea and weather data by <a class="underline" href="https://open-meteo.com/">Open-Meteo.com</a></p>{% endif %}
+  </div>
+</section>

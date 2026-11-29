@@ -1,0 +1,17 @@
+{
+  "name": "Swash next lessons",
+  "kind": "events",
+  "source": "spaka",
+  "description": "The next lessons with their places left on the Pacific's blue, each leading to the booking form; without the timetable, the week as it repeats.",
+  "tags": ["events", "schedule", "timetable", "booking", "places left"],
+  "mood": ["practical", "bold"],
+  "synonyms": [
+    "next lessons",
+    "timetable",
+    "schedule",
+    "places left",
+    "prochains cours",
+    "horaires",
+    "places restantes"
+  ]
+}

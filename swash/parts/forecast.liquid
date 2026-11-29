@@ -1,0 +1,28 @@
+{%- comment -%} The day by three hours and the three days after, from conditions.hours and conditions.days. {%- endcomment -%}
+{% if conditions %}
+<section class="bg-base-100 text-base-content">
+  <div class="mx-auto max-w-[84rem] px-5 py-16 md:px-8 md:py-24">
+    <p class="label">Today, hour by hour</p>
+    <div class="mt-6 overflow-x-auto">
+      <table class="forecast w-full min-w-[34rem]">
+        <thead><tr><th>Time</th><th>Waves</th><th>Every</th><th>Wind</th><th>Surface</th></tr></thead>
+        <tbody>
+          {% for hour in conditions.hours %}<tr><td class="heading text-[1.5rem]">{{ hour.time }}</td><td>{{ hour.waves }}</td><td>{{ hour.period }}</td><td>{{ hour.wind }}</td><td>{{ hour.surface }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="label mt-16">The next three days</p>
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      {% for day in conditions.days %}
+      <article class="rounded-box border border-base-300 bg-base-200 p-6">
+        <h2 class="text-[2.25rem] leading-none">{{ day.day }}</h2>
+        <p class="mt-3 heading text-[3rem] leading-none text-accent">{{ day.waves }}</p>
+        <p class="mt-2">Every {{ day.period }} · {{ day.wind }}</p>
+        <p class="mt-4 border-t border-base-300 pt-4 font-semibold">{{ day.verdict }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="mt-8 text-[0.8125rem] text-base-content/70">Updated {{ conditions.updated }}, every half hour. Sea and weather data by <a class="link" href="https://open-meteo.com/">Open-Meteo.com</a>, under <a class="link" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. A forecast, not a promise: the coach on the beach has the last word.</p>
+  </div>
+</section>
+{% endif %}

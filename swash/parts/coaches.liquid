@@ -1,0 +1,16 @@
+<section class="bg-base-100 text-base-content">
+  <div class="mx-auto max-w-[84rem] px-5 py-20 md:px-8 md:py-28">
+    <p class="label">The coaches</p>
+    <h2 class="mt-3 max-w-[18ch] text-[clamp(2.75rem,6vw,4.75rem)]">Three people who grew up in cold water.</h2>
+    <ul class="mt-12 grid gap-8 md:grid-cols-3">
+      {% for coach in data.coaches %}
+      <li>
+        <figure class="relative aspect-[4/5] overflow-hidden rounded-box bg-base-200"><img src="{{ coach.photo }}" class="absolute inset-0 size-full object-cover" loading="lazy"></figure>
+        <h3 class="mt-5 text-[2.25rem] leading-none">{{ coach.name }}</h3>
+        <p class="mt-1 font-semibold text-accent">{{ coach.role }} · since {{ coach.since }}</p>
+        <p class="mt-3 text-base-content/85">{{ coach.line }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

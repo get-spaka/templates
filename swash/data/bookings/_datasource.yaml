@@ -1,0 +1,40 @@
+label: Bookings
+collected: true
+messages:
+  required: "{field} is required."
+  invalid: "{field} does not look right."
+  too_many: "Too many bookings from here. Please try again in a few minutes."
+fields:
+  - name: lesson
+    label: Lesson
+    kind: text
+    required: true
+  - name: day
+    label: Day
+    kind: date
+    required: true
+  - name: time
+    label: Time
+    kind: text
+    required: true
+  - name: people
+    label: People
+    kind: number
+    required: true
+  - name: name
+    label: Your name
+    kind: text
+    required: true
+  - name: email
+    label: Your email
+    kind: email
+    required: true
+  - name: phone
+    label: Your phone
+    kind: phone
+  - name: sizes
+    label: Heights, for the wetsuits
+    kind: text
+  - name: note
+    label: Anything we should know
+    kind: text

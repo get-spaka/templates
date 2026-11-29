@@ -1,0 +1,54 @@
+label: The beach
+fields:
+  - name: school
+    label: The school's name
+    kind: text
+    required: true
+  - name: beach
+    label: The beach, as people call it
+    kind: text
+    required: true
+  - name: town
+    label: Town
+    kind: text
+  - name: latitude
+    label: Latitude
+    kind: number
+    required: true
+  - name: longitude
+    label: Longitude
+    kind: number
+    required: true
+  - name: facing
+    label: The way the beach faces, in degrees (270 is west)
+    kind: number
+    required: true
+  - name: timezone
+    label: Time zone
+    kind: text
+    required: true
+  - name: units
+    label: Units
+    kind: choice
+    choices: [imperial, metric]
+  - name: first_lesson_max
+    label: The biggest waves for a first lesson (feet, or meters)
+    kind: number
+  - name: shelter
+    label: Where lessons go when the waves are too big
+    kind: text
+  - name: promise
+    label: The opening's sentence when no conditions are read
+    kind: text
+  - name: call_time
+    label: When the school makes the day's call
+    kind: text
+  - name: address
+    label: Where to meet
+    kind: text
+  - name: phone
+    label: Phone
+    kind: text
+  - name: email
+    label: Email
+    kind: text
