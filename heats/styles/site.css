@@ -520,39 +520,6 @@
     color: var(--color-success-content);
   }
 
-  /* ——— Tables ——— */
-  .sheet-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9375rem;
-  }
-  .sheet-table th,
-  .sheet-table td {
-    padding: 0.625rem 0.75rem;
-    border-bottom: 1px solid var(--color-base-300);
-    text-align: left;
-    vertical-align: baseline;
-  }
-  .sheet-table th:first-child,
-  .sheet-table td:first-child {
-    padding-left: 1rem;
-  }
-  .sheet-table thead th {
-    border-bottom-color: color-mix(in oklch, var(--color-base-content) 50%, transparent);
-    vertical-align: bottom;
-  }
-  .sheet-table tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-
-  /* A dotted leader between a name and its size. */
-  .leader {
-    flex: 1;
-    min-width: 1.5rem;
-    border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 60%, transparent);
-    translate: 0 -0.3em;
-  }
-
   /* ——— Long texts: a model card, the abstract, a revision's notes, the license ——— */
   .reading {
     font-size: 1.125rem;
@@ -647,6 +614,40 @@
         display: none;
       }
     }
+  }
+
+  /* ——— Tables ——— */
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .sheet-table th,
+  /* biome-ignore lint/style/noDescendingSpecificity: a .sheet-table is never in a .reading, whose markdown tables are styled above. */
+  .sheet-table td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-base-300);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .sheet-table th:first-child,
+  .sheet-table td:first-child {
+    padding-left: 1rem;
+  }
+  .sheet-table thead th {
+    border-bottom-color: color-mix(in oklch, var(--color-base-content) 50%, transparent);
+    vertical-align: bottom;
+  }
+  .sheet-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  /* A dotted leader between a name and its size. */
+  .leader {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 1px dotted color-mix(in oklch, var(--color-base-content) 60%, transparent);
+    translate: 0 -0.3em;
   }
 
   /* ——— The time-zone ruler, from 1024 px ——— */

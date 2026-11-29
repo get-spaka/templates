@@ -627,6 +627,10 @@
   .chip:hover {
     border-color: var(--color-base-content);
   }
+  .chip-input:focus-visible + .chip {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
   .chip-input:checked + .chip {
     border-color: var(--color-base-content);
     background: var(--color-base-content);
@@ -636,10 +640,6 @@
     border-color: var(--color-secondary);
     background: var(--color-secondary);
     color: var(--color-secondary-content);
-  }
-  .chip-input:focus-visible + .chip {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
   }
   [data-filter]:has(.chip-input[value="tonight"]:checked)
     [data-card]:not(:has([data-stage="open"], [data-stage="drink-up"])),
@@ -665,6 +665,12 @@
   /* The line that says no wine fits the chips chosen. */
   [data-filter]:has(.chip-input[value="tonight"]:checked):not(:has([data-stage="open"], [data-stage="drink-up"]))
     .filter-empty,
+  [data-filter]:has(.chip-input[value="cellar"]:checked):not(:has([data-stage="keep"])) .filter-empty,
+  [data-filter]:has(.chip-input[value="sparkling"]:checked):not(:has([data-card][data-kind="sparkling"])) .filter-empty,
+  [data-filter]:has(.chip-input[value="white"]:checked):not(:has([data-card][data-kind="white"])) .filter-empty,
+  [data-filter]:has(.chip-input[value="pink"]:checked):not(:has([data-card][data-kind="pink"])) .filter-empty,
+  [data-filter]:has(.chip-input[value="red"]:checked):not(:has([data-card][data-kind="red"])) .filter-empty,
+  [data-filter]:has(.chip-input[value="sweet"]:checked):not(:has([data-card][data-kind="sweet"])) .filter-empty,
   [data-filter]:has(.chip-input[value="tonight"]:checked):has(.chip-input[value="sparkling"]:checked):not(
       :has([data-card][data-kind="sparkling"] :is([data-stage="open"], [data-stage="drink-up"]))
     )
@@ -685,7 +691,6 @@
       :has([data-card][data-kind="sweet"] :is([data-stage="open"], [data-stage="drink-up"]))
     )
     .filter-empty,
-  [data-filter]:has(.chip-input[value="cellar"]:checked):not(:has([data-stage="keep"])) .filter-empty,
   [data-filter]:has(.chip-input[value="cellar"]:checked):has(.chip-input[value="sparkling"]:checked):not(
       :has([data-card][data-kind="sparkling"] :is([data-stage="keep"]))
     )
@@ -705,12 +710,7 @@
   [data-filter]:has(.chip-input[value="cellar"]:checked):has(.chip-input[value="sweet"]:checked):not(
       :has([data-card][data-kind="sweet"] :is([data-stage="keep"]))
     )
-    .filter-empty,
-  [data-filter]:has(.chip-input[value="sparkling"]:checked):not(:has([data-card][data-kind="sparkling"])) .filter-empty,
-  [data-filter]:has(.chip-input[value="white"]:checked):not(:has([data-card][data-kind="white"])) .filter-empty,
-  [data-filter]:has(.chip-input[value="pink"]:checked):not(:has([data-card][data-kind="pink"])) .filter-empty,
-  [data-filter]:has(.chip-input[value="red"]:checked):not(:has([data-card][data-kind="red"])) .filter-empty,
-  [data-filter]:has(.chip-input[value="sweet"]:checked):not(:has([data-card][data-kind="sweet"])) .filter-empty {
+    .filter-empty {
     display: block;
   }
 

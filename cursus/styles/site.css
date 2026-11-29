@@ -318,9 +318,6 @@ html:has([data-sheet][data-pages]:not([data-pages="1"])) [data-count="more"] {
   font-size: var(--s-small);
   color: oklch(from var(--color-base-content) l c h / 0.85);
 }
-.sheet-terms .sheet-k {
-  font-size: calc(var(--s-label) * 0.95);
-}
 .sheet-section {
   margin-top: var(--s-gap);
 }
@@ -354,6 +351,9 @@ html:has([data-sheet][data-pages]:not([data-pages="1"])) [data-count="more"] {
   text-transform: uppercase;
   color: oklch(from var(--color-base-content) l c h / 0.7);
   margin-right: 0.35em;
+}
+.sheet-terms .sheet-k {
+  font-size: calc(var(--s-label) * 0.95);
 }
 .sheet-row + .sheet-row {
   margin-top: 3pt;
@@ -400,6 +400,7 @@ html:has([data-sheet][data-pages]:not([data-pages="1"])) [data-count="more"] {
 .entry-points {
   margin-top: 2.5pt;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: a sheet's points are never in .prose-cursus, whose li + li it is compared with. */
 .entry-points > li {
   position: relative;
   padding-left: 9pt;
@@ -637,7 +638,6 @@ footer [data-spaka-credits] {
     background: none;
   }
   body > header,
-  body > footer,
   footer,
   [data-print-hide],
   [data-sheet-mini],
@@ -671,16 +671,6 @@ footer [data-spaka-credits] {
     line-height: 1.32;
     background: none;
   }
-  [data-sheet] .entry {
-    grid-template-columns: 0.95in 1fr;
-    padding-top: 5.5pt;
-  }
-  [data-sheet] .sheet-head {
-    flex-direction: row;
-  }
-  [data-sheet] .monogram {
-    font-size: 15pt;
-  }
   .entry,
   .cred-list > li,
   .sheet-row {
@@ -700,9 +690,21 @@ footer [data-spaka-credits] {
     color: inherit;
     text-decoration: none;
   }
+  [data-sheet] .entry {
+    grid-template-columns: 0.95in 1fr;
+    padding-top: 5.5pt;
+  }
+  [data-sheet] .sheet-head {
+    flex-direction: row;
+  }
+  [data-sheet] .monogram {
+    font-size: 15pt;
+  }
   [data-reveal],
   [data-reveal] > * {
+    /* biome-ignore lint/complexity/noImportantStyles: over the inline styles scripts/reveal.js gives a line until it is seen: printed, every line shows. */
     opacity: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above. */
     transform: none !important;
   }
 }
