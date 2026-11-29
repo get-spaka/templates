@@ -39037,7 +39037,7 @@ function licenseOf(manifest, doc) {
 /** The services Spaka could not reach, named for the agent. */
 var Unreachable = class extends Error {};
 /** How many times a service that says it was asked too much is asked again. */
-const RETRIES = 2;
+const RETRIES$1 = 2;
 async function getJson(fetcher, url, service) {
 	let response;
 	for (let attempt = 0;; attempt++) {
@@ -39046,7 +39046,7 @@ async function getJson(fetcher, url, service) {
 		} catch {
 			throw new Unreachable(`Spaka could not reach ${service}: check the connection, then try again.`);
 		}
-		if (response.status !== 429 || attempt >= RETRIES) break;
+		if (response.status !== 429 || attempt >= RETRIES$1) break;
 		const wait = Number(response.headers.get("retry-after"));
 		await new Promise((r) => setTimeout(r, Math.min(Number.isFinite(wait) && wait > 0 ? wait * 1e3 : 2e3, 1e4)));
 	}
@@ -39819,7 +39819,13 @@ function r2AccessFrom(env) {
 		bucket: env.R2_BUCKET
 	};
 }
-function r2Bucket(access, fetcher = fetch) {
+/** Each wait before trying a request again that R2 failed (a 5xx, or no answer). */
+const RETRIES = [
+	1e3,
+	3e3,
+	9e3
+];
+function r2Bucket(access, fetcher = fetch, wait = (ms) => new Promise((done) => setTimeout(done, ms))) {
 	const client = new AwsClient({
 		accessKeyId: access.keyId,
 		secretAccessKey: access.secret,
@@ -39828,7 +39834,17 @@ function r2Bucket(access, fetcher = fetch) {
 	});
 	const base = `https://${access.account}.r2.cloudflarestorage.com/${encodeURIComponent(access.bucket)}`;
 	const url = (path) => `${base}/${path.split("/").map(encodeURIComponent).join("/")}`;
-	const send = async (path, init) => fetcher(await client.sign(url(path), init));
+	/** A request, signed afresh each time; tried again while R2 fails on its side. */
+	const send = async (path, init) => {
+		for (let attempt = 0;; attempt++) {
+			const answer = await fetcher(await client.sign(url(path), init)).catch((error) => error);
+			if (!(answer instanceof Error || answer.status >= 500) || attempt >= RETRIES.length) {
+				if (answer instanceof Error) throw new Error(`R2 did not answer for ${path}: ${answer.message}`);
+				return answer;
+			}
+			await wait(RETRIES[attempt]);
+		}
+	};
 	return {
 		async put(path, bytes, { type, cache, once }) {
 			const answer = await send(path, {
@@ -39841,9 +39857,10 @@ function r2Bucket(access, fetcher = fetch) {
 					...once ? { "if-none-match": "*" } : {}
 				}
 			});
-			if (once && answer.status === 412) return "exists";
-			if (!answer.ok) throw new Error(`R2 refused ${path}: ${await why(answer)}`);
-			return "put";
+			if (answer.ok) return "put";
+			const reason = await why(answer);
+			if (once && (answer.status === 412 || reason === "HTTP 409 ObjectLockedByBucketPolicy")) return "exists";
+			throw new Error(`R2 refused ${path}: ${reason}`);
 		},
 		async get(path) {
 			const answer = await send(path, { method: "GET" });
