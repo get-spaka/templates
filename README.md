@@ -29,7 +29,7 @@ node scripts/publish.mjs . --changed-since origin/main
 
 ## Making one
 
-Spaka's own repository has this one as a submodule, with the commands that check a template, photograph its pages and find its images, and the skill its agents follow to make one. `scripts/release.mjs` and `scripts/publish.mjs` are the app's own checks, bundled there: they are not edited here.
+Spaka's own repository has this one as a submodule, with the commands that check a template, photograph its pages and find its images, and the skill its agents follow to make one. `scripts/publish.mjs` is bundled there from the app's own checks: it is not edited here.
 
 ## Lint
 
