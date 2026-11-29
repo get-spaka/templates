@@ -24,6 +24,7 @@ A template is an ordinary Spaka project folder, which its author opens in Spaka 
 
   `category` is one of `business`, `portfolio`, `blog`, `launch`, `event`, `app`. A template whose look follows the time of day (a café's card that reads open or closed) adds `"shoot": { "clock": "2027-04-14T09:30:00-05:00" }`, the instant its pictures are taken at whatever the day of the shoot; the app reads nothing else of it. A template that uses something an older app reads otherwise adds `"app"`, the oldest app version it needs: `"app": "0.2.0"` for packages, the `images` field kind or a generated image, which the checks require (Q368, Q543). An older app then takes the template's latest version it can open, kept in the catalogue, or does not show it. What the project's own files say is not repeated there: its packages are in `package.json`, each image's credits beside it in `media/`, the pictures in `pictures/`.
 - `package.json` and `pnpm-lock.yaml`, when its scripts import packages (ADR 0013): `package.json` lists its `dependencies` only, each at its exact version, with `"private": true` and `"type": "module"`; `pnpm template:install <folder>` installs them as Spaka installs a website's, with Spaka's pnpm and settings, and writes the lockfile. Its modules import them by their names (`import { animate, inView } from "motion";`). `node_modules/` is its author's only: never in the repository nor in a template's `.zip`. A website made from it installs them when it first opens.
+- `CHANGELOG.md`, its history (Q560): one entry per version, the newest first, `## 1.2.0` and what that version changes. The entry for the `version` of its `template.json` comes first. It is never in the template's `.zip` nor in a website made from it.
 - `TEMPLATE.md`, its guide for the agent that adapts it (Q299, Q306): Spaka keeps it beside a website started from the template while the website is adapted, page type by page type, and does not copy it into the website. A page type is the pages that share a first folder of `pages/`, with their records: `pages/index.liquid` is the home page, `/`; `pages/events/[events].liquid` belongs to `/events`. The guide says what matters only while adapting:
 
   ```markdown
@@ -79,9 +80,11 @@ As a `.zip` (an outside author's, Q236), the same files at its root or in the on
 - each module of `scripts/` exports `start(root)`, imports only the packages `package.json` lists, by their names, and its own files by relative paths, never from an address, and leaves movement out under `prefers-reduced-motion` (warned); see the site-scripts skill (`../skills/site-scripts/SKILL.md`);
 - the stylesheet hides nothing a script shows (warned): the page must look right in edit mode, where no script runs (Q242);
 - its design notes are there, named after it, and its blocks describe themselves and render once dropped into its pages;
-- once finished, its pictures are there.
+- once finished, its pictures are there, and its `CHANGELOG.md` has an entry for its version, first.
 
 No program, no `node_modules/`; anything at its root that is not part of a template is named and not copied.
+
+A pull request that changes a template's files (its `CHANGELOG.md` aside) gives it a new `version` in `template.json`, with its entry in `CHANGELOG.md`: a published version is never replaced, and an app keeps the one it downloaded (Q560). `pnpm template:changed` checks it, as the pull request's CI does.
 
 ## Starting a website from one
 

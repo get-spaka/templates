@@ -9056,12 +9056,13 @@ function sentAlert(text) {
 }
 /**
 * Adds the hidden trap field to every form that posts to /_data/<name>
-* (Q180), right after its opening tag. Visitors never see or reach it.
+* (Q180), or to a server module's action at /_server/<name> (Q532), right
+* after its opening tag. Visitors never see or reach it.
 */
 function addTrapFields(html) {
-	if (!html.includes("/_data/")) return html;
+	if (!html.includes("/_data/") && !html.includes("/_server/")) return html;
 	return html.replace(/<form\b[^>]*>/gi, (tag) => {
-		if (!/\s(?:hx-post|action)\s*=\s*["']?\/_data\//i.test(tag)) return tag;
+		if (!/\s(?:hx-post|action)\s*=\s*["']?\/_(?:data|server)\//i.test(tag)) return tag;
 		return `${tag}<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><input type="text" name="${TRAP_FIELD}" tabindex="-1" autocomplete="off" value=""></div>`;
 	});
 }
@@ -14725,20 +14726,44 @@ function registerDateFilters(liquid) {
 		});
 	}
 }
+/** A server module's name: its file's, server/<name>.ts or .js. */
+const MODULE_NAME = /^[a-z0-9][\w-]*$/i;
+/** At most `limit` requests per visitor and module in a window, kept in memory (Q532). */
+var VisitorLimiter = class {
+	limit;
+	windowMs;
+	seen = /* @__PURE__ */ new Map();
+	constructor(limit, windowMs) {
+		this.limit = limit;
+		this.windowMs = windowMs;
+	}
+	/** Counts a request; false when the visitor already sent the limit. */
+	take(key, at) {
+		const recent = (this.seen.get(key) ?? []).filter((t) => t > at - this.windowMs);
+		if (recent.length >= this.limit) {
+			this.seen.set(key, recent);
+			return false;
+		}
+		recent.push(at);
+		this.seen.set(key, recent);
+		if (this.seen.size > 1e4) this.seen.delete(this.seen.keys().next().value);
+		return true;
+	}
+};
 // packages/runtime/src/runtime.ts
 const PAGE_EXTENSIONS = [".liquid", ".html"];
+/** What an action is answered with when its module names no fragment and returns no words. */
+const DEFAULT_SENT = "Thank you, it was sent.";
+const TOO_MANY = "Too many messages were sent from here. Please try again in a few minutes.";
 var Runtime = class {
 	source;
 	options;
-	liquid;
 	repair;
 	trace;
-	/** Notes of the render in progress. Renders are synchronous, so there is one at a time. */
-	notes = [];
-	/** The datasources the render in progress read, so that their notes are added once. */
-	read = /* @__PURE__ */ new Set();
 	data;
 	images;
+	/** The per-visitor limit of server modules' actions (Q532). */
+	actions = new VisitorLimiter(5, VISITOR_WINDOW_MS);
 	constructor(source, options = {}) {
 		this.source = source;
 		this.options = options;
@@ -14749,7 +14774,10 @@ var Runtime = class {
 			standIns: options.standIns ?? false,
 			...options.testRecords ? { testRecords: options.testRecords } : {}
 		});
-		this.liquid = new import_liquid_node.Liquid({
+	}
+	/** A Liquid for one render, its reads and notes that render's. */
+	liquidFor(state) {
+		const liquid = new import_liquid_node.Liquid({
 			root: ["/pages", "/fragments"],
 			partials: ["/parts"],
 			extname: ".liquid",
@@ -14763,13 +14791,59 @@ var Runtime = class {
 				existsSync: () => true,
 				contains: async () => true,
 				containsSync: () => true,
-				readFile: async (abs) => this.templateSource(abs),
-				readFileSync: (abs) => this.templateSource(abs),
+				readFile: async (abs) => this.templateSource(abs, state),
+				readFileSync: (abs) => this.templateSource(abs, state),
 				dirname: (file) => file.slice(0, file.lastIndexOf("/")) || "/",
 				sep: "/"
 			}
 		});
-		registerDateFilters(this.liquid);
+		registerDateFilters(liquid);
+		this.registerLoad(liquid, state);
+		return liquid;
+	}
+	/**
+	* {% load weather city: params.city %}: the server module's load, with the
+	* tag's arguments, its result set as `weather` (Q505). A load that fails, or
+	* a site with no server here, leaves it empty, with a note.
+	*/
+	registerLoad(liquid, state) {
+		const runtime = this;
+		liquid.registerTag("load", class LoadTag extends import_liquid_node.Tag {
+			module;
+			hash;
+			constructor(token, remain, liquid) {
+				super(token, remain, liquid);
+				const m = /^\s*([a-z0-9][\w-]*)\s*,?\s*([\s\S]*)$/i.exec(token.args);
+				this.module = m?.[1] ?? "";
+				this.hash = new import_liquid_node.Hash(m?.[2] ?? "");
+			}
+			*render(ctx) {
+				const args = yield this.hash.render(ctx);
+				ctx.bottom()[this.module] = yield runtime.load(this.module, args, state);
+			}
+		});
+	}
+	async load(name, args, state) {
+		const fail = (message) => {
+			state.notes.push({
+				file: state.file,
+				note: `load ${name || "(no name)"}: ${message}`
+			});
+		};
+		if (!MODULE_NAME.test(name)) return fail("the tag names no server module: {% load name arg: value %}");
+		const server = this.options.server;
+		if (!server) return fail("server modules do not run here");
+		try {
+			return await server.load(name, args);
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			this.options.onServerError?.({
+				module: name,
+				kind: "load",
+				message
+			});
+			return fail(message);
+		}
 	}
 	routes() {
 		const pages = [];
@@ -14839,12 +14913,12 @@ var Runtime = class {
 		return routes.find((r) => r.file === file && !r.record)?.route ?? routes.find((r) => r.file === file)?.route;
 	}
 	/** The page at an address, with the runtime's head. 404 when there is no such page. */
-	renderRoute(pathname, query = {}) {
+	async renderRoute(pathname, query = {}) {
 		const route = this.route(pathname);
 		if (!route) return this.notFound(pathname);
 		if (route.generated) {
 			const started = performance.now();
-			const language = this.route("/") && pageLanguage(this.renderRoute("/").html) || "en";
+			const language = this.route("/") && pageLanguage((await this.renderRoute("/")).html) || "en";
 			return {
 				status: 200,
 				html: this.decorate(withSrcset(fillAlts(creditsPage(creditedMedia(this.source), language), this.source), this.images)),
@@ -14856,7 +14930,7 @@ var Runtime = class {
 		return this.renderPage(route.file, route.route, query, route.record);
 	}
 	/** A page file, rendered as if it were at `pathname`; a record's page with its record. */
-	renderPage(file, pathname = this.routeOf(file) ?? "/", query = {}, record) {
+	async renderPage(file, pathname = this.routeOf(file) ?? "/", query = {}, record) {
 		const scope = {
 			page: {
 				url: pathname,
@@ -14870,7 +14944,7 @@ var Runtime = class {
 			const chosen = record ?? this.route(pathname)?.record;
 			scope.record = ds?.records.find((r) => r.id === chosen?.id) ?? ds?.records[0];
 		}
-		const result = this.render(file, scope);
+		const result = await this.render(file, scope);
 		if (bracket && !result.datasources?.includes(bracket.name)) result.datasources = [...result.datasources ?? [], bracket.name];
 		for (const note of ds?.notes ?? []) if (!result.notes.some((n) => n.file === note.file && n.note === note.note)) result.notes.push(note);
 		if (result.status === 200) result.html = this.finish(this.decorate(result.html));
@@ -14880,8 +14954,8 @@ var Runtime = class {
 	* A shared part on its own, inside the runtime's head: what the preview
 	* shows while the agent writes a part before any page exists.
 	*/
-	renderLoose(file) {
-		const result = this.render(file, {
+	async renderLoose(file) {
+		const result = await this.render(file, {
 			page: {
 				url: "/",
 				path: "/"
@@ -14892,7 +14966,7 @@ var Runtime = class {
 		return result;
 	}
 	/** fragments/<name>.liquid, served at /fragments/<name>: a piece of HTML, no head. */
-	renderFragment(name, scope = {}) {
+	async renderFragment(name, scope = {}) {
 		const file = `fragments/${name}.liquid`;
 		if (this.source.read(file) === void 0) return {
 			status: 404,
@@ -14904,7 +14978,7 @@ var Runtime = class {
 			}],
 			ms: 0
 		};
-		const result = this.render(file, scope);
+		const result = await this.render(file, scope);
 		if (result.status === 200) result.html = withSrcset(addTrapFields(fillAlts(result.html, this.source)), this.images);
 		return result;
 	}
@@ -14932,6 +15006,11 @@ var Runtime = class {
 			});
 			return this.submit(request, url.pathname.slice(7).replace(/\/+$/, ""), info);
 		}
+		if (url.pathname.startsWith("/_server/")) {
+			const unavailable = await this.loadCollected();
+			if (unavailable) return unavailable;
+			return this.serve(request, url.pathname.slice(9).split("/")[0] ?? "", info);
+		}
 		if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", {
 			status: 405,
 			headers: { allow: "GET, HEAD" }
@@ -14941,7 +15020,7 @@ var Runtime = class {
 		const unavailable = await this.loadCollected();
 		if (unavailable) return unavailable;
 		const fragment = /^\/fragments\/([\w-]+)\/?$/.exec(url.pathname);
-		const result = fragment ? this.renderFragment(fragment[1], { params: query }) : this.renderRoute(url.pathname, query);
+		const result = fragment ? await this.renderFragment(fragment[1], { params: query }) : await this.renderRoute(url.pathname, query);
 		return new Response(request.method === "HEAD" ? null : result.html, {
 			status: result.status,
 			headers: { "content-type": "text/html; charset=utf-8" }
@@ -14983,7 +15062,7 @@ var Runtime = class {
 			status: definition.review ? "pending" : "published",
 			fields: "fields" in read ? read.fields : {}
 		};
-		if (trapped) return html("fields" in read ? this.answer(name, definition, record) : sentAlert(message(definition, "sent")));
+		if (trapped) return html("fields" in read ? await this.answer(name, definition, record) : sentAlert(message(definition, "sent")));
 		if ("problems" in read) return html(problemsAlert(read.problems), 422);
 		const store = this.options.collected;
 		if (!store) return html(problemsAlert(["This site cannot keep what visitors send."]), 503);
@@ -14998,19 +15077,110 @@ var Runtime = class {
 		} catch (error) {
 			return html(problemsAlert([error instanceof Error ? error.message : String(error)]), 503);
 		}
-		return html(this.answer(name, definition, record));
+		return html(await this.answer(name, definition, record));
 	}
 	/** The definition's answer fragment with the new record, or the built-in thanks. */
-	answer(name, definition, record) {
+	async answer(name, definition, record) {
 		if (definition.answer) {
 			const shown = readCollected(name, record, definition).record;
-			const result = this.renderFragment(definition.answer, {
+			const result = await this.renderFragment(definition.answer, {
 				record: shown,
 				params: {}
 			});
 			if (result.status === 200) return result.html;
 		}
 		return sentAlert(message(definition, "sent"));
+	}
+	/**
+	* /_server/<name> (ADR 0014): a form htmx posts to the module's action, with
+	* the trap field and the limit per visitor of /_data/ (Q532), answered with
+	* its answer fragment; any other request to its route.
+	*/
+	async serve(request, name, info) {
+		const html = (body, status = 200) => new Response(body, {
+			status,
+			headers: { "content-type": "text/html; charset=utf-8" }
+		});
+		const server = this.options.server;
+		const kinds = server && MODULE_NAME.test(name) ? await server.kinds(name).catch(() => void 0) : void 0;
+		if (!server || !kinds) return new Response("Not found", { status: 404 });
+		const isAction = request.method === "POST" && kinds.includes("action") && (request.headers.has("hx-request") || !kinds.includes("route"));
+		const failed = (kind, error) => {
+			this.options.onServerError?.({
+				module: name,
+				kind,
+				message: error instanceof Error ? error.message : String(error)
+			});
+		};
+		if (!isAction) {
+			if (!kinds.includes("route")) return new Response("Method not allowed", {
+				status: 405,
+				headers: { allow: "POST" }
+			});
+			try {
+				return await server.route(name, request);
+			} catch (error) {
+				failed("route", error);
+				return new Response("Server error", { status: 500 });
+			}
+		}
+		const values = await formValues(request.clone());
+		if ((values.get("_website") ?? []).some((v) => v.trim())) return html(sentAlert(DEFAULT_SENT));
+		const now = this.options.now?.() ?? /* @__PURE__ */ new Date();
+		if (info.visitor) {
+			const visitor = await fingerprint(info.visitor, this.options.managementToken ?? "");
+			if (!this.actions.take(`${name}\u0000${visitor}`, now.getTime())) return html(problemsAlert([TOO_MANY]), 429);
+		}
+		const fields = {};
+		for (const [field, value] of values) fields[field] = value.length === 1 ? value[0] : value;
+		try {
+			const answer = await server.action(name, fields, request);
+			if ("problems" in answer) return html(problemsAlert(answer.problems), 422);
+			if (answer.answer) {
+				const result = await this.renderFragment(answer.answer, {
+					answer: answer.value,
+					params: {}
+				});
+				if (result.status === 200) return html(result.html);
+			}
+			return html(sentAlert(typeof answer.value === "string" && answer.value.trim() ? answer.value : DEFAULT_SENT));
+		} catch (error) {
+			failed("action", error);
+			return html(problemsAlert(["Something went wrong. Please try again later."]), 500);
+		}
+	}
+	/**
+	* The records as a server module reaches them (Q513): a datasource's records
+	* as templates see them, and a record added to a collected datasource,
+	* read against its definition as a form is.
+	*/
+	dataApi() {
+		return {
+			list: async (name) => {
+				const unavailable = await this.loadCollected();
+				if (unavailable) throw new Error(await unavailable.text());
+				return this.datasource(name, false)?.records ?? [];
+			},
+			add: async (name, given) => {
+				const definition = /^[a-z0-9][\w-]*$/i.test(name) ? this.data.definition(name).definition : void 0;
+				if (!definition?.collected) return { problems: [`There is no collected datasource named ${name}.`] };
+				const values = /* @__PURE__ */ new Map();
+				for (const [field, value] of Object.entries(given)) if (value !== void 0 && value !== null) values.set(field, (Array.isArray(value) ? value : [value]).map((v) => String(v)));
+				const read = readSubmission(definition, values);
+				if ("problems" in read) return read;
+				const store = this.options.collected;
+				if (!store) return { problems: ["This site cannot keep records here."] };
+				const now = this.options.now?.() ?? /* @__PURE__ */ new Date();
+				const record = {
+					id: submissionId(now),
+					submitted: now.toISOString(),
+					status: definition.review ? "pending" : "published",
+					fields: read.fields
+				};
+				await store.add(name, record);
+				return { id: record.id };
+			}
+		};
 	}
 	/** The management API (Q177, Q183): the app reads, approves and deletes what a published site collected. */
 	async manage(request, url) {
@@ -15045,19 +15215,19 @@ var Runtime = class {
 		return head ? injectHead(marked, head) : marked;
 	}
 	/** A datasource's records as templates see them, its notes added to the render's once. */
-	datasource(name, noted) {
+	datasource(name, state) {
 		if (!/^[a-z0-9][\w-]*$/i.test(name)) return void 0;
 		const ds = this.data.names().includes(name) ? this.data.get(name) : this.data.missing(name);
-		if (noted && !this.read.has(name)) {
-			this.read.add(name);
-			this.notes.push(...ds.notes);
+		if (state && !state.read.has(name)) {
+			state.read.add(name);
+			state.notes.push(...ds.notes);
 		}
 		return ds;
 	}
 	/** `data.posts`: each datasource read only when a template asks for it. */
-	dataScope() {
+	dataScope(state) {
 		return new Proxy({}, {
-			get: (_target, key) => typeof key === "string" && !LIQUID_PROBES.has(key) ? this.datasource(key, true)?.records : void 0,
+			get: (_target, key) => typeof key === "string" && !LIQUID_PROBES.has(key) ? this.datasource(key, state)?.records : void 0,
 			has: (_target, key) => typeof key === "string" && !LIQUID_PROBES.has(key) && /^[a-z0-9][\w-]*$/i.test(key)
 		});
 	}
@@ -15066,11 +15236,14 @@ var Runtime = class {
 		const filled = withSrcset(addTrapFields(fillAlts(html, this.source)), this.images);
 		return creditedMedia(this.source).length ? addCreditsLink(filled) : filled;
 	}
-	render(file, scope) {
+	async render(file, scope) {
 		const started = performance.now();
-		this.notes = [];
-		this.read = /* @__PURE__ */ new Set();
-		scope.data = this.dataScope();
+		const state = {
+			file,
+			notes: [],
+			read: /* @__PURE__ */ new Set()
+		};
+		scope.data = this.dataScope(state);
 		const raw = this.source.read(file);
 		if (raw === void 0) return {
 			status: 404,
@@ -15085,14 +15258,14 @@ var Runtime = class {
 		try {
 			return {
 				status: 200,
-				html: this.liquid.parseAndRenderSync(this.prepare(raw, file), scope, { globals: scope }),
+				html: await this.liquidFor(state).parseAndRender(this.prepare(raw, file, state), scope, { globals: scope }),
 				file,
-				notes: this.notes,
+				notes: state.notes,
 				ms: performance.now() - started,
-				datasources: [...this.read]
+				datasources: [...state.read]
 			};
 		} catch (error) {
-			this.notes.push({
+			state.notes.push({
 				file,
 				note: `render error: ${error instanceof Error ? error.message : String(error)}`
 			});
@@ -15100,14 +15273,14 @@ var Runtime = class {
 				status: 500,
 				html: renderError(error),
 				file,
-				notes: this.notes,
+				notes: state.notes,
 				ms: performance.now() - started
 			};
 		}
 	}
-	notFound(pathname) {
+	async notFound(pathname) {
 		if (this.source.read("pages/404.liquid") !== void 0) {
-			const result = this.renderPage("pages/404.liquid", pathname);
+			const result = await this.renderPage("pages/404.liquid", pathname);
 			return {
 				...result,
 				status: result.status === 200 ? 404 : result.status
@@ -15124,23 +15297,23 @@ var Runtime = class {
 		};
 	}
 	/** Template source handed to Liquid, from its virtual absolute path ("/parts/header.liquid"). */
-	templateSource(abs) {
+	templateSource(abs, state) {
 		const file = abs.replace(/^\/+/, "");
 		const raw = this.source.read(file);
 		if (raw === void 0) {
-			this.notes.push({
+			state.notes.push({
 				file,
 				note: "missing: rendered as nothing"
 			});
 			return "";
 		}
-		return this.prepare(raw, file);
+		return this.prepare(raw, file, state);
 	}
-	prepare(raw, file) {
+	prepare(raw, file, state) {
 		let src = raw;
 		if (this.repair) {
 			const repaired = repairTemplate(raw);
-			if (repaired.cutAt < raw.length || repaired.closers.length) this.notes.push({
+			if (repaired.cutAt < raw.length || repaired.closers.length) state.notes.push({
 				file,
 				note: `repaired: ${repaired.cutReason ?? "unclosed blocks"}; closed ${repaired.closers.join(" ") || "nothing"}`
 			});
@@ -20521,6 +20694,8 @@ const BLOCKS = "blocks";
 const DESIGN_SKILL = (id) => `.spaka/skills/${id}-design`;
 /** Its guide, for the agent that adapts it (Q299): kept for the adaptation only, never among the website's files (Q307). */
 const GUIDE = "TEMPLATE.md";
+/** Its history, one entry per version (Q560): read by the checks, never in its .zip nor in a website. */
+const CHANGELOG = "CHANGELOG.md";
 /** What a template holds at its root; anything else is not copied into a project. */
 const TEMPLATE_ENTRIES = /* @__PURE__ */ new Set([
 	"template.json",
@@ -20705,7 +20880,7 @@ const TOTAL_LIMIT = 52428800;
 * Checks a template's files. `finished`: a template shipped or published,
 * which must also have its pictures.
 */
-function checkTemplate(files, { finished = false } = {}) {
+async function checkTemplate(files, { finished = false } = {}) {
 	const errors = [];
 	const warnings = [];
 	const read = readTemplate(files);
@@ -20718,7 +20893,7 @@ function checkTemplate(files, { finished = false } = {}) {
 	const paths = [...files.keys()];
 	const text = (path) => files.get(path)?.toString("utf8") ?? "";
 	const under = (...dirs) => paths.filter((p) => dirs.some((d) => p.startsWith(`${d}/`)) && TEXT.test(p));
-	for (const top of new Set(paths.map((p) => p.split("/")[0]))) if (!TEMPLATE_ENTRIES.has(top)) warnings.push(`${top} is not part of a template: it is not copied into a site.`);
+	for (const top of new Set(paths.map((p) => p.split("/")[0]))) if (!TEMPLATE_ENTRIES.has(top) && top !== "CHANGELOG.md") warnings.push(`${top} is not part of a template: it is not copied into a site.`);
 	for (const path of paths) {
 		if (/\.(?:sh|command|exe|app|bat|cmd|ps1|dmg|pkg|node|dylib|so|dll|wasm)$/i.test(path)) errors.push(`${path}: a template holds no programs.`);
 		if (/\/(?:package\.json|pnpm-lock\.yaml)$/.test(path)) errors.push(`${path}: a template's package.json and pnpm-lock.yaml are at its root.`);
@@ -20760,7 +20935,7 @@ function checkTemplate(files, { finished = false } = {}) {
 	});
 	const routes = runtime.routes();
 	for (const { route, file } of routes) {
-		const result = runtime.renderRoute(route);
+		const result = await runtime.renderRoute(route);
 		if (result.status !== 200) errors.push(`${file} (${route}) does not render: status ${result.status}.`);
 		for (const note of result.notes) errors.push(`${note.file} (${route}): ${note.note}`);
 	}
@@ -20773,7 +20948,7 @@ function checkTemplate(files, { finished = false } = {}) {
 	for (const path of paths) {
 		const name = /^fragments\/([\w-]+)\.liquid$/.exec(path)?.[1];
 		if (!name) continue;
-		for (const note of runtime.renderFragment(name, { params: {} }).notes) warnings.push(`${note.file} (rendered with no record): ${note.note}`);
+		for (const note of (await runtime.renderFragment(name, { params: {} })).notes) warnings.push(`${note.file} (rendered with no record): ${note.note}`);
 	}
 	const templates = under("pages", "parts", "fragments", BLOCKS).filter((p) => p.endsWith(".liquid"));
 	for (const path of templates) {
@@ -20861,7 +21036,7 @@ function checkTemplate(files, { finished = false } = {}) {
 			trace: false,
 			testRecords: tests
 		});
-		for (const note of checking.renderRoute("/spaka-block-check").notes) errors.push(`${BLOCKS}/${b.kind}/${b.id}, dropped into a page: ${note.note}`);
+		for (const note of (await checking.renderRoute("/spaka-block-check")).notes) errors.push(`${BLOCKS}/${b.kind}/${b.id}, dropped into a page: ${note.note}`);
 	}
 	const missing = [];
 	if (!template.pictures.cover) missing.push("pictures/cover.webp");
@@ -20871,11 +21046,41 @@ function checkTemplate(files, { finished = false } = {}) {
 		if (!shot?.desktop || !shot.phone) missing.push(`pictures/pages/${pageName(route)}-{desktop,phone}.webp`);
 	}
 	if (missing.length) (finished ? errors : warnings).push(`Its pictures are missing (${missing.join(", ")}): run pnpm template:shoot.`);
+	if (finished) errors.push(...changelogProblems(files.get(CHANGELOG)?.toString("utf8"), manifest.version));
 	return {
 		template,
 		errors,
 		warnings
 	};
+}
+/**
+* What is wrong with a template's CHANGELOG.md (Q560): one entry per version,
+* `## x.y.z` followed by what it changes, the newest first, which is the
+* version of its template.json.
+*/
+function changelogProblems(text, version) {
+	const add = `add "## ${version}" at its top, with a line on what this version changes`;
+	if (text === void 0) return [`${CHANGELOG} is missing: ${add} (Q560).`];
+	const problems = [];
+	const entries = [];
+	for (const part of text.split(/^## /m).slice(1)) {
+		const [heading = "", ...body] = part.split("\n");
+		entries.push({
+			version: heading.trim(),
+			body: body.join("\n").trim()
+		});
+	}
+	if (!entries.length) return [`${CHANGELOG} has no entry: ${add}.`];
+	const seen = /* @__PURE__ */ new Set();
+	for (const entry of entries) {
+		if (!EXACT_VERSION.test(entry.version)) problems.push(`${CHANGELOG}: "## ${entry.version}" is not a version such as 1.0.0.`);
+		else if (seen.has(entry.version)) problems.push(`${CHANGELOG}: ${entry.version} has two entries.`);
+		else if (!entry.body) problems.push(`${CHANGELOG}: the entry for ${entry.version} says nothing.`);
+		seen.add(entry.version);
+	}
+	if (!seen.has(version)) problems.push(`${CHANGELOG} has no entry for ${version}: ${add}.`);
+	else if (entries[0].version !== version) problems.push(`${CHANGELOG}: the entry for ${version}, the version of template.json, comes first.`);
+	return problems;
 }
 /**
 * Its package.json and lockfile, as Spaka installs them (Q546): the
@@ -39028,7 +39233,7 @@ async function buildRelease(root, out, release, previous, { packages = checkPack
 	const problems = [];
 	for (const dir of templateFolders(root)) {
 		const files = readTemplateFolder(dir);
-		const { template, errors } = checkTemplate(files, { finished: true });
+		const { template, errors } = await checkTemplate(files, { finished: true });
 		errors.push(...await packages(files));
 		if (!template || errors.length) {
 			problems.push(`${dir}:\n${errors.map((e) => `  ✗ ${e}`).join("\n")}`);
