@@ -1,1 +1,1 @@
-`release.mjs` and `publish.mjs` are the Spaka app's own checks, bundled by `pnpm template:release-script` and `pnpm template:publish-script` in Spaka's repository: they are not edited here.
+`publish.mjs` is bundled from the Spaka app's own checks by `pnpm template:publish-script` in Spaka's repository: it is not edited here.
