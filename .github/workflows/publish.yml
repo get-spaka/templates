@@ -1,0 +1,60 @@
+# Each push to main publishes the template versions main has and the
+# catalogue at templates.spaka.app lacks (Q560, ADR 0016): each is checked as a
+# finished template, its files sent to the R2 bucket into a folder of their
+# own, never overwritten, then catalogue.json, last. Merging a template
+# publishes it alone. A template whose folder left main leaves the catalogue;
+# its files stay. A publish that fails is taken up by the next one.
+#
+# Run by hand with a release's catalogue.json, it first takes up that
+# release's files as they are: the first publish, from v17.
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      from_release:
+        description: "A GitHub release's catalogue.json to take up first (the first publish: v17's)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+# One publish at a time, none cancelled: two merges close together never write the catalogue over each other.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # The only environment holding R2's token, open to main alone.
+    environment: publish
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Lint, as Spaka's repository does
+        run: npx --yes @biomejs/biome@2.6.6 ci .
+      - name: Take up a release
+        # Before the catalogue is read below: the first publish creates it.
+        if: github.event_name == 'workflow_dispatch' && inputs.from_release != ''
+        run: node scripts/publish.mjs . --from-release "$FROM_RELEASE" --r2
+        env:
+          FROM_RELEASE: ${{ inputs.from_release }}
+      - name: Is a catalogue published?
+        id: published
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://templates.spaka.app/catalogue.json)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = 404 ]; then
+            echo "::warning::No catalogue is published yet: run this workflow by hand with v17's catalogue.json first (https://github.com/get-spaka/templates/releases/download/v17/catalogue.json)."
+          fi
+      - name: Publish the template versions main has
+        if: steps.published.outputs.code != '404'
+        run: node scripts/publish.mjs . --r2
