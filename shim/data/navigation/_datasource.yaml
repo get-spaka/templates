@@ -1,0 +1,15 @@
+label: Navigation
+fields:
+  - name: label
+    label: Label
+    kind: text
+    required: true
+  - name: href
+    label: Link
+    kind: text
+    required: true
+  - name: place
+    label: Where
+    kind: choice
+    choices: [header, footer, both]
+order: [book, contact]

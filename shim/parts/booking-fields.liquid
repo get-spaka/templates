@@ -1,0 +1,15 @@
+{%- comment -%} The booking's second step: who is coming (fields, to fill them again after a time was taken meanwhile), then the button. The form around it posts to server/book.ts. {%- endcomment -%}
+{% assign studio = data.studio | first %}
+<div class="fields">
+  <p class="step"><span class="step-n">2</span><span class="step-title">Who's coming</span></p>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="field"><span class="field-label">Your name</span><input name="name" class="input w-full" autocomplete="name" required maxlength="200" value="{{ fields.name | escape }}"></label>
+    <label class="field"><span class="field-label">Your e-mail</span><input name="email" type="email" class="input w-full" autocomplete="email" required maxlength="200" value="{{ fields.email | escape }}"></label>
+    <label class="field"><span class="field-label">Your phone <span class="field-optional">optional</span></span><input name="phone" type="tel" class="input w-full" autocomplete="tel" maxlength="60" value="{{ fields.phone | escape }}"></label>
+    <label class="field sm:row-span-2"><span class="field-label">Anything {{ studio.person | split: " " | first }} should know? <span class="field-optional">optional</span></span><textarea name="note" class="textarea w-full" rows="3" maxlength="2000">{{ fields.note | escape }}</textarea></label>
+  </div>
+  <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <button class="btn btn-primary">Book this time</button>
+    <p class="text-[0.9375rem] text-base-content/70">You'll get a private link to move or cancel it.</p>
+  </div>
+</div>

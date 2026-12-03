@@ -1,0 +1,14 @@
+{%- comment -%} What a booking answers (server/book.ts), in the form's place: the appointment, its private link to keep, the calendar file and what to bring; or, for a time taken meanwhile, that day's ruler again (parts/taken-again.liquid). {%- endcomment -%}
+{% if answer.taken %}{% render 'taken-again', answer: answer, data: data %}{% else %}
+<div class="answer" role="status">
+  <p class="answer-mark"><svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 1.5v17M4 7.5l6 0M10 18.5l3-3"/><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Booked</p>
+  <p class="answer-line">See you {{ answer.day | split: "," | first }}, {{ answer.name | escape }}.</p>
+  <dl class="facts mt-8">
+    <div><dt>What</dt><dd>{{ answer.service.name | escape }}<span class="tabular text-base-content/70"> · {{ answer.service.length }}{% if answer.service.price != "" %} · {{ answer.service.price | escape }}{% endif %}</span></dd></div>
+    <div><dt>When</dt><dd class="tabular">{{ answer.when | escape }}</dd></div>
+    <div><dt>Where</dt><dd>{{ answer.studio | escape }}, {{ answer.address | escape }}</dd></div>
+  </dl>
+  {% render 'private-link', answer: answer %}
+  {% if answer.bring != "" %}<div class="mt-8"><h3 class="section-label">What to bring</h3><div class="bring-list mt-3">{{ answer.bring }}</div></div>{% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,13 @@
+{% assign service = data.services | where: "id", params.service | first %}{% unless service %}{% assign service = data.services | first %}{% endunless %}
+{% load free-times service: service.id, week: params.week %}
+{% assign studio = data.studio | first %}
+<section id="week" class="border-y border-base-300 bg-base-200 text-base-content">
+  <div class="mx-auto max-w-[72rem] px-4 py-10 md:px-8 md:py-14">
+    <p class="section-label">{{ service.name }}</p>
+    {% if free-times.days %}
+    {% capture here %}?service={{ service.id }}&{% endcapture %}{% render 'week', week: free-times, path: here, data: data, fields: nil %}
+    {% else %}
+    <p class="week-none">The week's free times show here once the site runs on its server. Until then, call {{ studio.person | split: " " | first }} at {{ studio.phone }}.</p>
+    {% endif %}
+  </div>
+</section>

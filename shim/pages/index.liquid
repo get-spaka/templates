@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>True Line Bike Fit — book a fitting in Fort Collins</title>
+<meta name="description" content="Bike fitting with Ines Marlow in Fort Collins, Colorado, one rider at a time: choose a fitting and take a free time on the week's rulers.">
+<meta property="og:title" content="True Line Bike Fit — book a fitting in Fort Collins">
+<meta property="og:description" content="Bike fitting with Ines Marlow in Fort Collins, one rider at a time: choose a fitting and take a free time.">
+</head>
+<body>
+{% render 'header' %}
+<main>
+{% load free-times %}
+{% assign studio = data.studio | first %}{% assign rules = data.booking-rules | first %}
+<section class="bg-base-100 text-base-content">
+  <div class="mx-auto max-w-[72rem] px-4 pt-14 pb-20 md:px-8 md:pt-20 md:pb-28">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <h1 class="page-line">{{ studio.line }}</h1>
+      <p class="zone-line"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg>Times are {{ rules.zone_name }}.</p>
+    </div>
+    {% render 'service-index', data: data, times: free-times %}
+    <p class="mt-8 max-w-prose text-[0.9375rem] text-base-content/75">{{ rules.policy }}</p>
+  </div>
+</section>
+</main>
+{% render 'footer' %}
+</body>
+</html>

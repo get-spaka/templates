@@ -1,0 +1,15 @@
+label: Time off
+fields:
+  - name: from
+    label: From
+    kind: date
+    required: true
+  - name: to
+    label: To, the last day off
+    kind: date
+    required: true
+  - name: note
+    label: What the days say
+    kind: text
+    required: true
+sort: from

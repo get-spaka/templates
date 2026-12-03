@@ -1,0 +1,26 @@
+{
+  "id": "shim",
+  "version": "1.0.0",
+  "name": "Shim",
+  "description": "Appointments with one person: a visitor picks a service, takes a free time on the week's rulers, and keeps a private link to move or cancel it; a reminder goes out the day before.",
+  "category": "app",
+  "tags": [
+    "appointments",
+    "booking",
+    "scheduling",
+    "one-to-one",
+    "bike fit",
+    "studio",
+    "coach",
+    "tutor",
+    "therapist",
+    "consultation",
+    "reminders"
+  ],
+  "author": {
+    "name": "Spaka",
+    "url": "https://spaka.app"
+  },
+  "licence": "MIT",
+  "app": "0.2.0"
+}

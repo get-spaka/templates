@@ -1,0 +1,24 @@
+label: Booking rules
+fields:
+  - name: zone
+    label: Time zone, as America/Denver
+    kind: text
+    required: true
+  - name: zone_name
+    label: The time zone, as people say it
+    kind: text
+  - name: step
+    label: Times every, in minutes
+    kind: number
+  - name: notice
+    label: Booked at least, in hours ahead
+    kind: number
+  - name: weeks
+    label: Open, in weeks ahead
+    kind: number
+  - name: cutoff
+    label: Moved or canceled online until, in hours before
+    kind: number
+  - name: policy
+    label: The policy, in a sentence
+    kind: text
