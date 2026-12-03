@@ -25,6 +25,19 @@ A template is an ordinary Spaka project folder, which its author opens in Spaka 
   `category` is one of `business`, `portfolio`, `blog`, `launch`, `event`, `product` (a product's own site: an app, a software, an open project) and `app` (an app template: a tool the maker adapts, such as bookings or sign-ups) (Q629). A template whose look follows the time of day (a café's card that reads open or closed) adds `"shoot": { "clock": "2027-04-14T09:30:00-05:00" }`, the instant its pictures are taken at whatever the day of the shoot; the app reads nothing else of it. A template that uses something an older app reads otherwise adds `"app"`, the oldest app version it needs: `"app": "0.2.0"` for packages, the `images` field kind or a generated image, which the checks require (Q368, Q543). An older app then takes the template's latest version it can open, kept in the catalogue, or does not show it; it does the same with a version whose category it does not know. What the project's own files say is not repeated there: its packages are in `package.json`, each image's credits beside it in `media/`, the pictures in `pictures/`.
 - `package.json` and `pnpm-lock.yaml`, when its scripts import packages (ADR 0013): `package.json` lists its `dependencies` only, each at its exact version, with `"private": true` and `"type": "module"`; `pnpm template:install <folder>` installs them as Spaka installs a website's, with Spaka's pnpm and settings, and writes the lockfile. Its modules import them by their names (`import { animate, inView } from "motion";`). `node_modules/` is its author's only: never in the repository nor in a template's `.zip`. A website made from it installs them when it first opens.
 - `server/`, its server modules (ADR 0014, Q511), when it needs code that runs on the site's server: another service's data a page shows (`load`), a form that does more than keep what was sent (`action`), a file that is not a page (`route`), its tables from `server/migrations/*.sql`; files they share go in a folder of it (`server/lib/`). The server-modules skill (`../skills/server-modules/SKILL.md`) says how to write one. A template's modules need no secret to run: a key they can use is optional, and its guide tells the maker when to give one. Every page reads well when a `load` answers nothing, as when the service it calls does not answer, or on a static export. It needs `"app": "0.2.0"`.
+- `tests/`, an app template's tests (Q666): Vitest files, `*.test.ts`, that reach the site as a visitor does, through `site` from `@spaka/test`: `site.page("/")`, `site.as("anne").send("book", { slot: "sat-9" })` (a form sent to a server module's action, as a page's htmx sends it; each name is a visitor of its own, with its own limit), `site.task("remind")` (a module's scheduled task, now), `site.mails()` (the e-mails sent). `pnpm template:test <folder>` plays them in Spaka's preview engine, in the Node export and in the Cloudflare export under `wrangler dev`, each on a database of its own made by its migrations then its seeds, the tests in their order (Q668). Requests sent together (`Promise.all`) arrive together. The e-mails are kept and read in the preview alone, where nothing is sent: a test that reads them runs there (`test.runIf(site.keepsMail)`, Q667). The tests are never in the template's `.zip` nor in a website made from it, and changing them alone needs no new version.
+
+  ```ts
+  import { site } from "@spaka/test";
+  import { expect, test } from "vitest";
+
+  test("the last two places go to two of three people sending at once", async () => {
+    const answers = await Promise.all(
+      ["ben", "chloe", "dan"].map((name) => site.as(name).send("join", { name, email: `${name}@example.com` })),
+    );
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 200, 422]);
+  });
+  ```
 - `CHANGELOG.md`, its history (Q560): one entry per version, the newest first, `## 1.2.0` and what that version changes, a line per change. The entry for the `version` of its `template.json` comes first. Each line starts with a type of Conventional Commits, `feat`, `fix`, `style`, `refactor`, `perf`, `docs` or `chore`, with a scope if it helps and `!` for a change that breaks something; a line indented under it continues it (Q561). It is never in the template's `.zip` nor in a website made from it.
 
   ```markdown
@@ -93,7 +106,7 @@ As a `.zip` (an outside author's, Q236), the same files at its root or in the on
 
 No program, no `node_modules/`; anything at its root that is not part of a template is named and not copied.
 
-A pull request that changes a template's files (its `CHANGELOG.md` aside) gives it a new `version` in `template.json`, with its entry in `CHANGELOG.md`: a published version is never replaced, and an app keeps the one it downloaded (Q560). `pnpm template:changed` checks it, as the pull request's CI does.
+A pull request that changes a template's files (its `CHANGELOG.md` and `tests/` aside) gives it a new `version` in `template.json`, with its entry in `CHANGELOG.md`: a published version is never replaced, and an app keeps the one it downloaded (Q560). `pnpm template:changed` checks it, as the pull request's CI does; the CI then runs the tests of each app template the pull request changes (Q669).
 
 ## Starting a website from one
 
@@ -114,6 +127,10 @@ pnpm template:shoot <folder> [--no-build]
 ```
 
 ```bash
+pnpm template:test <folder> [--place preview,node,cloudflare] [--no-build]
+```
+
+```bash
 pnpm template:image find <words>
 ```
 
@@ -130,5 +147,7 @@ pnpm template:image generate <folder> <name> "<prompt>" "<alternative text>" [--
 ```
 
 `template:image` searches and adds images as the agent's find_images and use_image do: free for commercial use, saved into `media/` with their credits and alternative text (a list file adds several, one a line: `<id> <name> <alternative text>`; downloads go one at a time, 1920 px wide at most from Commons, and wait while the source is busy); a search keeps a small copy of each image found in `e2e/.runs/template-images/`. `generate` makes one as the agent's generate_image does, with GEMINI_API_KEY or OPENAI_API_KEY set in the terminal (`--model` picks among the models it lists): 2K at most, saved into `media/` as WebP with its model, prompt and date in place of credits, from up to four images of `media/` given with `--ref`, to keep one style or retouch one. The making-templates skill (`.claude/skills/making-templates/SKILL.md`) is the way to make one, step by step.
+
+`template:test` plays an app template's tests (`tests/`) in Spaka's preview engine, in the Node export on a free port and in the Cloudflare export under `wrangler dev` with a local D1, all three or those `--place` names, in Node alone, no window; each place's database is new, made by the template's migrations and seeds; it builds the servers the exports ship first, unless `--no-build`.
 
 `template:shoot` builds the app (unless `--no-build`), launches it in the background, opens a copy of the template and photographs each page moving, as visitors see it, at 1440 and 390 pixels wide, into the template's `pictures/`, then writes a review sheet to `e2e/.runs/template-sheets/<id>.png`.

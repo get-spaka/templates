@@ -1,8 +1,14 @@
 # Each pull request: every template whose files it changes (its CHANGELOG.md
-# aside) has a new version, not published yet, with its entry in CHANGELOG.md,
-# and passes the checks of a finished template, its packages checked online
-# (Q560). A published version is never replaced: an app keeps the one it
-# downloaded. Nothing is sent; this workflow has no secret.
+# and tests aside) has a new version, not published yet, with its entry in
+# CHANGELOG.md, and passes the checks of a finished template, its packages
+# checked online (Q560). A published version is never replaced: an app keeps
+# the one it downloaded. Then each app template it changes that has tests
+# passes them (Q666). Nothing is sent; this workflow has no secret.
+#
+# A pull request from anyone runs the code it brings: its tests, its server
+# modules, its packages' code. So this workflow holds nothing to take (Q669):
+# it runs on pull_request, never pull_request_target; its token reads alone;
+# no secret; checkouts keep no credentials on disk; no cache is written.
 name: Check
 on:
   pull_request:
@@ -22,3 +28,57 @@ jobs:
           node-version: 24
       - name: The templates this pull request changes
         run: node scripts/publish.mjs . --changed-since "origin/${{ github.base_ref }}"
+  tests:
+    # Each app template this pull request changes that has a tests/ folder: its Vitest files played by
+    # `pnpm template:test` in Spaka's preview engine, in its Node export and in its Cloudflare export under
+    # `wrangler dev` (Q666-Q668), with Spaka's own code from get-spaka/spaka's main. Actions pinned to a commit.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: templates
+          # The base branch's history, to compare with.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The app templates this pull request changes
+        id: apps
+        working-directory: templates
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          apps=""
+          for id in $(git diff --name-only "origin/$BASE...HEAD" | cut -d/ -f1 | sort -u); do
+            case "$id" in *[!a-z0-9-]*) continue ;; esac
+            if [ -d "$id/tests" ]; then apps="$apps $id"; fi
+          done
+          echo "apps=${apps# }" >> "$GITHUB_OUTPUT"
+          echo "App templates with tests: ${apps:- none}"
+      - if: steps.apps.outputs.apps != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: get-spaka/spaka
+          ref: main
+          path: spaka
+          persist-credentials: false
+      - if: steps.apps.outputs.apps != ''
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: spaka/package.json
+      - if: steps.apps.outputs.apps != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: steps.apps.outputs.apps != ''
+        working-directory: spaka
+        run: pnpm install --frozen-lockfile
+      - name: Their tests
+        if: steps.apps.outputs.apps != ''
+        working-directory: spaka
+        env:
+          APPS: ${{ steps.apps.outputs.apps }}
+        run: |
+          failed=0
+          for id in $APPS; do pnpm template:test "../templates/$id" || failed=1; done
+          exit $failed

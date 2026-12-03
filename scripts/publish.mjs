@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { crc32, deflateRawSync } from "node:zlib";
 // \0rolldown/runtime.js
 var __create = Object.create;
@@ -13575,6 +13576,7 @@ function readDefinition(name, value) {
 	const v = value;
 	const fields = [];
 	const refused = [];
+	const wrongPrivate = [];
 	const list = Array.isArray(v.fields) ? v.fields : [];
 	for (const f of list) {
 		if (!f || typeof f !== "object") continue;
@@ -13585,13 +13587,22 @@ function readDefinition(name, value) {
 			refused.push(field.name);
 			continue;
 		}
-		fields.push({
+		const read = {
 			name: field.name,
 			kind,
 			...typeof field.label === "string" ? { label: field.label } : {},
 			...field.required === true ? { required: true } : {},
 			...Array.isArray(field.choices) ? { choices: field.choices.map(String) } : {}
-		});
+		};
+		if (field.private === true && v.collected === true) {
+			read.private = true;
+			if (field.default !== void 0 && field.default !== null && field.default !== "") {
+				const value = coerce(read, field.default);
+				if (value === void 0) wrongPrivate.push(`the default of ${field.name} is not ${kindName(read)}`);
+				else read.default = value;
+			}
+		} else if (field.private === true) wrongPrivate.push(`${field.name} is private, which only a collected datasource's field can be`);
+		fields.push(read);
 	}
 	const sortText = typeof v.sort === "string" ? v.sort.trim() : "";
 	const sort = sortText ? {
@@ -13620,7 +13631,7 @@ function readDefinition(name, value) {
 			...v.collected === true && typeof v.answer === "string" && v.answer.trim() ? { answer: v.answer.trim().replace(/^fragments\//, "").replace(/\.liquid$/, "") } : {},
 			...v.collected === true && Object.keys(messages).length ? { messages } : {}
 		},
-		...refused.length ? { problem: `visitors cannot send files: the image field ${refused.join(", ")} of a collected datasource is left out (Q179)` } : {}
+		...refused.length || wrongPrivate.length ? { problem: [...refused.length ? [`visitors cannot send files: the image field ${refused.join(", ")} of a collected datasource is left out (Q179)`] : [], ...wrongPrivate].join("; ") } : {}
 	};
 }
 function readRecord(name, id, fields, body, definition) {
@@ -13841,10 +13852,11 @@ function readCollected(name, stored, definition) {
 	if (stored.status === "pending") record.pending = true;
 	const wrong = [];
 	for (const field of definition.fields) {
-		const raw = stored.fields[field.name];
-		if (raw === void 0 || raw === null || raw === "" || Array.isArray(raw) && !raw.length) {
+		const given = stored.fields[field.name];
+		const raw = field.private && isEmpty(given) ? field.default : given;
+		if (isEmpty(raw)) {
 			record[field.name] = emptyOf(field);
-			if (field.required) wrong.push(`${field.name} is required`);
+			if (field.required && !field.private) wrong.push(`${field.name} is required`);
 			continue;
 		}
 		const value = field.kind === "markdown" ? typeof raw === "string" ? paragraphs(raw) : void 0 : coerce(field, raw);
@@ -13858,6 +13870,13 @@ function readCollected(name, stored, definition) {
 		record,
 		wrong
 	};
+}
+const isEmpty = (value) => value === void 0 || value === null || value === "" || Array.isArray(value) && !value.length;
+/** A collected record's maker's fields that it does not have yet, with their defaults (Q650). */
+function withDefaults(fields, definition) {
+	const filled = { ...fields };
+	for (const field of definition?.fields ?? []) if (field.private && field.default !== void 0 && isEmpty(filled[field.name])) filled[field.name] = field.default;
+	return filled;
 }
 /** Plain text as paragraphs, escaped; a single line break kept as <br>. */
 function paragraphs(text) {
@@ -13903,13 +13922,20 @@ async function formValues(request) {
 /**
 * What a visitor sent, as the definition says: the values of its fields, or
 * the problems found, worded as the definition says (Q189). Names the
-* definition does not have are ignored.
+* definition does not have are ignored. A maker's field is refused from a
+* visitor and holds its default (Q650); a server module may give it a value
+* (`fromModule`).
 */
-function readSubmission(definition, values) {
+function readSubmission(definition, values, { fromModule = false } = {}) {
 	const fields = {};
 	const problems = [];
 	for (const field of definition.fields) {
 		const sent = (values.get(field.name) ?? []).map((v) => v.trim()).filter(Boolean);
+		if (field.private && (!fromModule || !sent.length)) {
+			if (sent.length) problems.push(privateProblem(field));
+			else if (field.default !== void 0) fields[field.name] = field.default;
+			continue;
+		}
 		if (!sent.length) {
 			if (field.kind === "boolean") fields[field.name] = false;
 			else if (field.required) problems.push(message(definition, "required", field));
@@ -13918,6 +13944,38 @@ function readSubmission(definition, values) {
 		const value = submitted(field, sent);
 		if (value === void 0) problems.push(message(definition, "invalid", field));
 		else fields[field.name] = value;
+	}
+	return problems.length ? { problems } : { fields };
+}
+/** What a visitor is told when a form sends a maker's field, which only the maker and the site change (Q650). */
+function privateProblem(field) {
+	return `${field.label ?? titleOf(field.name)} cannot be sent from a form.`;
+}
+/**
+* New values of a collected record's fields (Q634, Q651): any field, from the
+* maker in the Content tab or from a server module's `data.set`, read as a
+* form's are. Null or an empty text clears one, except a field the form
+* requires. Problems for a field the definition does not have, or a value
+* that does not fit it.
+*/
+function readChanges(definition, given) {
+	const fields = {};
+	const problems = [];
+	for (const [name, value] of Object.entries(given)) {
+		const field = definition.fields.find((f) => f.name === name);
+		if (!field) {
+			problems.push(`${definition.name} has no field named ${name}.`);
+			continue;
+		}
+		const sent = (value === void 0 || value === null ? [] : Array.isArray(value) ? value : [value]).map((v) => (v instanceof Date ? v.toISOString() : String(v)).trim()).filter(Boolean);
+		if (!sent.length) {
+			if (field.required) problems.push(message(definition, "required", field));
+			else fields[name] = field.kind === "boolean" ? false : null;
+			continue;
+		}
+		const read = submitted(field, sent);
+		if (read === void 0) problems.push(message(definition, "invalid", field));
+		else fields[name] = read;
 	}
 	return problems.length ? { problems } : { fields };
 }
@@ -19669,6 +19727,114 @@ function registerDateFilters(liquid) {
 		});
 	}
 }
+const FIELDS = [
+	{
+		min: 0,
+		max: 59
+	},
+	{
+		min: 0,
+		max: 23
+	},
+	{
+		min: 1,
+		max: 31
+	},
+	{
+		min: 1,
+		max: 12,
+		names: [
+			"jan",
+			"feb",
+			"mar",
+			"apr",
+			"may",
+			"jun",
+			"jul",
+			"aug",
+			"sep",
+			"oct",
+			"nov",
+			"dec"
+		]
+	},
+	{
+		min: 0,
+		max: 7,
+		names: [
+			"sun",
+			"mon",
+			"tue",
+			"wed",
+			"thu",
+			"fri",
+			"sat"
+		]
+	}
+];
+function field(text, { min, max, names }) {
+	const values = /* @__PURE__ */ new Set();
+	const value = (t) => {
+		if (t === void 0) return void 0;
+		if (/^\d+$/.test(t)) return Number(t);
+		const i = names?.indexOf(t.toLowerCase()) ?? -1;
+		return i >= 0 ? i + min : void 0;
+	};
+	for (const part of text.split(",")) {
+		const m = /^(?:\*|([a-z0-9]+)(?:-([a-z0-9]+))?)(?:\/(\d+))?$/i.exec(part);
+		if (!m) return void 0;
+		let from = min;
+		let to = max;
+		if (m[1] !== void 0) {
+			from = value(m[1]);
+			to = m[2] !== void 0 ? value(m[2]) : m[3] !== void 0 ? max : from;
+		}
+		const step = m[3] !== void 0 ? Number(m[3]) : 1;
+		if (from === void 0 || to === void 0 || from < min || to > max || from > to || step < 1) return void 0;
+		for (let v = from; v <= to; v += step) values.add(v);
+	}
+	return values;
+}
+/** A schedule as a module writes it, cron's five fields (Q653); undefined when it cannot be read. */
+function readSchedule(text) {
+	if (typeof text !== "string") return void 0;
+	const parts = text.trim().split(/\s+/);
+	if (parts.length !== 5) return void 0;
+	const sets = parts.map((part, i) => field(part, FIELDS[i]));
+	if (sets.some((s) => !s)) return void 0;
+	const [minute, hour, day, month, weekday] = sets;
+	if (weekday.delete(7)) weekday.add(0);
+	return {
+		minute,
+		hour,
+		day,
+		month,
+		weekday,
+		anyDay: parts[2].startsWith("*"),
+		anyWeekday: parts[4].startsWith("*")
+	};
+}
+/** What the agent reads when a module's schedule cannot be read. */
+function scheduleProblem(name, text) {
+	return `server/${name} exports schedule = ${JSON.stringify(text) ?? String(text)}, which Spaka cannot read: write cron's five fields, minute hour day-of-month month day-of-week, such as "0 9 * * *" (each day at 9:00) or "*/15 8-18 * * mon-fri"`;
+}
+/** A time zone of the IANA database, as Intl names it; undefined when unknown. */
+function readTimezone(text) {
+	if (typeof text !== "string" || !text.trim()) return void 0;
+	try {
+		return new Intl.DateTimeFormat("en-US", { timeZone: text.trim() }).resolvedOptions().timeZone;
+	} catch {
+		return;
+	}
+}
+/** What the agent reads when a module's time zone is unknown. */
+function timezoneProblem(name, text) {
+	return `server/${name} exports timezone = ${JSON.stringify(text) ?? String(text)}, which is not a time zone Spaka knows: write one of the IANA database's, such as "Europe/Paris" or "America/New_York"`;
+}
+/** Whether a module's text declares a schedule, before it is run: the preview then keeps its process running. */
+function declaresSchedule(code) {
+	return /\bexport\s+(?:const|let|var)\s+schedule\b|\bexport\s*\{[^}]*\bschedule\b/.test(code);
+}
 /** A server module's name: its file's, server/<name>.ts or .js. */
 const MODULE_NAME = /^[a-z0-9][\w-]*$/i;
 /** The files a module may be, by preference when two share a name. */
@@ -19688,19 +19854,44 @@ function modulesAmong(files) {
 	}
 	return found;
 }
-/** At most `limit` requests per visitor and module in a window, kept in memory (Q532). */
+/** An action's limit when its module says none: 5 sends in 10 minutes, as a datasource's form (Q532). */
+const DEFAULT_ACTION_LIMIT = {
+	sends: 5,
+	windowMs: 6e5
+};
+/** The most an action's limit may allow: a visitor's sends are kept in memory for its window. */
+const MOST_SENDS = 1e3;
+/**
+* An action's limit as its module writes it, sends/window: "30/10m", "200/1h"
+* (Q633). Undefined when it cannot be read, or allows more than Spaka keeps.
+*/
+function readLimit(text) {
+	if (typeof text !== "string") return void 0;
+	const m = /^\s*(\d+)\s*\/\s*(\d+)\s*(m|h)\s*$/i.exec(text);
+	if (!m) return void 0;
+	const sends = Number(m[1]);
+	const windowMs = Number(m[2]) * (m[3].toLowerCase() === "h" ? 36e5 : 6e4);
+	if (sends < 1 || sends > 1e3 || windowMs < 6e4 || windowMs > 864e5) return void 0;
+	return {
+		sends,
+		windowMs
+	};
+}
+/** What the agent reads when a module's limit cannot be read. */
+function limitProblem(name, text) {
+	return `server/${name} exports limit = ${JSON.stringify(text) ?? String(text)}, which Spaka cannot read: write it as sends/time, such as "30/10m" or "200/1h", at most ${MOST_SENDS} sends in at most 24 hours`;
+}
+/**
+* At most so many requests per visitor and module in a window, as each
+* module says (Q532, Q633), kept in memory: the same in the preview, the Node
+* server and the Worker.
+*/
 var VisitorLimiter = class {
-	limit;
-	windowMs;
 	seen = /* @__PURE__ */ new Map();
-	constructor(limit, windowMs) {
-		this.limit = limit;
-		this.windowMs = windowMs;
-	}
 	/** Counts a request; false when the visitor already sent the limit. */
-	take(key, at) {
-		const recent = (this.seen.get(key) ?? []).filter((t) => t > at - this.windowMs);
-		if (recent.length >= this.limit) {
+	take(key, at, limit = DEFAULT_ACTION_LIMIT) {
+		const recent = (this.seen.get(key) ?? []).filter((t) => t > at - limit.windowMs);
+		if (recent.length >= limit.sends) {
 			this.seen.set(key, recent);
 			return false;
 		}
@@ -19715,6 +19906,7 @@ const PAGE_EXTENSIONS = [".liquid", ".html"];
 /** What an action is answered with when its module names no fragment and returns no words. */
 const DEFAULT_SENT = "Thank you, it was sent.";
 const TOO_MANY = "Too many messages were sent from here. Please try again in a few minutes.";
+const SOMETHING_WRONG = "Something went wrong. Please try again later.";
 var Runtime = class {
 	source;
 	options;
@@ -19722,8 +19914,8 @@ var Runtime = class {
 	trace;
 	data;
 	images;
-	/** The per-visitor limit of server modules' actions (Q532). */
-	actions = new VisitorLimiter(5, VISITOR_WINDOW_MS);
+	/** The per-visitor limit of server modules' actions, as each module says (Q532, Q633). */
+	actions = new VisitorLimiter();
 	constructor(source, options = {}) {
 		this.source = source;
 		this.options = options;
@@ -20087,9 +20279,16 @@ var Runtime = class {
 		const values = await formValues(request.clone());
 		if ((values.get("_website") ?? []).some((v) => v.trim())) return html(sentAlert(DEFAULT_SENT));
 		const now = this.options.now?.() ?? /* @__PURE__ */ new Date();
+		let limit;
+		try {
+			limit = await server.limit(name);
+		} catch (error) {
+			failed("action", error);
+			return html(problemsAlert([SOMETHING_WRONG]), 500);
+		}
 		if (info.visitor) {
 			const visitor = await fingerprint(info.visitor, this.options.managementToken ?? "");
-			if (!this.actions.take(`${name}\u0000${visitor}`, now.getTime())) return html(problemsAlert([TOO_MANY]), 429);
+			if (!this.actions.take(`${name}\u0000${visitor}`, now.getTime(), limit)) return html(problemsAlert([TOO_MANY]), 429);
 		}
 		const fields = {};
 		for (const [field, value] of values) fields[field] = value.length === 1 ? value[0] : value;
@@ -20106,7 +20305,7 @@ var Runtime = class {
 			return html(sentAlert(typeof answer.value === "string" && answer.value.trim() ? answer.value : DEFAULT_SENT));
 		} catch (error) {
 			failed("action", error);
-			return html(problemsAlert(["Something went wrong. Please try again later."]), 500);
+			return html(problemsAlert([SOMETHING_WRONG]), 500);
 		}
 	}
 	/**
@@ -20126,7 +20325,7 @@ var Runtime = class {
 				if (!definition?.collected) return { problems: [`There is no collected datasource named ${name}.`] };
 				const values = /* @__PURE__ */ new Map();
 				for (const [field, value] of Object.entries(given)) if (value !== void 0 && value !== null) values.set(field, (Array.isArray(value) ? value : [value]).map((v) => String(v)));
-				const read = readSubmission(definition, values);
+				const read = readSubmission(definition, values, { fromModule: true });
 				if ("problems" in read) return read;
 				const store = this.options.collected;
 				if (!store) return { problems: ["This site cannot keep records here."] };
@@ -20139,8 +20338,31 @@ var Runtime = class {
 				};
 				await store.add(name, record);
 				return { id: record.id };
+			},
+			set: async (name, id, given) => {
+				const changed = await this.setFields(name, String(id), given ?? {});
+				if ("problems" in changed) throw new Error(`data.set("${name}", "${id}"): ${changed.problems.join(" ")}`);
 			}
 		};
+	}
+	/**
+	* A collected record's fields changed (Q635, Q651), by a server module or
+	* by the maker through the management API; what is wrong, the record
+	* missing told apart.
+	*/
+	async setFields(name, id, given) {
+		const definition = /^[a-z0-9][\w-]*$/i.test(name) ? this.data.definition(name).definition : void 0;
+		if (!definition?.collected) return { problems: [`There is no collected datasource named ${name}.`] };
+		if (!given || typeof given !== "object" || Array.isArray(given) || !Object.keys(given).length) return { problems: ["Give the fields to change, by name: { status: \"cancelled\" }."] };
+		const read = readChanges(definition, given);
+		if ("problems" in read) return read;
+		const store = this.options.collected;
+		if (!store) return { problems: ["This site cannot keep records here."] };
+		if (!await store.update(name, id, read.fields)) return {
+			problems: [`${name} has no record ${id}.`],
+			missing: true
+		};
+		return { done: true };
 	}
 	/** The management API (Q177, Q183): the app reads, approves and deletes what a published site collected. */
 	async manage(request, url) {
@@ -20160,7 +20382,20 @@ var Runtime = class {
 				datasources: collected
 			});
 			if (what !== "records" || !name || !collected.includes(name)) return json({ error: "not found" }, 404);
-			if (!id && request.method === "GET") return json({ records: await store.list(name, 1e4) });
+			if (!id && request.method === "GET") {
+				const definition = this.data.definition(name).definition;
+				const records = await store.list(name, 1e4);
+				return json({ records: definition ? records.map((record) => ({
+					...record,
+					fields: withDefaults(record.fields, definition)
+				})) : records });
+			}
+			if (id && !action && request.method === "PATCH") {
+				const body = await request.json().catch(() => void 0);
+				const changed = await this.setFields(name, id, body?.fields ?? {});
+				if ("done" in changed) return json({ ok: true });
+				return json({ error: changed.problems.join(" ") }, changed.missing ? 404 : 422);
+			}
 			if (id && action === "approve" && request.method === "POST") return await store.approve(name, id) ? json({ ok: true }) : json({ error: "not found" }, 404);
 			if (id && !action && request.method === "DELETE") return await store.delete(name, id) ? json({ ok: true }) : json({ error: "not found" }, 404);
 			return json({ error: "not found" }, 404);
@@ -20330,6 +20565,85 @@ function memorySource(files) {
 		list: (dir) => Object.keys(files).filter((p) => p.startsWith(`${dir.replace(/\/$/, "")}/`)).sort()
 	};
 }
+// packages/runtime/src/sql.ts
+/** The table, created by the Node export at start and by the Cloudflare export's migration. */
+const RECORDS_SCHEMA = `CREATE TABLE IF NOT EXISTS records (
+  id TEXT NOT NULL,
+  datasource TEXT NOT NULL,
+  fields TEXT NOT NULL,
+  status TEXT NOT NULL,
+  submitted TEXT NOT NULL,
+  visitor TEXT,
+  PRIMARY KEY (datasource, id)
+);
+CREATE INDEX IF NOT EXISTS records_by_time ON records (datasource, submitted);
+`;
+// packages/runtime/src/hosts/modules.ts
+/** The table where Spaka notes each migration applied. */
+const MIGRATIONS_TABLE = "spaka_migrations";
+/** The table that says a new database still waits for its seeds, until its migrations have passed. */
+const SEEDS_PENDING_TABLE = "spaka_seeds_pending";
+/**
+* Plays the seeds once on a database just made or reset (Q636, Q652): after
+* its migrations, each in a transaction of its own, stopping at the first that
+* fails. A database whose migrations failed keeps waiting for them; one whose
+* seeds were played, or failed, waits no more: resetting it plays them again.
+*/
+function applySeeds(db, fresh, migrated, seeds) {
+	if (fresh) db.exec(`CREATE TABLE IF NOT EXISTS ${SEEDS_PENDING_TABLE} (since TEXT)`);
+	if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get("spaka_seeds_pending") || migrated.error) return { applied: [] };
+	db.exec(`DROP TABLE ${SEEDS_PENDING_TABLE}`);
+	const applied = [];
+	for (const { name, sql } of seeds) try {
+		db.exec("BEGIN");
+		db.exec(sql);
+		db.exec("COMMIT");
+		applied.push(name);
+	} catch (error) {
+		try {
+			db.exec("ROLLBACK");
+		} catch {}
+		return {
+			applied,
+			error: {
+				name,
+				message: error instanceof Error ? error.message : String(error)
+			}
+		};
+	}
+	return { applied };
+}
+/**
+* Applies the migrations not applied yet, each in a transaction of its own,
+* and stops at the first that fails: the next start tries it again.
+*/
+function applyMigrations(db, migrations, now = () => /* @__PURE__ */ new Date()) {
+	db.exec(`CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (name TEXT PRIMARY KEY, applied TEXT NOT NULL)`);
+	const done = new Set(db.prepare(`SELECT name FROM ${MIGRATIONS_TABLE}`).all().map((row) => row.name));
+	const applied = [];
+	for (const { name, sql } of migrations) {
+		if (done.has(name)) continue;
+		try {
+			db.exec("BEGIN");
+			db.exec(sql);
+			db.prepare(`INSERT INTO ${MIGRATIONS_TABLE} (name, applied) VALUES (?, ?)`).run(name, now().toISOString());
+			db.exec("COMMIT");
+			applied.push(name);
+		} catch (error) {
+			try {
+				db.exec("ROLLBACK");
+			} catch {}
+			return {
+				applied,
+				error: {
+					name,
+					message: error instanceof Error ? error.message : String(error)
+				}
+			};
+		}
+	}
+	return { applied };
+}
 // apps/desktop/src/shared/system.ts
 /** Whether the app runs on macOS: in the main process from Node, in the interface from its browser. */
 const IS_MAC = typeof process !== "undefined" && typeof process.platform === "string" ? process.platform === "darwin" : !/Windows/.test(globalThis.navigator?.userAgent ?? "");
@@ -20474,6 +20788,21 @@ function lockfileOf(text) {
 			}];
 		})
 	};
+}
+/** A repository's address as a person opens it, from package.json's field. */
+function repositoryOf(repository) {
+	const raw = typeof repository === "string" ? repository : repository?.url;
+	if (typeof raw !== "string") return void 0;
+	return raw.trim().replace(/^git\+/, "").replace(/^(?:git|ssh):\/\/(?:git@)?/, "https://").replace(/\.git(#.*)?$/, "");
+}
+/**
+* Whether a version of a package is one of Spaka's plugins as published
+* (Q638, Q657): under @get-spaka, with a provenance, from get-spaka/plugins.
+* npm's registry refuses a provenance whose repository is not the one
+* package.json names, so the two together say where it was built.
+*/
+function isSpakaRelease(name, manifest) {
+	return name.startsWith("@get-spaka/") && !!manifest?.dist?.attestations?.provenance && repositoryOf(manifest.repository) === "https://github.com/get-spaka/plugins";
 }
 // apps/desktop/src/main/skills/skills.ts
 /** A skill's name, as the Agent Skills format allows it. */
@@ -20950,7 +21279,7 @@ async function checkTemplate(files, { finished = false } = {}) {
 	const paths = [...files.keys()];
 	const text = (path) => files.get(path)?.toString("utf8") ?? "";
 	const under = (...dirs) => paths.filter((p) => dirs.some((d) => p.startsWith(`${d}/`)) && TEXT.test(p));
-	for (const top of new Set(paths.map((p) => p.split("/")[0]))) if (!TEMPLATE_ENTRIES.has(top) && top !== "CHANGELOG.md") warnings.push(`${top} is not part of a template: it is not copied into a site.`);
+	for (const top of new Set(paths.map((p) => p.split("/")[0]))) if (!TEMPLATE_ENTRIES.has(top) && top !== "CHANGELOG.md" && top !== "tests") warnings.push(`${top} is not part of a template: it is not copied into a site.`);
 	for (const path of paths) {
 		if (/\.(?:sh|command|exe|app|bat|cmd|ps1|dmg|pkg|node|dylib|so|dll|wasm)$/i.test(path)) errors.push(`${path}: a template holds no programs.`);
 		if (/\/(?:package\.json|pnpm-lock\.yaml)$/.test(path)) errors.push(`${path}: a template's package.json and pnpm-lock.yaml are at its root.`);
@@ -21168,7 +21497,12 @@ function changelogProblems(text, version) {
 * problems go into `errors`.
 */
 /** The exports a server module has, read from its text: `export async function load`, `export const route = …`. */
-const MODULE_EXPORT = /\bexport\s+(?:async\s+)?(?:function\s*\*?\s*|(?:const|let|var)\s+)(load|action|route)\b/g;
+const MODULE_EXPORT = /\bexport\s+(?:async\s+)?(?:function\s*\*?\s*|(?:const|let|var)\s+)(load|action|route|task)\b/g;
+/** A task's schedule and zone, as its module exports them (Q653, Q654): `export const schedule = "0 9 * * *"`. */
+const MODULE_SCHEDULE = /\bexport\s+const\s+schedule\s*(?::\s*string\s*)?=\s*(["'`])([^"'`]*)\1/;
+const MODULE_TIMEZONE = /\bexport\s+const\s+timezone\s*(?::\s*string\s*)?=\s*(["'`])([^"'`]*)\1/;
+/** An action's limit, as its module exports it: `export const limit = "30/10m"`. */
+const MODULE_LIMIT = /\bexport\s+const\s+limit\s*(?::\s*string\s*)?=\s*(["'`])([^"'`]*)\1/;
 /**
 * A template's server modules (Q511), by name with the kinds they export;
 * their imports checked as a script's are, a package they import counting as
@@ -21178,7 +21512,25 @@ const MODULE_EXPORT = /\bexport\s+(?:async\s+)?(?:function\s*\*?\s*|(?:const|let
 function serverModules(files, declared, imported, errors, warnings) {
 	const inServer = [...files.keys()].filter((p) => p.startsWith("server/"));
 	const sources = inServer.filter((p) => /\.(?:m?[jt]s)$/.test(p));
-	for (const path of inServer) if (!sources.includes(path) && !/^server\/migrations\/[^/]+\.sql$/.test(path)) warnings.push(`${path}: server/ holds modules (.ts, .js) and migrations (migrations/*.sql) only.`);
+	for (const path of inServer) if (!sources.includes(path) && !/^server\/(?:migrations|seeds)\/[^/]+\.sql$/.test(path)) warnings.push(`${path}: server/ holds modules (.ts, .js), migrations (migrations/*.sql) and seeds (seeds/*.sql) only.`);
+	const sqlIn = (dir) => inServer.filter((p) => p.startsWith(`server/${dir}/`) && /^[^/]+\.sql$/.test(p.slice(`server/${dir}/`.length))).sort().map((p) => ({
+		name: p.slice(`server/${dir}/`.length),
+		sql: files.get(p).toString("utf8")
+	}));
+	const migrations = sqlIn("migrations");
+	const seeds = sqlIn("seeds");
+	if (migrations.length || seeds.length) {
+		const db = new DatabaseSync(":memory:");
+		try {
+			db.exec(RECORDS_SCHEMA);
+			const migrated = applyMigrations(db, migrations);
+			if (migrated.error) errors.push(`server/migrations/${migrated.error.name}: it fails on a new database: ${migrated.error.message}.`);
+			const seeded = applySeeds(db, true, migrated, seeds);
+			if (seeded.error) errors.push(`server/seeds/${seeded.error.name}: it fails on a new database, after the migrations: ${seeded.error.message}.`);
+		} finally {
+			db.close();
+		}
+	}
 	for (const path of sources) {
 		const src = files.get(path).toString("utf8");
 		for (const specifier of moduleSpecifiers(src)) {
@@ -21198,6 +21550,14 @@ function serverModules(files, declared, imported, errors, warnings) {
 	for (const [name, file] of Object.entries(modulesAmong(sources.filter((p) => !p.slice(7).includes("/")).map((p) => p.slice(7))))) {
 		const src = files.get(`server/${file}`).toString("utf8");
 		modules[name] = [...new Set([...src.matchAll(MODULE_EXPORT)].map((m) => m[1]))];
+		const limit = MODULE_LIMIT.exec(src);
+		if (limit && !readLimit(limit[2])) errors.push(`server/${file}: ${limitProblem(name, limit[2])}.`);
+		else if (limit && !modules[name].includes("action")) warnings.push(`server/${file}: its limit counts an action's sends, and it exports no action.`);
+		const schedule = MODULE_SCHEDULE.exec(src);
+		const timezone = MODULE_TIMEZONE.exec(src);
+		if (modules[name].includes("task") && !declaresSchedule(src)) errors.push(`server/${file} exports a task but no schedule: add export const schedule = "0 9 * * *".`);
+		if (schedule && !readSchedule(schedule[2])) errors.push(`server/${file}: ${scheduleProblem(name, schedule[2])}.`);
+		if (timezone && !readTimezone(timezone[2])) errors.push(`server/${file}: ${timezoneProblem(name, timezone[2])}.`);
 	}
 	return modules;
 }
@@ -21218,6 +21578,15 @@ function silentServer(modules) {
 		route: async (name) => {
 			needed(name, "route");
 			return new Response("server modules do not run in the checks", { status: 503 });
+		},
+		limit: async (name) => {
+			needed(name, "action");
+			return DEFAULT_ACTION_LIMIT;
+		},
+		task: async (name) => needed(name, "task"),
+		schedule: async (name) => {
+			needed(name, "task");
+			return { schedule: "0 9 * * *" };
 		}
 	};
 }
@@ -39105,7 +39474,8 @@ const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 /**
 * The newest version Spaka may install: within the range asked for, or no
 * newer than the one tagged latest; neither a pre-release (unless the range
-* names one) nor deprecated; published at least seven days ago.
+* names one) nor deprecated; published at least seven days ago, unless it is
+* one of Spaka's plugins as published from get-spaka/plugins (Q657).
 */
 function chooseVersion(doc, wanted, now) {
 	const asked = wanted?.trim() || void 0;
@@ -39121,7 +39491,7 @@ function chooseVersion(doc, wanted, now) {
 		return { problem: `${doc.name} ${newest} is deprecated: ${versions[newest]?.deprecated}` };
 	}
 	const published = (v) => Date.parse(doc.time?.[v] ?? "");
-	const old = current.filter((v) => published(v) <= now - 7 * DAY);
+	const old = current.filter((v) => published(v) <= now - 7 * DAY || isSpakaRelease(doc.name, versions[v]));
 	if (!old.length) {
 		const newest = import_semver.default.rsort(current)[0];
 		const at = published(newest);
@@ -39234,11 +39604,12 @@ async function readSignals(name, wanted, options = {}) {
 		provenance: !!manifest.dist?.attestations?.provenance,
 		installScripts,
 		...compiles ? { compiles } : {},
+		...isSpakaRelease(name, manifest) ? { spakaPlugin: true } : {},
 		flaws: vulns.flatMap((vuln) => flawOf(vuln, name, version) ?? []),
 		...similarTo ? { similarTo } : {}
 	} };
 }
-/** Refused, put to the maker, or accepted (Q500, Q539). */
+/** Refused, put to the maker, or accepted (Q500, Q539); Spaka's own plugins without doubts (Q638). */
 function judge(signals, now = Date.now()) {
 	const refusals = [...signals.flaws.map((flaw) => ({
 		kind: "flaw",
@@ -39251,6 +39622,7 @@ function judge(signals, now = Date.now()) {
 		kind: "refused",
 		refusals
 	};
+	if (signals.spakaPlugin) return { kind: "accepted" };
 	const days = Math.floor((now - Date.parse(signals.created)) / DAY);
 	const doubts = [
 		...Number.isNaN(days) || days < YOUNG_DAYS ? [{
@@ -39497,14 +39869,14 @@ async function download(url) {
 }
 /**
 * The templates a change touches, by their folder, from the paths it changes
-* (as `git diff --name-only` gives them): its CHANGELOG.md aside, which is
-* not published (Q560).
+* (as `git diff --name-only` gives them): its CHANGELOG.md and its tests
+* aside, which are not published (Q560, Q666).
 */
 function touchedTemplates(paths) {
 	const ids = /* @__PURE__ */ new Set();
 	for (const path of paths) {
 		const [id, ...rest] = path.split("/");
-		if (!id || !rest.length || rest.join("/") === "CHANGELOG.md") continue;
+		if (!id || !rest.length || rest.join("/") === "CHANGELOG.md" || rest[0] === "tests") continue;
 		ids.add(id);
 	}
 	return [...ids].sort();
@@ -39546,7 +39918,7 @@ async function buildVersion(files, { packages = checkPackagesOnline } = {}) {
 	if (!template || errors.length) return { problems: errors };
 	const { manifest, pictures } = template;
 	const folder = versionFolder(manifest.id, manifest.version);
-	const zip = writeZip(new Map([...files].filter(([path]) => path !== "CHANGELOG.md" && (!path.startsWith("pictures/") || path.startsWith("pictures/pages/")))));
+	const zip = writeZip(new Map([...files].filter(([path]) => path !== "CHANGELOG.md" && !path.startsWith(`tests/`) && (!path.startsWith("pictures/") || path.startsWith("pictures/pages/")))));
 	const entry = {
 		...manifest,
 		zip: {
