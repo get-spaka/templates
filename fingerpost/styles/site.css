@@ -612,6 +612,11 @@ h3,
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.facts .facts-text {
+  display: block;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
 .sign-panel {
   align-self: start;
   padding: 1.5rem;
@@ -620,6 +625,8 @@ h3,
 }
 @media (min-width: 48rem) {
   .sign-panel {
+    position: sticky;
+    top: 1.5rem;
     padding: 2rem;
   }
 }

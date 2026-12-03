@@ -19,7 +19,13 @@
         {% if stand.what.size > 0 %}<div><dt>Sells</dt><dd>{% for item in stand.what %}<span class="tag">{{ item }}</span>{% endfor %}</dd></div>{% endif %}
         {% if stand.how.size > 0 %}<div><dt>How you buy</dt><dd>{% for item in stand.how %}<span class="tag">{{ item }}</span>{% endfor %}</dd></div>{% endif %}
         {% if stand.pay.size > 0 %}<div><dt>Pay with</dt><dd>{% for item in stand.pay %}<span class="tag">{{ item }}</span>{% endfor %}</dd></div>{% endif %}
+        {% if stand.address %}<div><dt>Where</dt><dd class="facts-text">{{ stand.address }}{% if stand.map %}<br><a href="{{ stand.map }}" class="link link-accent">Open in a map</a>{% endif %}</dd></div>{% endif %}
+        {% if stand.phone or stand.website %}<div><dt>Ask them</dt><dd class="facts-text">{% if stand.phone %}<a class="link link-hover" href="tel:{{ stand.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ stand.phone }}</a>{% endif %}{% if stand.phone and stand.website %}<br>{% endif %}{% if stand.website %}<a class="link link-accent" href="{{ stand.website }}">Their website</a>{% endif %}</dd></div>{% endif %}
       </dl>
+      <div class="checked mt-10">
+        {% if stand.checked %}<p>Last checked in {{ stand.checked | date: "%B" }}.</p>{% else %}<p>Added by a neighbor, not checked yet.</p>{% endif %}
+        <a href="{{ correct }}" class="btn btn-outline mt-3">Suggest a correction</a>
+      </div>
     </div>
     <aside class="sign-panel">
       <h2 class="chip-label">When it's open</h2>
@@ -35,18 +41,6 @@
       <p class="mt-3 text-[1.0625rem]">{{ stand.days | join: ", " }}{% if stand.opens %}, {{ stand.opens }} to {{ stand.closes }}{% endif %}.</p>
       <p class="mt-1 text-[1.0625rem]">{% if stand.year_round %}All year.{% elsif stand.season_from %}From {{ stand.season_from }} to {{ stand.season_to }}.{% endif %}</p>
       {% endif %}
-      <h2 class="chip-label mt-8">Where</h2>
-      <p class="mt-2 text-[1.0625rem]">{{ stand.address }}</p>
-      {% if stand.map %}<p class="mt-1"><a href="{{ stand.map }}" class="link link-accent">Open in a map</a></p>{% endif %}
-      {% if stand.phone or stand.website %}
-      <h2 class="chip-label mt-8">Ask them</h2>
-      {% if stand.phone %}<p class="mt-2 text-[1.0625rem]"><a class="link link-hover" href="tel:{{ stand.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ stand.phone }}</a></p>{% endif %}
-      {% if stand.website %}<p class="mt-1 text-[1.0625rem]"><a class="link link-accent" href="{{ stand.website }}">Their website</a></p>{% endif %}
-      {% endif %}
-      <div class="checked mt-8">
-        {% if stand.checked %}<p>Last checked in {{ stand.checked | date: "%B" }}.</p>{% else %}<p>Added by a neighbor, not checked yet.</p>{% endif %}
-        <a href="{{ correct }}" class="btn btn-outline mt-3">Suggest a correction</a>
-      </div>
     </aside>
   </div>
 </article>

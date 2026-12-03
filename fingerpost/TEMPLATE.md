@@ -29,7 +29,7 @@ Fingerpost is a directory that people search, filter and add to. Its home page i
 ## When adapting
 
 - **The entries are the maker's.** Never keep Hollis's invented stands.
-  - Replace `data/stands/` with the maker's listings, or with three or four plainly of their trade if they have none yet, and say so in the line on what was invented.
+  - Replace `data/stands/` with the maker's listings, or with three or four plainly of their trade if they have none yet, and say so in the line on what was invented. Each with its photo (below).
   - Replace `.spaka/test-records/proposals/` with the same three cases from their trade (one approved with `checked`, one correction with `corrects` naming one of the new entries, one with `status: pending`), then call reset_database.
   - Rename the datasource `stands` (folder, `pages/stands/`, `data.stands` in `parts/results.liquid`, `parts/propose-form.liquid` and the card block, and `data.list("stands")` in `server/lib/listing.ts` and `server/propose.ts`) only if the maker's entries are plainly something else (`shops`, `pantries`); otherwise keep it and change the words.
 - **What an entry is.** The fields `what`, `how` and `pay` hold choices in `data/stands/_datasource.yaml` and `data/proposals/_datasource.yaml`, and the form's lists in `parts/propose-form.liquid` (`whats`, `hows`, `pays`). Set the three to the maker's trade: a thrift shop's `what` is clothes, books, furniture; its `how` is drop-off, shop, pick-up. The chips follow the values the entries use, the most used first, with nothing to change in `server/search.ts`.
@@ -41,7 +41,7 @@ Fingerpost is a directory that people search, filter and add to. Its home page i
 - **Words of the trade** in the parts: "stand" and "stands" in `parts/count.liquid`, `parts/results.liquid`, `parts/stand-page.liquid`, `pages/add.liquid`, `pages/stand.liquid`, `fragments/proposed.liquid`, `server/propose.ts` (the e-mails), the navigation records and the aria labels of `parts/finder.liquid`; "Honor box: open every day" in `parts/status.liquid`; the search's placeholder "Eggs, apples, a CSA…".
 - **The clock.** Times read as a sign in the United States says them ("Open now until 5 pm", "Opens Wednesday at 7 am"). Elsewhere, write a 24-hour clock in `clock` of `server/lib/hours.ts` ("17:00"), and the time zone in the directory.
 - **Coordinates.** Each entry's `latitude` and `longitude` place it on the map and give dawn and dusk; ask for addresses and look them up, never guess. An entry without them is in the list, not on the map.
-- **Photos** are the maker's own or credited (`media/<name>.json`). An entry without a photo shows a painted board with the first thing it sells.
+- **Photos: one for every entry.** Each of the template's entries has a photo, and the list opens on them. Give each of the maker's entries one too: the maker's own, or one of their trade found with find_images and placed with use_image, credited (`media/<name>.json`), a different one for each, never Hollis's. With eight entries, that is eight photos; the fewer there are, the more the list looks unfinished. The painted board, with the first thing an entry sells, is for an entry a neighbor adds later without one, never the look of the whole list.
 
 ## Pages
 
@@ -76,7 +76,7 @@ The question and the search field on its board, the chips (What, How, When, Take
 
 ### A stand (`/stands`)
 
-An entry's page: back to all, its status, its name, town and what it sells, up to three photos, its few words, what it sells, how you buy and how to pay as tags, and a panel with its week (today marked), its season month by month, the address with a map link, the phone and website, when the keeper last checked it, and "Suggest a correction".
+An entry's page: back to all, its status, its name, town and what it sells, up to three photos, then two columns. On the left, its few words, what it sells, how you buy and how to pay as tags, the address with a map link, the phone and website, when the keeper last checked it, and "Suggest a correction"; on the right, the sign panel, which stays in view as the page scrolls: its week (today marked) and its season month by month.
 
 #### Photos?
 
