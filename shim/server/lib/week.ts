@@ -6,6 +6,7 @@ import type { Service, Studio } from "./studio.ts";
 import {
   addDays,
   clock,
+  hourMark,
   longDay,
   monthDay,
   quarterKey,
@@ -91,6 +92,10 @@ export function place(
   return { ok: true, keys };
 }
 
+/** The hours along the top of the week: "8 am", 9, 10, 11, "12 pm", 1, 2… */
+export const scaleHours = (scale: { from: number; to: number }) =>
+  Array.from({ length: (scale.to - scale.from) / 60 }, (_, i) => hourMark(scale.from / 60 + i, i === 0));
+
 /** The hours every day's ruler spans, from the earliest opening to the latest closing of the week. */
 export function scaleOf(studio: Studio): { from: number; to: number } {
   const spans = [...studio.hours.values()].flat();
@@ -144,7 +149,7 @@ export function planDay(date: string, service: Service, studio: Studio, b: Bound
       if (kind === "open" || kind === "free") open++;
       quarters.push({ kind, time: clock(m), value });
     }
-    day.hours.push({ label: String(h / 60), closed: quarters.every((q) => q.kind === "closed"), quarters });
+    day.hours.push({ label: hourMark(h / 60, true), closed: quarters.every((q) => q.kind === "closed"), quarters });
   }
   if (day.free) return { ...day, kind: "open", note: "" };
   if (soon && !open)

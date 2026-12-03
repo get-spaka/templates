@@ -88,8 +88,17 @@ export function minutesOf(time: unknown): number | undefined {
 export const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-/** "9:30", as people read it on the rulers. */
-export const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+/** "9:30 am", "2:15 pm": a time as people read it in the US, on the rulers, in the answers and the e-mails. */
+export const clock = (minutes: number) => {
+  const h = Math.floor(minutes / 60) % 24;
+  return `${h % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+};
+
+/** An hour on a scale: "8 am" when it is marked (the first, and noon as "12 pm"), the others bare ("9", "1"). */
+export const hourMark = (hour: number, marked: boolean) => {
+  const h = hour % 24;
+  return marked || h === 12 ? `${h % 12 || 12} ${h < 12 ? "am" : "pm"}` : String(h % 12 || 12);
+};
 
 /** A quarter's key: "2026-12-08T09:30". */
 export const quarterKey = (date: string, minutes: number) => `${date}T${hhmm(minutes)}`;

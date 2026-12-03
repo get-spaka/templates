@@ -6,7 +6,7 @@ import type { About } from "./mail.ts";
 import type { Service, Studio } from "./studio.ts";
 import { clock, longDay, zoned } from "./time.ts";
 import type { Fields } from "./types.ts";
-import { type Bounds, nextFree, planDay, scaleOf, type Taken, when } from "./week.ts";
+import { type Bounds, nextFree, planDay, scaleHours, scaleOf, type Taken, when } from "./week.ts";
 
 /** One value of a field sent, trimmed. */
 export const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
@@ -64,7 +64,7 @@ export function conflict(o: {
     next: next ? { ...when(next.date, next.minutes, o.b), week: next.date } : null,
     scale: {
       quarters: (scale.to - scale.from) / 15,
-      hours: Array.from({ length: (scale.to - scale.from) / 60 }, (_, i) => String(scale.from / 60 + i)),
+      hours: scaleHours(scale),
     },
     zone: o.studio.rules.zoneName,
     service: { id: o.service.id, name: o.service.name },

@@ -10,7 +10,7 @@ import { linked, releaseCanceled } from "./lib/appointments.ts";
 import { readStudio } from "./lib/studio.ts";
 import { addDays } from "./lib/time.ts";
 import type { Context } from "./lib/types.ts";
-import { bounds, nextFree, planDay, readTaken, scaleOf, weekLabel, when } from "./lib/week.ts";
+import { bounds, nextFree, planDay, readTaken, scaleHours, scaleOf, weekLabel, when } from "./lib/week.ts";
 
 export async function load(args: { service?: string; week?: string; token?: string }, { data, sql }: Context) {
   const studio = await readStudio(data);
@@ -52,7 +52,7 @@ export async function load(args: { service?: string; week?: string; token?: stri
     },
     scale: {
       quarters: (scale.to - scale.from) / 15,
-      hours: Array.from({ length: (scale.to - scale.from) / 60 }, (_, i) => String(scale.from / 60 + i)),
+      hours: scaleHours(scale),
     },
     days,
     free,

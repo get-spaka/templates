@@ -13,7 +13,7 @@ An app for booking appointments with one person. Its direction is precise, calm 
 - **Body text** is Barlow (`--font-body`), 17 px.
 - **One large size a page**: `.page-line`, the page's one line ("Book a fitting with Ines.", a service's name, "Your full fit, Tuesday…"). Everything else stays small and even.
 - **Figures are tabular** everywhere times, lengths and prices show (`.tabular`, `.index`, `.ruler`, `.facts`).
-- **Times are written 24-hour** ("14:00") with the zone's name once per page ("Times are Mountain Time."). A day is "Tuesday, December 8".
+- **Times are written as in the US** ("9:30 am", "2:00 pm"; the scale over the rulers "8 am, 9, 10, 11, 12 pm, 1…") with the zone's name once per page ("Times are Mountain Time."). A day is "Tuesday, December 8".
 
 ## Colors and shapes
 
