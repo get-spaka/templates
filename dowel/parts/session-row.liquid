@@ -1,6 +1,6 @@
 {%- comment -%}
-  A session in the list: its date on a small card, its theme and hours, one line of small chairs
-  a kind, and Register or Waiting list. Params: session (from {% load places %}, or a record of
+  A session in the list: its date on a small card, its theme and hours, a kind's chairs on a line
+  of their own width (rows of eight that wrap whole), and Register or Waiting list. Params: session (from {% load places %}, or a record of
   Sessions when the load answered nothing).
 {%- endcomment -%}
 {%- assign url = session.url -%}{% unless url %}{% assign url = "/sessions/" | append: session.id %}{% endunless -%}
@@ -20,10 +20,10 @@
         <span class="row-title slab text-2xl">{% if session.theme != blank %}{{ session.theme }}{% else %}{{ session.title }}{% endif %}</span>
         <span class="label opacity-80">{% if session.weekday %}{{ session.weekday }}, {{ session.month }} {{ session.day }}, {{ session.hours }}{% else %}{{ session.title }}{% endif %}</span>
       </span>
-      <span class="grid gap-2 sm:grid-cols-2 sm:gap-6">
+      <span class="flex flex-wrap gap-x-8 gap-y-4">
         {%- for kind in kinds %}
         {%- assign total = kind.total | default: kind.places | plus: 0 %}
-        <span class="grid gap-1.5">
+        <span class="grid min-w-0 content-start gap-2">
           <span class="flex flex-wrap items-baseline gap-x-2 text-[0.9375rem]"><span class="font-medium">{{ kind.label }}</span>{% render 'kind-status', kind: kind, session: session %}</span>
           {% render 'chairs', total: total, taken: kind.taken, waiting: kind.waiting, size: "sm" %}
         </span>

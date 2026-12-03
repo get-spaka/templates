@@ -3,6 +3,7 @@
   one filling at each registration. Taken chairs are filled machine green, free ones drawn in outline,
   the last free one tag red; when the kind is full, a stool behind the row for each person waiting.
   Params: total, taken, waiting, mine (the chair that is yours, from 1; 0 for none), size ("lg" or "sm").
+  Small, the chairs come in rows of eight kept whole, so a line breaks only at an aisle.
   The count is said in words for screen readers; the drawing is aria-hidden. Styles under [data-chairs].
 {%- endcomment -%}
 {%- assign total = total | plus: 0 -%}
@@ -16,7 +17,9 @@
   <div class="chairs-grid" aria-hidden="true">
     {%- if total > 0 %}{% for i in (1..total) -%}
     {%- if i <= taken %}{% assign state = "taken" %}{% elsif left == 1 %}{% assign state = "last" %}{% else %}{% assign state = "free" %}{% endif -%}
+    {%- if size == "sm" %}{% assign r = i | modulo: 8 %}{% if r == 1 %}<span class="eight">{% endif %}{% endif -%}
     <span class="seat" data-state="{{ state }}"{% if i == mine %} data-mine{% endif %}><svg viewBox="0 0 20 24"><path class="chair-solid" d="M5.25 1.75h9.5c.83 0 1.5.67 1.5 1.5V8H3.75V3.25c0-.83.67-1.5 1.5-1.5ZM2.75 11.25h14.5v3H2.75Z"/><path class="chair-frame" d="M5 8v3.25M15 8v3.25M5.25 14.25l9.5 8.25M14.75 14.25l-9.5 8.25"/></svg></span>
+    {%- if size == "sm" %}{% if r == 0 or i == total %}</span>{% endif %}{% endif -%}
     {%- endfor %}{% endif -%}
   </div>
   {%- if waiting > 0 %}
