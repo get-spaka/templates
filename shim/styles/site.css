@@ -261,6 +261,8 @@ h3,
 .index-row {
   display: grid;
   grid-template-columns: 2.25rem minmax(0, 1fr) 7.5rem 4.5rem 11.5rem auto;
+  /* Named areas: a row without a price (or without any one cell) keeps the others in their columns. */
+  grid-template-areas: "n name length price next go";
   column-gap: 1.5rem;
   align-items: baseline;
   padding: 1.375rem 0.75rem 1.5rem 0;
@@ -271,6 +273,7 @@ h3,
   background: var(--color-base-200);
 }
 .index-n {
+  grid-area: n;
   color: color-mix(in oklch, var(--color-base-content) 55%, transparent);
   padding-left: 0.25rem;
 }
@@ -287,15 +290,21 @@ h3,
   line-height: 1.5;
   color: color-mix(in oklch, var(--color-base-content) 74%, transparent);
 }
+.index-name {
+  grid-area: name;
+}
 .index-length {
+  grid-area: length;
   display: grid;
   gap: 0.5rem;
   font-weight: 500;
 }
 .index-price {
+  grid-area: price;
   font-weight: 500;
 }
 .index-next {
+  grid-area: next;
   font-size: 0.9375rem;
   font-weight: 500;
 }
@@ -304,6 +313,7 @@ h3,
   color: color-mix(in oklch, var(--color-base-content) 65%, transparent);
 }
 .index-go {
+  grid-area: go;
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -878,26 +888,25 @@ h3,
 @media (max-width: 47.99rem) {
   .index-row {
     grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "n name name"
+      ". length price"
+      ". next next"
+      ". go go";
     row-gap: 0.75rem;
     padding: 1.25rem 0;
   }
   .index-n {
     padding-left: 0;
   }
-  .index-name {
-    grid-column: 2 / 4;
-  }
   .index-length {
-    grid-column: 2;
     max-width: 10rem;
   }
   .index-price {
-    grid-column: 3;
     text-align: right;
   }
   .index-next,
   .index-go {
-    grid-column: 2 / 4;
     justify-self: start;
   }
   .facts > div {
