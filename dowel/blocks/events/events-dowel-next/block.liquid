@@ -1,0 +1,9 @@
+{% load places %}
+{%- if places.next %}
+{% render 'next-session', session: places.next, label: label %}
+{%- else %}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign ahead = "" | split: "" -%}
+{%- for record in data.sessions %}{% assign day = record.date | date: "%Y-%m-%d" %}{% if day >= today %}{% assign ahead = ahead | push: record %}{% endif %}{% endfor -%}
+{%- if ahead.size > 0 %}{% render 'next-session', session: ahead.first, label: label %}{% endif %}
+{%- endif %}

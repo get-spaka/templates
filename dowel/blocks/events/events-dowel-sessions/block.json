@@ -1,0 +1,18 @@
+{
+  "name": "Dowel sessions",
+  "kind": "events",
+  "source": "spaka",
+  "description": "The sessions to come as rows: the date on a small card, the theme and hours, one line of small chairs for each kind of place, and Register or Waiting list.",
+  "tags": ["events", "calendar", "registration", "places left", "list"],
+  "mood": ["practical", "neighborly"],
+  "synonyms": [
+    "sessions",
+    "upcoming events",
+    "calendar",
+    "dates",
+    "places left",
+    "séances",
+    "dates à venir",
+    "calendrier"
+  ]
+}

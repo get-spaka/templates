@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign event = data.event | first %}
+<title>Your registration · {{ event.name }}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your place at {{ event.name }}: its code and its session, and how to free it if you can't come.">
+</head>
+<body>
+{% render 'header' %}
+<main>
+{% load registration token: params.t %}
+{%- assign r = registration %}
+{%- if r.found %}
+{%- assign session = r.session %}
+<div id="registration" class="mx-auto grid max-w-6xl gap-10 px-5 py-10 md:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] md:gap-14 md:px-8 md:py-14">
+  <div class="grid content-start gap-7">
+    <p><span class="tape">{% case r.status %}{% when "waiting" %}Waiting list{% when "canceled" %}Canceled{% when "came" %}Came{% else %}Registered{% endcase %}</span></p>
+    <div class="grid gap-3">
+      {%- case r.status %}
+      {%- when "waiting" %}
+      <h1 class="text-[2.5rem] md:text-[3rem]">You're {{ r.rank_label }} on the waiting list.</h1>
+      <p class="text-[1.125rem]">For {{ r.kind.label }}{% if session %}, {{ session.date_label }}{% endif %}. If a place opens before {{ session.closes_label | default: "the day before" }}, it's yours and we'll e-mail you.</p>
+      {%- when "canceled" %}
+      <h1 class="text-[2.5rem] md:text-[3rem]">You canceled this place. Thanks for freeing it.</h1>
+      <p class="text-[1.125rem]">{% if session.past %}That session is over.{% else %}Changed your mind? Register again: if {{ r.kind.label | downcase }} is full, you'll join the end of its waiting list.{% endif %}</p>
+      {%- when "came" %}
+      <h1 class="text-[2.5rem] md:text-[3rem]">Thanks for coming, {{ r.first_name }}.</h1>
+      <p class="text-[1.125rem]">We hope it still works. The next sessions are on the home page.</p>
+      {%- else %}
+      <h1 class="text-[2.5rem] md:text-[3rem]">{% if session.past %}You were registered, {{ r.first_name }}.{% else %}See you {{ session.weekday | default: "soon" }}, {{ r.first_name }}.{% endif %}</h1>
+      <p class="text-[1.125rem]">{{ r.kind.label }}{% if session %}, {{ session.date_label }}, {{ session.hours }}{% endif %}.</p>
+      {%- endcase %}
+    </div>
+    {%- if r.status == "registered" or r.status == "waiting" %}
+    <div class="grid gap-3">
+      {%- if r.status == "waiting" %}<p class="label">Your code, if you move up</p>{% endif %}
+      {% render 'code-tag', code: r.code %}
+      {%- if r.status == "registered" %}<p>Show this code at the door, or just say your name.</p>{% endif %}
+    </div>
+    {%- endif %}
+    {%- if session %}
+    <div class="border-t border-base-300 pt-7">{% render 'session-facts', session: session %}</div>
+    {%- endif %}
+    {%- if r.answer != blank and r.status != "canceled" %}
+    <div class="grid gap-2 border-t border-base-300 pt-7">
+      <p class="label">What you told us</p>
+      <p class="whitespace-pre-line">{{ r.answer }}</p>
+    </div>
+    {%- endif %}
+  </div>
+  <div class="grid content-start gap-6">
+    {%- if session and r.status != "canceled" %}
+    <section class="grid gap-3 rounded-box border border-base-300 bg-base-200 p-5 md:p-7" aria-labelledby="kind-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h2 id="kind-title" class="slab text-xl">{{ r.kind.label }}</h2>{% render 'kind-status', kind: r.kind, session: session %}</div>
+      {% render 'chairs', total: r.kind.total, taken: r.kind.taken, waiting: r.kind.waiting %}
+      {%- if r.status == "registered" and session.past == false %}
+      <p class="mt-2"><a href="{{ r.calendar }}" class="btn btn-outline btn-primary btn-sm" download><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Add to my calendar</a></p>
+      {%- endif %}
+    </section>
+    {%- endif %}
+    {%- if r.can_cancel %}
+    <section class="grid gap-4 rounded-box border border-base-300 p-5 md:p-7" aria-labelledby="cancel-title">
+      <h2 id="cancel-title" class="slab text-xl">{% if r.status == "waiting" %}Changed your plans?{% else %}Can't come after all?{% endif %}</h2>
+      <p>{% if r.status == "waiting" %}Leave the waiting list, and the people behind you move up.{% elsif session.frozen %}Free your place: someone who walks in will get it.{% else %}Free your place: the next person on the waiting list gets it.{% endif %}</p>
+      <details class="confirm">
+        <summary class="btn btn-outline">{% if r.status == "waiting" %}Leave the waiting list{% else %}Cancel my place{% endif %}</summary>
+        <form class="grid gap-4 rounded-[var(--radius-field)] border border-accent/40 p-4" hx-post="/_server/cancel" hx-target="#registration" hx-swap="outerHTML" hx-status:4xx="target:#cancel-problems swap:innerHTML" hx-status:5xx="target:#cancel-problems swap:innerHTML">
+          <input type="hidden" name="t" value="{{ r.token }}">
+          <p class="font-medium">{% if r.status == "waiting" %}Leave the waiting list for {{ session.date_label }}?{% else %}Free your place for {{ session.date_label }}? You can't undo it.{% endif %}</p>
+          <div id="cancel-problems" aria-live="polite"></div>
+          <div class="flex flex-wrap gap-3">
+            <button class="btn btn-accent">{% if r.status == "waiting" %}Yes, leave the list{% else %}Yes, free my place{% endif %}</button>
+            <a href="/registration?t={{ r.token }}" class="btn btn-ghost">Keep it</a>
+          </div>
+        </form>
+      </details>
+    </section>
+    {%- endif %}
+    <p><a href="/#sessions" class="link link-hover label">All the sessions</a></p>
+  </div>
+</div>
+{%- else %}
+<div id="registration" class="mx-auto grid max-w-3xl gap-5 px-5 py-14 md:px-8 md:py-20">
+  <p><span class="tape">Your registration</span></p>
+  {%- if params.t == blank %}
+  <h1 class="text-[2.5rem] md:text-[3rem]">Your place, your link.</h1>
+  <p class="text-[1.125rem]">When you register, you get a private link to this page: it shows your code and your session, and from it you can free your place if you can't come. It's in the answer on the page and in the e-mail we send. Lost it? Write to <a class="link" href="mailto:{{ event.email }}">{{ event.email }}</a> with your name.</p>
+  {%- else %}
+  <h1 class="text-[2.5rem] md:text-[3rem]">This link opens nothing.</h1>
+  <p class="text-[1.125rem]">The right one is in the answer you got when you registered, and in its e-mail. Lost it? Write to <a class="link" href="mailto:{{ event.email }}">{{ event.email }}</a> with your name.</p>
+  {%- endif %}
+  <p><a href="/#sessions" class="btn btn-primary">See the sessions</a></p>
+</div>
+{%- endif %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

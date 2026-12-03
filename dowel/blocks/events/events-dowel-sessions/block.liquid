@@ -1,0 +1,11 @@
+{% load places %}
+{%- assign heading = title | default: "The next sessions" -%}
+{%- if places.next %}
+{%- assign sessions = places.later | unshift: places.next %}
+{% render 'sessions-list', sessions: sessions, title: heading, label: label %}
+{%- else %}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign ahead = "" | split: "" -%}
+{%- for record in data.sessions %}{% assign day = record.date | date: "%Y-%m-%d" %}{% if day >= today %}{% assign ahead = ahead | push: record %}{% endif %}{% endfor -%}
+{% render 'sessions-list', sessions: ahead, title: heading, label: label %}
+{%- endif %}

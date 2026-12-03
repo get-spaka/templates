@@ -1,0 +1,10 @@
+{%- comment -%} The wordmark: a folding chair in a machine-green square, the event's name, and its host beside it. Params: host (true to show "at the Elm Street Library"), class. {%- endcomment -%}
+<a href="/" class="flex items-center gap-3 {{ class }}" aria-label="Fix-it Saturday, home">
+  <span class="grid size-10 shrink-0 place-items-center rounded-[var(--radius-field)] bg-primary text-primary-content" aria-hidden="true">
+    <svg class="h-6 w-5" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.25 1.75h9.5c.83 0 1.5.67 1.5 1.5V8H3.75V3.25c0-.83.67-1.5 1.5-1.5ZM2.75 11.25h14.5v3H2.75Z" fill="currentColor"/><path d="M5 8v3.25M15 8v3.25M5.25 14.25l9.5 8.25M14.75 14.25l-9.5 8.25"/></svg>
+  </span>
+  <span class="grid leading-tight">
+    <span class="slab whitespace-nowrap text-[1.375rem] font-bold">Fix-it Saturday</span>
+    {%- if host %}<span class="label whitespace-nowrap opacity-75">at the Elm Street Library</span>{% endif %}
+  </span>
+</a>

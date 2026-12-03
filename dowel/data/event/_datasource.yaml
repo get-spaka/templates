@@ -1,0 +1,46 @@
+label: The event
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: host
+    label: Hosted by
+    kind: text
+  - name: room
+    label: Room
+    kind: text
+  - name: address
+    label: Address
+    kind: text
+  - name: directions
+    label: Getting there
+    kind: text
+  - name: organizer
+    label: Organizer
+    kind: text
+  - name: organizer_role
+    label: Organizer's role
+    kind: text
+  - name: email
+    label: E-mail, where registrations are told
+    kind: email
+  - name: phone
+    label: Phone
+    kind: phone
+  - name: code_prefix
+    label: Code prefix
+    kind: text
+  - name: timezone
+    label: Time zone
+    kind: text
+  - name: list_closes
+    label: The waiting list stops moving, the day before at
+    kind: text
+  - name: leave_at_home
+    label: Please don't bring
+    kind: list
+  - name: about
+    label: About
+    kind: markdown
+body: about

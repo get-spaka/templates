@@ -1,0 +1,28 @@
+{
+  "id": "dowel",
+  "version": "1.0.0",
+  "name": "Dowel",
+  "description": "Registrations for an event with a waiting list: each kind of place drawn as a row of folding chairs that fill as people register, a short code and a private link for each, and the waiting list moving up by itself when someone cancels.",
+  "category": "app",
+  "tags": [
+    "registrations",
+    "event sign-up",
+    "waiting list",
+    "repair café",
+    "workshop",
+    "library",
+    "free event",
+    "community",
+    "reminders",
+    "rsvp"
+  ],
+  "author": {
+    "name": "Spaka",
+    "url": "https://spaka.app"
+  },
+  "licence": "MIT",
+  "app": "0.2.0",
+  "shoot": {
+    "clock": "2026-12-08T10:20:00-05:00"
+  }
+}
