@@ -4875,13 +4875,17 @@ const BLOCK_KINDS = [
 	"cta",
 	"footer"
 ];
-/** What the start screen's chips filter by (Q249, Q263). */
+/**
+* What the start screen's chips filter by (Q249, Q263), in their order: a
+* product's own site is `product`, an app template `app` (Q629, Q630).
+*/
 const TEMPLATE_CATEGORIES = [
 	"business",
 	"portfolio",
 	"blog",
 	"launch",
 	"event",
+	"product",
 	"app"
 ];
 // apps/desktop/src/main/templates/manifest.ts
@@ -13979,6 +13983,19 @@ function sameToken(sent, expected) {
 	for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
 	return diff === 0 && b.length > 0;
 }
+// packages/runtime/src/modes.ts
+/** The attribute of a visitor's choice on <html>: "light" or "dark", absent to follow the device. */
+const MODE_ATTRIBUTE = "data-spaka-mode";
+/** The attribute of the mode shown on <html>, set only on a site with Light & dark; Tailwind's `dark:` reads it. */
+const SHOWN_ATTRIBUTE = "data-spaka-mode-shown";
+/** themeStyle() sets it on a site with Light & dark, for this script to know. */
+const MODES_PROPERTY = "--spaka-modes";
+/**
+* Tailwind's `dark:` variant, for what a site shows in one mode only (a
+* switch's sun or moon): it follows the mode shown, the visitor's choice
+* included, and never applies on a site with one mode.
+*/
+const DARK_VARIANT = `@custom-variant dark (&:where([${SHOWN_ATTRIBUTE}="dark"], [${SHOWN_ATTRIBUTE}="dark"] *));`;
 // packages/runtime/src/scripts.ts
 /** Where the preview and an export serve the modules of the packages a site's scripts import (ADR 0013). */
 const PACKAGES_BASE = "/assets/packages";
@@ -14228,16 +14245,37 @@ const SURFACE = "var(--theme-color-surface, #ffffff)";
 const STATUS_COLORS = STATUS_TONES.flatMap(({ name, from, by, chroma, hue }) => [[`--color-${name}`, `oklch(from ${SURFACE} calc(${from} - ${by} * l) ${chroma} ${hue})`], [`--color-${name}-content`, `oklch(from var(--color-${name}) clamp(0.2, (${STATUS_TEXT_AT} - l) * 1000, 0.99) 0.02 h)`]]);
 [...THEME_MAP.map(([, theme]) => theme)];
 `${[...THEME_MAP, ...STYLE_MAP].map(([d, t, f]) => `  ${d}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}`;
-`${THEME_MAP.map(([d, t, f]) => `  ${d}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}`;
+`${THEME_MAP.map(([d, t, f]) => `  ${d}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}${DARK_VARIANT}`;
+/** The dark palette of a site with Light & dark: a second block of theme.css, its colors only (ADR 0017, Q569). */
+const DARK_SELECTOR = `:root[${MODE_ATTRIBUTE}="dark"]`;
+const DARK_BLOCK = new RegExp(`:root\\[${MODE_ATTRIBUTE}=(["']?)dark\\1\\]\\s*\\{([^}]*)\\}`);
+/** The declarations of theme.css's dark block; none on a site with one mode. */
+function darkBlock(css) {
+	return DARK_BLOCK.exec(css.replace(/\/\*[\s\S]*?\*\//g, ""))?.[2];
+}
 /**
 * The theme as a page shows it: theme.css, and the color scheme its
 * background calls for, so that a dark site has dark scrollbars and form
-* controls (Q225). Never written into theme.css itself.
+* controls (Q225). On a site with Light & dark, the dark block is also the
+* device's dark mode, unless the visitor chose light (ADR 0017). Never
+* written into theme.css itself.
 */
 function themeStyle(css) {
+	const dark = darkBlock(css);
+	let out = `${css}\n:root { color-scheme: ${schemeOf(dark === void 0 ? css : css.replace(/\/\*[\s\S]*?\*\//g, "").replace(DARK_BLOCK, ""))}; }\n`;
+	if (dark === void 0) return out;
+	const body = dark.trim().replace(/;?$/, ";");
+	const scheme = schemeOf(dark);
+	out += `${DARK_SELECTOR} { color-scheme: ${scheme}; }\n`;
+	out += `@media (prefers-color-scheme: dark) {\n  :root:not([${MODE_ATTRIBUTE}="light"]) { ${body} color-scheme: ${scheme}; }\n}\n`;
+	out += `:root { ${MODES_PROPERTY}: 2; }\n`;
+	return out;
+}
+/** "dark" for a background darker than mid-grey, else "light". */
+function schemeOf(css) {
 	const surface = /--theme-color-surface\s*:\s*([^;}]+)/.exec(css)?.[1]?.trim();
 	const l = surface ? lightnessOf(surface) : void 0;
-	return `${css}\n:root { color-scheme: ${l !== void 0 && l < .5 ? "dark" : "light"}; }\n`;
+	return l !== void 0 && l < .5 ? "dark" : "light";
 }
 /** A color's perceived lightness, 0 to 1, for the common notations; none for another. */
 function lightnessOf(color) {
