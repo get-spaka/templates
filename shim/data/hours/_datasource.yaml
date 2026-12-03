@@ -1,0 +1,17 @@
+label: Opening hours
+fields:
+  - name: day
+    label: Day
+    kind: choice
+    choices: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+    required: true
+  - name: opens
+    label: Opens, as 09:00
+    kind: text
+    required: true
+  - name: closes
+    label: Closes, as 18:00
+    kind: text
+    required: true
+order:
+  [tue-morning, tue-afternoon, wed-morning, wed-afternoon, thu-morning, thu-afternoon, fri-morning, fri-afternoon, sat]

@@ -1,0 +1,38 @@
+label: Studio
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: person
+    label: Who you book with
+    kind: text
+    required: true
+  - name: line
+    label: The home page's line
+    kind: text
+  - name: place
+    label: Where, in a few words
+    kind: text
+  - name: street
+    label: Street
+    kind: text
+  - name: city
+    label: Town, state and code
+    kind: text
+  - name: map
+    label: Map link
+    kind: link
+  - name: phone
+    label: Phone
+    kind: phone
+  - name: email
+    label: E-mail, where the studio's notices go
+    kind: email
+  - name: photo
+    label: Photo
+    kind: image
+  - name: about
+    label: About
+    kind: markdown
+body: about

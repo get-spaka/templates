@@ -1,0 +1,1 @@
+{%- comment -%} A service's length in words: "2 h", "1 h 30", "45 min". {%- endcomment -%}{% assign h = minutes | divided_by: 60 | floor %}{% assign m = minutes | modulo: 60 %}{% if h > 0 %}{{ h }} h{% if m > 0 %} {{ m }}{% endif %}{% else %}{{ m }} min{% endif %}

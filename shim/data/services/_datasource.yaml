@@ -1,0 +1,27 @@
+label: Services
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: summary
+    label: In a line
+    kind: text
+  - name: minutes
+    label: Length, in minutes
+    kind: number
+    required: true
+  - name: buffer
+    label: Kept free after, in minutes
+    kind: number
+  - name: price
+    label: Price
+    kind: text
+  - name: picture
+    label: Picture
+    kind: image
+  - name: bring
+    label: What to bring
+    kind: markdown
+body: bring
+order: [full-fit, fit-check, cleat-setup, bike-buying-consult]

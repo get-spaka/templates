@@ -1,0 +1,25 @@
+{%- comment -%}
+The signature: one day drawn as a ruler on the week's scale (day, scale). A
+minor tick every quarter hour, a longer one at each hour; a free time is a
+taller tick, and a radio input (name="start"), so the choice needs no script;
+a taken span is a pale band with no name; a gap is lunch or closed. The time
+chosen draws a plumb line through the rule up to its label. A day with no
+time says why, on a dashed rule. On a phone the ruler stands up: a row per
+hour, its four quarters across. Styles under [data-ruler] in styles/site.css.
+{%- endcomment -%}
+<div class="day" data-ruler data-date="{{ day.date }}" data-day="{{ day.kind }}">
+  <p class="day-label"><span class="day-name">{{ day.label }}</span>{% if day.free > 0 %}<span class="day-count">{{ day.free }} free</span>{% endif %}</p>
+  {% if day.kind == "closed" or day.kind == "off" or day.kind == "later" %}
+  <p class="day-note day-shut">{{ day.note }}</p>
+  {% else %}
+  <div class="ruler" style="--quarters: {{ scale.quarters }}">
+    {% for hour in day.hours %}
+    <div class="hour{% if hour.closed %} hour-closed{% endif %}">
+      <span class="hour-label" aria-hidden="true">{{ hour.label }}</span>
+      {% for q in hour.quarters %}{% if q.kind == "free" %}<label class="q q-free{% if forloop.first %} q-hour{% endif %}"><input type="radio" name="start" value="{{ q.value }}" required><span class="q-time"><span class="sr-only">{{ day.long }}, </span>{{ q.time }}</span></label>{% else %}<span class="q q-{{ q.kind }}{% if forloop.first %} q-hour{% endif %}" aria-hidden="true"></span>{% endif %}{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if day.note != "" %}<p class="day-note">{{ day.note }}</p>{% endif %}
+  {% endif %}
+</div>

@@ -1,0 +1,20 @@
+{%- comment -%} A time taken meanwhile (answer from server/book.ts or server/move.ts): what happened, that day's ruler again, and the form as it was, to choose another time. {%- endcomment -%}
+<form class="week" hx-post="/_server/{{ answer.action }}" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#week-problems" data-week>
+  <input type="hidden" name="service" value="{{ answer.service.id | escape }}">
+  {% if answer.token != "" %}<input type="hidden" name="t" value="{{ answer.token | escape }}">{% endif %}
+  <div class="taken-note" role="alert">
+    <p class="font-medium">{{ answer.message | escape }}</p>
+    <p>{{ answer.lead | escape }}{% if answer.next %} The next free time is <a class="link" href="?{% if answer.token != "" %}t={{ answer.token | escape }}&{% endif %}week={{ answer.next.week }}#week">{{ answer.next.long }}</a>.{% endif %}</p>
+  </div>
+  <fieldset class="days">
+    <legend class="step"><span class="step-n">1</span><span class="step-title">Choose another time</span></legend>
+    <div class="scale" style="--quarters: {{ answer.scale.quarters }}" aria-hidden="true"><span class="scale-pad"></span><span class="scale-hours">{% for h in answer.scale.hours %}<span>{{ h }}</span>{% endfor %}</span></div>
+    {% render 'day-ruler', day: answer.day, scale: answer.scale %}
+  </fieldset>
+  <div id="week-problems" aria-live="polite"></div>
+  {% if answer.action == "move" %}
+  <div class="fields"><button class="btn btn-primary">Move to this time</button></div>
+  {% else %}
+  {% render 'booking-fields', data: data, fields: answer.fields %}
+  {% endif %}
+</form>

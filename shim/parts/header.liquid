@@ -1,0 +1,15 @@
+{%- comment -%} The header, short: the wordmark, where and how one comes, and the header's links (navigation, place header or both). {%- endcomment -%}
+{% assign studio = data.studio | first %}
+<header class="border-b border-base-300 bg-base-100 text-base-content">
+  <div class="mx-auto flex h-16 max-w-[72rem] items-center justify-between gap-6 px-4 md:px-8">
+    {% render 'logo', studio: studio %}
+    <div class="flex items-center gap-6 text-[0.9375rem]">
+      <span class="hidden text-base-content/70 sm:inline">{{ studio.place }}</span>
+      <nav aria-label="Main">
+        <ul class="flex items-center gap-5 whitespace-nowrap">
+          {% for item in data.navigation %}{% if item.place == "header" or item.place == "both" %}<li><a href="{{ item.href }}" class="quiet-link">{{ item.label }}</a></li>{% endif %}{% endfor %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>

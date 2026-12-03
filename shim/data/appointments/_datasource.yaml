@@ -1,0 +1,35 @@
+label: Appointments
+collected: true
+messages:
+  required: "{field} is required."
+  invalid: "{field} doesn't look right."
+  too_many: "Too many bookings from here. Please try again in a few minutes."
+fields:
+  - name: name
+    label: Your name
+    kind: text
+    required: true
+  - name: email
+    label: Your e-mail
+    kind: email
+    required: true
+  - name: phone
+    label: Your phone
+    kind: phone
+  - name: note
+    label: Anything Ines should know?
+    kind: markdown
+  - name: service
+    label: Service
+    kind: text
+    required: true
+  - name: start
+    label: Starts, at the studio's time
+    kind: text
+    private: true
+  - name: status
+    label: Status
+    kind: choice
+    choices: [booked, canceled, came, no-show]
+    private: true
+    default: booked

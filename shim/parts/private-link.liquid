@@ -1,0 +1,7 @@
+{%- comment -%} The private link to keep (answer), in the deep steel box: the address to copy, whether the e-mail carries it too, until when it moves or cancels, and the calendar file. {%- endcomment -%}
+<div class="private-link mt-8">
+  <p class="private-title">Keep this link: it's how you move or cancel.</p>
+  <a href="{{ answer.path | escape }}" class="private-url">{{ answer.link | escape }}</a>
+  <p class="private-note">{% if answer.mailed %}It's in the e-mail we just sent you too.{% else %}No e-mail was sent, so this page is your only copy: save the link.{% endif %} Moving or canceling is free until {{ answer.cutoff | escape }}.</p>
+  <a class="btn btn-sm private-calendar" href="{{ answer.calendar | escape }}"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Add to my calendar</a>
+</div>

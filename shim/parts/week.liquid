@@ -1,0 +1,36 @@
+{%- comment -%}
+A service's week, from {% load free-times service: …, week: … %} (passed as week):
+its heading with the weeks before and after, then one form holding the day
+rulers and who is coming. It posts to server/book.ts, or with token to
+server/move.ts (the private link's page), and the answer takes its place. A
+week with no free time names the next one.
+{%- endcomment -%}
+{% assign here = path | default: "" %}
+<div class="week-head">
+  <div>
+    <h2 class="week-title tabular">{{ week.week.label }}</h2>
+    <p class="text-[0.9375rem] text-base-content/70">Times are {{ week.zone }}.</p>
+  </div>
+  <nav class="week-nav" aria-label="Weeks">
+    {% if week.week.prev %}<a class="btn btn-sm btn-ghost" href="{{ here }}week={{ week.week.prev }}#week" rel="prev">← Earlier</a>{% else %}<span class="btn btn-sm btn-ghost btn-disabled" aria-disabled="true">← Earlier</span>{% endif %}
+    {% if week.week.next %}<a class="btn btn-sm btn-ghost" href="{{ here }}week={{ week.week.next }}#week" rel="next">Later →</a>{% endif %}
+  </nav>
+</div>
+{% if week.free == 0 %}
+<p class="week-none">Nothing free this week.{% if week.next %} The next free time is {{ week.next.long }}. <a class="link" href="{{ here }}week={{ week.next.week }}#week">See that week</a>{% endif %}</p>
+{% endif %}
+<form class="week" hx-post="/_server/{% if token %}move{% else %}book{% endif %}" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#week-problems" data-week>
+  <input type="hidden" name="service" value="{{ week.service.id }}">
+  {% if token %}<input type="hidden" name="t" value="{{ token }}">{% endif %}
+  <fieldset class="days">
+    <legend class="step"><span class="step-n">1</span><span class="step-title">{% if token %}Choose the new time{% else %}Choose a time{% endif %}</span></legend>
+    <div class="scale" style="--quarters: {{ week.scale.quarters }}" aria-hidden="true"><span class="scale-pad"></span><span class="scale-hours">{% for h in week.scale.hours %}<span>{{ h }}</span>{% endfor %}</span></div>
+    {% for day in week.days %}{% render 'day-ruler', day: day, scale: week.scale %}{% endfor %}
+  </fieldset>
+  <div id="week-problems" aria-live="polite"></div>
+  {% if token %}
+  <div class="fields"><button class="btn btn-primary">Move to this time</button></div>
+  {% else %}
+  {% render 'booking-fields', data: data, fields: fields %}
+  {% endif %}
+</form>
