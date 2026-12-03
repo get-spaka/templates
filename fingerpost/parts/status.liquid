@@ -1,0 +1,11 @@
+{%- if status and status.kind != "none" -%}
+<p class="stand-status{% if status.open %} stand-status-open{% endif %}" data-status="{{ status.kind }}"><span class="stand-status-dot" aria-hidden="true"></span>
+{%- case status.kind -%}
+{%- when "open" %}Open now until {{ status.until }}
+{%- when "daily" %}{% if how contains "honor box" %}Honor box: open every day{% else %}Open every day, dawn to dusk{% endif %}
+{%- when "opens" %}Opens {{ status.day }} at {{ status.at }}
+{%- when "later" %}Opens {{ status.date }} at {{ status.at }}
+{%- when "season" %}Closed for the season, back in {{ status.month }}
+{%- endcase -%}
+</p>
+{%- endif -%}

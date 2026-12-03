@@ -1,0 +1,83 @@
+label: Proposals
+collected: true
+review: true
+body: about
+messages:
+  required: "{field} is needed"
+  invalid: "{field} doesn't look right"
+  too_many: "That's a lot of proposals at once. Try again in a few minutes."
+  sent: "Thanks. It will show once it's checked."
+fields:
+  - name: name
+    label: The stand's name
+    kind: text
+    required: true
+  - name: town
+    label: Town
+    kind: text
+  - name: what
+    label: What it sells
+    kind: list
+    choices: [vegetables, fruit, eggs, meat, dairy, maple, honey, flowers]
+  - name: how
+    label: How you buy
+    kind: list
+    choices: [farm stand, honor box, CSA, pick your own, market]
+  - name: days
+    label: Open days
+    kind: list
+    choices: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+  - name: opens
+    label: Opens at
+    kind: text
+  - name: closes
+    label: Closes at
+    kind: text
+  - name: season_from
+    label: Season from
+    kind: choice
+    choices: [January, February, March, April, May, June, July, August, September, October, November, December]
+  - name: season_to
+    label: Season to
+    kind: choice
+    choices: [January, February, March, April, May, June, July, August, September, October, November, December]
+  - name: pay
+    label: How to pay
+    kind: list
+    choices: [cash, card, check, Venmo, SNAP/EBT]
+  - name: address
+    label: Address
+    kind: text
+  - name: phone
+    label: Phone
+    kind: phone
+  - name: website
+    label: Website
+    kind: link
+  - name: about
+    label: A few words
+    kind: markdown
+  - name: proposer
+    label: Your name
+    kind: text
+  - name: email
+    label: Your e-mail
+    kind: email
+  - name: corrects
+    label: Corrects the stand
+    kind: text
+  - name: changed
+    label: What changed?
+    kind: markdown
+  - name: checked
+    label: Last checked
+    kind: date
+    private: true
+  - name: latitude
+    label: Latitude, for the map
+    kind: number
+    private: true
+  - name: longitude
+    label: Longitude, for the map
+    kind: number
+    private: true

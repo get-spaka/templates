@@ -1,0 +1,9 @@
+{% assign directory = data.directory | first %}
+<div class="proposed" role="status">
+  <p class="form-title">{% if answer.correction %}Thanks for the correction.{% else %}Thanks. {{ answer.name }} is on its way.{% endif %}</p>
+  <p class="mt-3 max-w-prose text-[1.125rem]">{% if answer.correction %}{{ answer.keeper }} reads it and changes {{ answer.corrected }}'s listing, usually within a week.{% else %}{{ answer.keeper }} checks every listing before it shows, usually within a week.{% endif %}{% if answer.emailed %} A copy is in your inbox.{% endif %}</p>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <a href="/" class="btn btn-primary">Back to the stands</a>
+    <a href="/add" class="btn btn-outline">Add another</a>
+  </div>
+</div>

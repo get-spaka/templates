@@ -1,0 +1,26 @@
+{% assign directory = data.directory | first %}
+<!doctype html>
+<html lang="en">
+<head>
+<title>Add a stand: {{ directory.name }}</title>
+<meta name="description" content="Know a farm stand, honor box or CSA that isn't listed, or one that has changed? Tell {{ directory.keeper_first }}: every listing is checked before it shows.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load entry id: params.corrects %}
+<section class="mx-auto grid max-w-[84rem] gap-10 px-4 pt-10 pb-20 md:grid-cols-[1fr_1.6fr] md:gap-16 md:px-8 md:pt-16 md:pb-28">
+  <div>
+    <a href="{% if entry %}{{ entry.href }}{% else %}/{% endif %}" class="back-link">{% if entry %}{{ entry.name }}{% else %}All stands{% endif %}</a>
+    <h1 class="stand-title mt-6">{% if entry %}Suggest a correction to {{ entry.name }}{% else %}Add a stand{% endif %}</h1>
+    <p class="mt-5 max-w-prose text-[1.125rem] leading-relaxed">{% if entry %}Hours change, honor boxes move, a stand starts taking cards. Say what you saw, and fix what's below.{% else %}A table at the end of a drive, a cooler of eggs, a field you can pick: if it isn't listed, tell {{ directory.keeper_first }}. Fill in what you know and leave the rest.{% endif %}</p>
+    <p class="mt-4 max-w-prose text-[1.125rem] leading-relaxed">{{ directory.keeper_first }} checks every listing before it shows, usually within a week.</p>
+  </div>
+  <div class="form-card">
+    {% render 'propose-form', entry: entry %}
+  </div>
+</section>
+</main>
+{% render 'footer' %}
+</body>
+</html>

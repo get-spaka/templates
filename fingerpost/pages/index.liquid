@@ -1,0 +1,18 @@
+{% assign directory = data.directory | first %}
+<!doctype html>
+<html lang="en">
+<head>
+<title>{{ directory.name }}: farm stands, honor boxes and CSAs near you</title>
+<meta name="description" content="{{ directory.line }} Search what they sell and how, see which are open now, and add one you know.">
+<meta property="og:title" content="{{ directory.name }}">
+<meta property="og:description" content="{{ directory.line }} Search what they sell and how, see which are open now, and add one you know.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load search q: params.q, what: params.what, how: params.how, when: params.when, snap: params.snap, toggle: params.toggle, at: params.at %}
+{% render 'finder', search: search %}
+</main>
+{% render 'footer' %}
+</body>
+</html>
