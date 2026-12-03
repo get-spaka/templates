@@ -39,6 +39,7 @@ Fingerpost is a directory that people search, filter and add to. Its home page i
   - The name is also in the pages' titles (`pages/index.liquid`: "farm stands, honor boxes and CSAs near you") and the footer's line.
   - The footer's link "Write to Meg" (`data/navigation/contact.md`) takes the keeper's first name and e-mail.
 - **Words of the trade** in the parts: "stand" and "stands" in `parts/count.liquid`, `parts/results.liquid`, `parts/stand-page.liquid`, `pages/add.liquid`, `pages/stand.liquid`, `fragments/proposed.liquid`, `server/propose.ts` (the e-mails), the navigation records and the aria labels of `parts/finder.liquid`; "Honor box: open every day" in `parts/status.liquid`; the search's placeholder "Eggs, apples, a CSA…".
+- **The clock.** Times read as a sign in the United States says them ("Open now until 5 pm", "Opens Wednesday at 7 am"). Elsewhere, write a 24-hour clock in `clock` of `server/lib/hours.ts` ("17:00"), and the time zone in the directory.
 - **Coordinates.** Each entry's `latitude` and `longitude` place it on the map and give dawn and dusk; ask for addresses and look them up, never guess. An entry without them is in the list, not on the map.
 - **Photos** are the maker's own or credited (`media/<name>.json`). An entry without a photo shows a painted board with the first thing it sells.
 

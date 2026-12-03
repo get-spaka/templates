@@ -232,7 +232,7 @@ function openOn(hours: Hours, date: Local, zone: string): [number, number] | und
   return closes > opens ? [opens, closes] : undefined;
 }
 
-/** A time as a sign says it: "9", "5:30", "noon", "dawn". */
+/** A time as a sign says it: "9 am", "5:30 pm", "noon", "dawn". Outside the United States, a 24-hour clock ("17:30") reads better. */
 export function clock(time: Time | number): string {
   if (time === "dawn" || time === "dusk") return time;
   if (time === 720) return "noon";
@@ -240,7 +240,8 @@ export function clock(time: Time | number): string {
   const hour = Math.floor(time / 60) % 24;
   const minute = time % 60;
   const twelve = ((hour + 11) % 12) + 1;
-  return minute ? `${twelve}:${String(minute).padStart(2, "0")}` : String(twelve);
+  const half = hour < 12 ? "am" : "pm";
+  return minute ? `${twelve}:${String(minute).padStart(2, "0")} ${half}` : `${twelve} ${half}`;
 }
 
 /** Where a stand stands now. */

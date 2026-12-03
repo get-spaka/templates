@@ -69,8 +69,8 @@ describe("the directory", () => {
   test("on a Tuesday at eight in the evening, the honey stand opens Wednesday at seven", async () => {
     const page = await site.page(`/stands/birch-lane-honey?${at(TUESDAY_20)}`);
     expect(page.status).toBe(200);
-    expect(page.text).toContain("Opens Wednesday at 7");
-    expect((await site.page(`/?${at(TUESDAY_20)}`)).text).toContain("Opens Wednesday at 7");
+    expect(page.text).toContain("Opens Wednesday at 7 am");
+    expect((await site.page(`/?${at(TUESDAY_20)}`)).text).toContain("Opens Wednesday at 7 am");
   });
 
   test("a shared address with three filters opens the same stands, the same chips on", async () => {
