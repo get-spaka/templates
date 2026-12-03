@@ -1,0 +1,12 @@
+{%- comment -%} What a cancellation answers (server/cancel.ts), in place of the private link's page: the place freed, and who has it now. {%- endcomment -%}
+<div id="registration" class="mx-auto grid max-w-3xl gap-6 px-5 py-14 md:px-8 md:py-20" role="status">
+  <p><span class="tape">{% if answer.was == "waiting" %}Off the waiting list{% else %}Canceled{% endif %}</span></p>
+  {%- if answer.was == "waiting" %}
+  <h1 class="text-[2.5rem] md:text-[3rem]">You've left the waiting list.</h1>
+  <p class="text-[1.125rem]">You're off the list for {{ answer.kind.label }}, {{ answer.session.date_label }}, and the people behind you each moved up one.</p>
+  {%- else %}
+  <h1 class="text-[2.5rem] md:text-[3rem]">You canceled this place. Thanks for freeing it.</h1>
+  <p class="text-[1.125rem]">{% if answer.moved_up %}The next person on the waiting list for {{ answer.kind.label }} has it now, and we've told them.{% elsif answer.frozen %}It's too close to {{ answer.session.date_label }} for the waiting list to move: the place is free for whoever walks in.{% else %}Your place for {{ answer.session.date_label }} is open again for someone else.{% endif %}</p>
+  {%- endif %}
+  <p><a href="/#sessions" class="btn btn-primary">See the other sessions</a></p>
+</div>

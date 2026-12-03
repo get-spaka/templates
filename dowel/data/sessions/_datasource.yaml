@@ -1,0 +1,32 @@
+label: Sessions
+fields:
+  - name: title
+    label: Title
+    kind: text
+    required: true
+  - name: date
+    label: Date
+    kind: date
+    required: true
+  - name: starts
+    label: Starts
+    kind: text
+    required: true
+  - name: ends
+    label: Ends
+    kind: text
+    required: true
+  - name: theme
+    label: Theme
+    kind: text
+  - name: kinds
+    label: Kinds of place
+    kind: list
+  - name: closed
+    label: Registrations closed
+    kind: boolean
+  - name: program
+    label: Program
+    kind: markdown
+body: program
+order: [december-12, january-9, february-13, march-13, november-14]

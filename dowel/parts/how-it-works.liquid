@@ -1,0 +1,33 @@
+{%- comment -%} How a registration goes, in four steps, and what the waiting list does. Params: closes (the next session's "6 pm on Friday", when its waiting list stops moving). {%- endcomment -%}
+{%- assign event = data.event | first -%}
+<section id="how-it-works" class="scroll-mt-6 border-t border-base-300 bg-base-200" aria-labelledby="how-title">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-14 md:px-8 md:py-20">
+    <div>
+      <p><span class="tape">How it works</span></p>
+      <h2 id="how-title" class="mt-4 text-[2rem] md:text-[2.5rem]">Bring it broken, fix it together.</h2>
+      <div class="prose-dowel mt-5 max-w-[34rem]">{{ event.about }}</div>
+    </div>
+    <ol class="grid gap-px overflow-hidden rounded-box border border-base-300 bg-base-300 sm:grid-cols-2">
+      <li class="grid content-start gap-3 bg-base-100 p-6">
+        <span class="figures text-[2rem] text-primary" aria-hidden="true">1</span>
+        <h3 class="slab text-xl">Register for a place</h3>
+        <p>Pick a Saturday, then whether you're bringing something or coming to fix. Tell us in a line what it is.</p>
+      </li>
+      <li class="grid content-start gap-3 bg-base-100 p-6">
+        <span class="figures text-[2rem] text-primary" aria-hidden="true">2</span>
+        <h3 class="slab text-xl">Keep your code</h3>
+        <p>You get a short code and a private link. Show the code at the door, or just say your name.</p>
+      </li>
+      <li class="grid content-start gap-3 bg-base-100 p-6">
+        <span class="figures text-[2rem] text-primary" aria-hidden="true">3</span>
+        <h3 class="slab text-xl">Full? Wait your turn</h3>
+        <p>When a kind of place is full, the same form puts you on its waiting list. If someone cancels, the first person waiting moves up by themself and gets an e-mail.</p>
+      </li>
+      <li class="grid content-start gap-3 bg-base-100 p-6">
+        <span class="figures text-[2rem] text-primary" aria-hidden="true">4</span>
+        <h3 class="slab text-xl">Can't come after all?</h3>
+        <p>Free your place from your private link. Until {{ closes | default: "6 pm the day before" }}, it goes to the next person waiting; after that, to whoever walks in.</p>
+      </li>
+    </ol>
+  </div>
+</section>

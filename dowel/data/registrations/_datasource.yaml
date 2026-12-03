@@ -1,0 +1,38 @@
+label: Registrations
+collected: true
+body: answer
+messages:
+  required: "{field} is required."
+  invalid: "{field} does not look right."
+  too_many: "That's a lot of registrations from here. Please try again in a few minutes."
+fields:
+  - name: name
+    label: Your name
+    kind: text
+    required: true
+  - name: email
+    label: Your e-mail
+    kind: email
+    required: true
+  - name: kind
+    label: Place
+    kind: choice
+    choices: [bringing, fixing]
+    required: true
+  - name: session
+    label: Session
+    kind: text
+    required: true
+  - name: answer
+    label: Their answer
+    kind: markdown
+  - name: status
+    label: Status
+    kind: choice
+    choices: [registered, waiting, canceled, came]
+    private: true
+    default: registered
+  - name: code
+    label: Code
+    kind: text
+    private: true

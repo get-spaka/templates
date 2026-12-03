@@ -1,0 +1,13 @@
+{%- comment -%} The header on every page: the wordmark and the event's host, and the navigation's links (the first alone on a phone). {%- endcomment -%}
+<header class="border-b border-base-300 bg-base-100 text-base-content">
+  <div class="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-8">
+    {% render 'logo', host: true %}
+    <nav aria-label="Main">
+      <ul class="flex items-center gap-1 whitespace-nowrap">
+        {%- for item in data.navigation %}
+        <li class="{% unless forloop.first %}hidden md:block{% endunless %}"><a href="{{ item.href }}" class="nav-link label text-[0.9375rem]">{{ item.label }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>

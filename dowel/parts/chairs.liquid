@@ -1,0 +1,30 @@
+{%- comment -%}
+  Dowel's signature: a kind's places as rows of folding chairs, eight to a row with an aisle down the middle,
+  one filling at each registration. Taken chairs are filled machine green, free ones drawn in outline,
+  the last free one tag red; when the kind is full, a stool behind the row for each person waiting.
+  Params: total, taken, waiting, mine (the chair that is yours, from 1; 0 for none), size ("lg" or "sm").
+  Small, the chairs come in rows of eight kept whole, so a line breaks only at an aisle.
+  The count is said in words for screen readers; the drawing is aria-hidden. Styles under [data-chairs].
+{%- endcomment -%}
+{%- assign total = total | plus: 0 -%}
+{%- assign taken = taken | plus: 0 -%}
+{%- if taken > total %}{% assign taken = total %}{% endif -%}
+{%- assign left = total | minus: taken -%}
+{%- assign waiting = waiting | plus: 0 -%}
+{%- assign mine = mine | plus: 0 -%}
+<div class="chairs" data-chairs data-size="{{ size | default: 'lg' }}">
+  <p class="sr-only">{{ taken }} of {{ total }} places taken{% if waiting > 0 %}, {{ waiting }} waiting{% endif %}{% if mine > 0 %}, yours among them{% endif %}.</p>
+  <div class="chairs-grid" aria-hidden="true">
+    {%- if total > 0 %}{% for i in (1..total) -%}
+    {%- if i <= taken %}{% assign state = "taken" %}{% elsif left == 1 %}{% assign state = "last" %}{% else %}{% assign state = "free" %}{% endif -%}
+    {%- if size == "sm" %}{% assign r = i | modulo: 8 %}{% if r == 1 %}<span class="eight">{% endif %}{% endif -%}
+    <span class="seat" data-state="{{ state }}"{% if i == mine %} data-mine{% endif %}><svg viewBox="0 0 20 24"><path class="chair-solid" d="M5.25 1.75h9.5c.83 0 1.5.67 1.5 1.5V8H3.75V3.25c0-.83.67-1.5 1.5-1.5ZM2.75 11.25h14.5v3H2.75Z"/><path class="chair-frame" d="M5 8v3.25M15 8v3.25M5.25 14.25l9.5 8.25M14.75 14.25l-9.5 8.25"/></svg></span>
+    {%- if size == "sm" %}{% if r == 0 or i == total %}</span>{% endif %}{% endif -%}
+    {%- endfor %}{% endif -%}
+  </div>
+  {%- if waiting > 0 %}
+  <div class="stools mt-3" aria-hidden="true">
+    {%- for i in (1..waiting) limit: 16 -%}<svg viewBox="0 0 14 18"><path d="M1.5 2.25h11M3.5 2.75 2 16.5M10.5 2.75 12 16.5M2.9 10.5h8.2"/></svg>{%- endfor -%}
+  </div>
+  {%- endif %}
+</div>

@@ -1,0 +1,7 @@
+{%- comment -%} A session's date in large slab figures, its weekday on a strip of label tape above. Params: session, tag ("h1" or "h2", "p" by default), size ("lg" for the next session and a session's page). {%- endcomment -%}
+{%- assign tag = tag | default: "p" -%}
+<div>
+  {%- if session.weekday %}<p class="label opacity-80">{{ session.weekday }}</p>{% endif %}
+  <{{ tag }} class="figures mt-2 {% if size == 'lg' %}text-5xl md:text-6xl{% else %}text-4xl{% endif %}">{% if session.month %}{{ session.month }} {{ session.day }}{% else %}{{ session.title }}{% endif %}</{{ tag }}>
+  {%- if session.theme != blank %}<p class="slab mt-3 text-2xl">{{ session.theme }}</p>{% endif %}
+</div>
