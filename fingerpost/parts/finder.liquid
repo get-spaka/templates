@@ -1,0 +1,33 @@
+{% assign directory = data.directory | first %}
+<section class="finder" aria-label="Find a stand"
+  hx-target:inherited="#results" hx-select:inherited="#results" hx-select-oob:inherited="#facets,#count"
+  hx-swap:inherited="outerHTML transition:true" hx-sync:inherited="#finder:replace">
+  <div class="mx-auto max-w-[84rem] px-4 pt-10 pb-6 md:px-8 md:pt-16">
+    <form id="finder" role="search" action="/" method="get" hx-get="/fragments/directory" hx-trigger="submit">
+      <label for="q" class="lede">{{ directory.ask | default: "What are you after?" }}</label>
+      <div class="search-board mt-4">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="q" name="q" type="search" value="{{ search.q }}" placeholder="Eggs, apples, a CSA…" autocomplete="off" enterkeyhint="search" class="search-field"
+          hx-get="/fragments/directory" hx-include="closest form" hx-trigger="input changed delay:200ms">
+        <button type="submit" class="sr-only">Search</button>
+      </div>
+      {% if search %}{% render 'facets', search: search %}{% endif %}
+    </form>
+    <div class="toolbar">
+      {% render 'count', search: search %}
+      <div class="view-toggle" role="group" aria-label="Show the stands as">
+        <button type="button" class="view-option" data-map-toggle="list" aria-pressed="true">List</button>
+        <button type="button" class="view-option" data-map-toggle="map" aria-pressed="false">Map</button>
+      </div>
+    </div>
+    <div class="map-panel" data-map-panel data-lat="{{ directory.latitude }}" data-lng="{{ directory.longitude }}" hidden>
+      <div class="map-inner">
+        <div class="map-canvas" data-map-canvas></div>
+        <p class="map-credit"><a href="https://openfreemap.org" class="link">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" class="link">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" class="link">OpenStreetMap</a>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="mx-auto max-w-[84rem] px-4 pb-20 md:px-8 md:pb-28">
+    {% render 'results', search: search %}
+  </div>
+</section>

@@ -1,0 +1,43 @@
+{% assign directory = data.directory | first %}
+<!doctype html>
+<html lang="en">
+<head>
+<title>{% if params.id %}A stand near you{% else %}Added by neighbors{% endif %}: {{ directory.name }}</title>
+<meta name="description" content="A farm stand proposed by a neighbor and checked by {{ directory.keeper }}: what it sells, when it's open and how to pay.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% if params.id %}
+{% load entry id: params.id, at: params.at %}
+{% if entry %}
+{% render 'stand-page', stand: entry, entry: entry %}
+{% else %}
+<section class="mx-auto max-w-[84rem] px-4 py-24 md:px-8">
+  <a href="/" class="back-link">All stands</a>
+  <h1 class="stand-title mt-6">That stand isn't listed.</h1>
+  <p class="mt-4 max-w-prose text-[1.125rem]">It may be waiting for {{ directory.keeper_first }} to check it, or its address may be cut short. Every stand that is listed is on the first page.</p>
+  <a href="/add" class="btn btn-primary mt-8">Add a stand</a>
+</section>
+{% endif %}
+{% else %}
+{% load search at: params.at %}
+<section class="mx-auto max-w-[84rem] px-4 pt-8 pb-20 md:px-8 md:pt-12 md:pb-28">
+  <a href="/" class="back-link">All stands</a>
+  <h1 class="stand-title mt-6">Added by neighbors</h1>
+  <p class="mt-4 max-w-prose text-[1.125rem] leading-relaxed">Stands proposed by people who buy there, each checked by {{ directory.keeper_first }} before it shows. Know one that's missing? Add it.</p>
+  {% assign added = search.stands | where: "kind", "proposal" %}
+  {% if added.size > 0 %}
+  <div class="stand-grid mt-10">
+    {% for stand in added %}{% render 'stand-card', stand: stand %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-title mt-10">None yet.</p>
+  {% endif %}
+  <a href="/add" class="btn btn-primary mt-10">Add a stand</a>
+</section>
+{% endif %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% assign directory = data.directory | first %}
+<header class="site-header border-b-2 border-neutral bg-base-100 text-base-content">
+  <div class="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 md:px-8">
+    <div class="flex min-w-0 flex-wrap items-baseline gap-x-5 gap-y-1">
+      {% render 'logo' %}
+      <p class="hidden text-[1rem] text-base-content/75 lg:block">{{ directory.line }}</p>
+    </div>
+    <nav aria-label="Main">
+      <ul class="flex items-center gap-2">
+        {% for item in data.navigation %}{% if item.place == "both" or item.place == "header" %}
+        <li><a href="{{ item.href }}" class="btn btn-primary whitespace-nowrap" {% if page.url == item.href %}aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {% endif %}{% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>

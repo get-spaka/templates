@@ -1,0 +1,25 @@
+<div id="facets" class="facets">
+  <input type="hidden" name="what" value="{{ search.on.what }}">
+  <input type="hidden" name="how" value="{{ search.on.how }}">
+  <input type="hidden" name="when" value="{{ search.on.when }}">
+  <input type="hidden" name="snap" value="{{ search.on.snap }}">
+  <div class="chip-groups">
+    {% if search.chips.what.size > 0 %}
+    <fieldset class="chip-group">
+      <legend class="chip-label">What</legend>
+      {% for chip in search.chips.what %}<button type="submit" name="toggle" value="what:{{ chip.value }}" class="chip" aria-pressed="{{ chip.on }}">{{ chip.label }}</button>{% endfor %}
+    </fieldset>
+    {% endif %}
+    {% if search.chips.how.size > 0 %}
+    <fieldset class="chip-group">
+      <legend class="chip-label">How</legend>
+      {% for chip in search.chips.how %}<button type="submit" name="toggle" value="how:{{ chip.value }}" class="chip" aria-pressed="{{ chip.on }}">{{ chip.label }}</button>{% endfor %}
+    </fieldset>
+    {% endif %}
+    <fieldset class="chip-group">
+      <legend class="chip-label">When</legend>
+      {% for chip in search.chips.when %}<button type="submit" name="toggle" value="when:{{ chip.value }}" class="chip" aria-pressed="{{ chip.on }}">{% if chip.value == "now" %}Open now{% else %}Open this weekend{% endif %}</button>{% endfor %}
+      {% if search.chips.snap.any %}<button type="submit" name="toggle" value="snap:1" class="chip chip-snap" aria-pressed="{{ search.chips.snap.on }}">Takes SNAP/EBT</button>{% endif %}
+    </fieldset>
+  </div>
+</div>

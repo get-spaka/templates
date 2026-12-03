@@ -1,0 +1,18 @@
+{% assign directory = data.directory | first %}
+<!doctype html>
+<html lang="en">
+<head>
+<title>{{ record.name }}, {{ record.town }}: {{ directory.name }}</title>
+<meta name="description" content="{{ record.name }} in {{ record.town }}: what it sells, when it's open and how to pay, checked by {{ directory.keeper }}.">
+<meta property="og:title" content="{{ record.name }}, {{ record.town }}">
+<meta property="og:description" content="{{ record.name }} in {{ record.town }}: what it sells, when it's open and how to pay.">
+</head>
+<body>
+{% render 'header', page: page %}
+<main>
+{% load entry id: record.id, at: params.at %}
+{% render 'stand-page', stand: record, entry: entry %}
+</main>
+{% render 'footer' %}
+</body>
+</html>

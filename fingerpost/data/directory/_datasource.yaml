@@ -1,0 +1,40 @@
+label: Directory
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: line
+    label: What it lists, in a line
+    kind: text
+  - name: ask
+    label: The question above the search
+    kind: text
+  - name: area
+    label: The area
+    kind: text
+  - name: keeper
+    label: Who keeps it
+    kind: text
+  - name: keeper_first
+    label: Their first name
+    kind: text
+  - name: role
+    label: Who they are
+    kind: text
+  - name: email
+    label: E-mail (where proposals are sent)
+    kind: text
+  - name: zone
+    label: Time zone (as America/New_York)
+    kind: text
+  - name: latitude
+    label: The map's center, latitude
+    kind: number
+  - name: longitude
+    label: The map's center, longitude
+    kind: number
+  - name: checking
+    label: How listings are checked
+    kind: markdown
+body: checking

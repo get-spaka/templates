@@ -1,0 +1,849 @@
+/* Fingerpost: a painted board by the road. Sprout green under soil-brown text, on a pale green-white. */
+@font-face {
+  font-family: "National Park";
+  src: url("/fonts/national-park-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "National Park";
+  src: url("/fonts/national-park-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Vollkorn";
+  src: url("/fonts/vollkorn-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Vollkorn";
+  src: url("/fonts/vollkorn-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Vollkorn";
+  src: url("/fonts/vollkorn-latin-ext-wght-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Vollkorn";
+  src: url("/fonts/vollkorn-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- type ---------------------------------------------------------------- */
+/* National Park, after the routed signs of the parks, for whatever a board would say; Vollkorn for reading. */
+body {
+  font-size: 1.0625rem;
+  font-variant-numeric: lining-nums;
+}
+h1,
+h2,
+h3,
+.wordmark {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.wordmark {
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+.lede {
+  display: block;
+  max-width: 34ch;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.chip-label {
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, currentColor 78%, transparent);
+}
+
+/* ---- the search: a board pointing down the lane ---------------------------- */
+.search-board {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 4rem 0.875rem 1.5rem;
+  border-radius: var(--radius-box) 0 0 var(--radius-box);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  clip-path: polygon(0 0, calc(100% - 2.75rem) 0, 100% 50%, calc(100% - 2.75rem) 100%, 0 100%);
+}
+.search-board:focus-within {
+  box-shadow: inset 0 -0.3rem 0 var(--color-primary-content);
+}
+@media (min-width: 48rem) {
+  .search-board {
+    gap: 1.25rem;
+    padding: 1.125rem 6rem 1.125rem 2rem;
+    clip-path: polygon(0 0, calc(100% - 4rem) 0, 100% 50%, calc(100% - 4rem) 100%, 0 100%);
+  }
+}
+.search-icon {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+.search-field {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-heading);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.search-field:focus {
+  outline: none;
+}
+.search-field::placeholder {
+  color: color-mix(in oklch, currentColor 62%, transparent);
+  opacity: 1;
+}
+.search-field::-webkit-search-cancel-button {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .search-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .search-field {
+    font-size: 3rem;
+  }
+}
+
+/* ---- chips ----------------------------------------------------------------- */
+.chip-groups {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 1.5rem;
+}
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.chip-group > legend {
+  float: left;
+  width: 3.75rem;
+  margin: 0;
+  padding: 0;
+}
+.chip,
+.view-option,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 28%, transparent);
+  border-radius: var(--radius-field);
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.chip {
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+.chip:hover {
+  border-color: var(--color-base-content);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.chip[aria-pressed="true"]::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 99px;
+  background: currentColor;
+}
+.chip:focus-visible,
+.view-option:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.tag {
+  min-height: 2.125rem;
+  padding: 0.25rem 0.875rem;
+  border-color: var(--color-base-300);
+  background: var(--color-base-100);
+}
+
+/* ---- the count and the view ----------------------------------------------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--color-base-300);
+}
+.count {
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.clear-all {
+  margin-left: 0.75rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.view-toggle {
+  display: inline-flex;
+  padding: 0.25rem;
+  gap: 0.25rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-field);
+}
+.view-option {
+  min-height: 2.25rem;
+  border-color: transparent;
+  cursor: pointer;
+}
+.view-option[aria-pressed="true"] {
+  background: var(--color-secondary);
+  color: var(--color-secondary-content);
+}
+
+/* ---- the stands ------------------------------------------------------------- */
+.results {
+  padding-top: 0.5rem;
+}
+.stand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 2.25rem 1.5rem;
+}
+.stand-card {
+  view-transition-class: stand;
+  min-width: 0;
+}
+.stand-name {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.stand-link:hover .stand-name,
+.stand-link:focus-visible .stand-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.stand-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-box);
+}
+/* A stand without a photo: its board, what it sells painted on a sign. */
+.board-ground {
+  display: grid;
+  place-items: center;
+  background: var(--color-base-200);
+}
+.board {
+  padding: 0.75rem 3rem 0.75rem 1.5rem;
+  border-radius: 0.375rem 0 0 0.375rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 50%, calc(100% - 1.75rem) 100%, 0 100%);
+}
+
+/* ---- the status: open now, or when it opens --------------------------------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: color-mix(in oklch, var(--color-base-content) 80%, transparent);
+}
+.status-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-radius: 99px;
+}
+.status-open {
+  color: var(--color-accent);
+}
+.status-open .status-dot {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+/* ---- the empty result -------------------------------------------------------- */
+.empty {
+  max-width: 40rem;
+  padding: 2.5rem 0 1rem;
+}
+.empty-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* ---- the map ------------------------------------------------------------------ */
+.finder[data-view="map"] .stand-grid {
+  display: none;
+}
+.map-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.map-panel[hidden] {
+  display: none;
+}
+.map-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-panel {
+    transition: grid-template-rows 250ms ease-out;
+  }
+  @starting-style {
+    .map-panel {
+      grid-template-rows: 0fr;
+    }
+  }
+}
+.map-canvas {
+  position: relative;
+  height: clamp(22rem, 62vh, 38rem);
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box);
+  background: var(--color-base-200);
+}
+.map-credit {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: color-mix(in oklch, var(--color-base-content) 75%, transparent);
+}
+/* MapLibre GL JS (BSD-3-Clause): the rules of its stylesheet that the map uses, in the theme's colors. */
+.maplibregl-map {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.maplibregl-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.maplibregl-canvas-container.maplibregl-interactive {
+  cursor: grab;
+}
+.maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas {
+  touch-action: pan-x pan-y;
+}
+.maplibregl-canvas-container.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: pinch-zoom;
+}
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: none;
+}
+.maplibregl-marker,
+.maplibregl-popup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.maplibregl-popup {
+  display: flex;
+  pointer-events: none;
+}
+.maplibregl-popup-anchor-top,
+.maplibregl-popup-anchor-top-left,
+.maplibregl-popup-anchor-top-right {
+  flex-direction: column;
+}
+.maplibregl-popup-anchor-bottom,
+.maplibregl-popup-anchor-bottom-left,
+.maplibregl-popup-anchor-bottom-right {
+  flex-direction: column-reverse;
+}
+.maplibregl-popup-anchor-left {
+  flex-direction: row;
+}
+.maplibregl-popup-anchor-right {
+  flex-direction: row-reverse;
+}
+.maplibregl-popup-tip {
+  display: none;
+}
+.maplibregl-popup-content {
+  position: relative;
+  margin: 0.5rem;
+  pointer-events: auto;
+}
+.maplibregl-ctrl-top-right {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  pointer-events: none;
+}
+.maplibregl-ctrl {
+  pointer-events: auto;
+}
+.maplibregl-ctrl-group {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+}
+.maplibregl-ctrl-group button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-base-content);
+  cursor: pointer;
+}
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-base-300);
+}
+.maplibregl-ctrl-group button:hover {
+  background: var(--color-base-200);
+}
+.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before,
+.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before {
+  content: "+";
+}
+.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before {
+  content: "−";
+}
+.maplibregl-ctrl-compass,
+.maplibregl-ctrl-attrib {
+  display: none;
+}
+/* A stand on the map: a sprout pin, and its card on tap. */
+.pin {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 3px solid var(--color-primary-content);
+  border-radius: 99px 99px 99px 0;
+  background: var(--color-primary);
+  transform: rotate(-45deg);
+  cursor: pointer;
+}
+.pin:focus-visible,
+.pin[aria-expanded="true"] {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.pin-card {
+  display: grid;
+  gap: 0.375rem;
+  width: 15rem;
+  max-width: calc(100vw - 4rem);
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}
+.pin-card:hover .stand-name {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.pin-card .status {
+  display: flex;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+/* ---- a stand's page ----------------------------------------------------------- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.back-link::before {
+  content: "←";
+}
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.stand-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.photo-row {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.75rem;
+  height: clamp(14rem, 34vw, 26rem);
+}
+.photo-row > img {
+  width: 100%;
+  height: 100%;
+}
+.photo-row > img:first-child:not(:only-child) {
+  grid-column: span 2;
+}
+.stand-about p + p {
+  margin-top: 1em;
+}
+.stand-about a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.facts {
+  display: grid;
+  gap: 1.25rem;
+}
+.facts > div {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 40rem) {
+  .facts > div {
+    grid-template-columns: 9rem 1fr;
+    align-items: baseline;
+  }
+}
+.facts dt {
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sign-panel {
+  align-self: start;
+  padding: 1.5rem;
+  border-radius: var(--radius-box);
+  background: var(--color-base-200);
+}
+@media (min-width: 48rem) {
+  .sign-panel {
+    padding: 2rem;
+  }
+}
+.week li {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  margin-inline: -0.75rem;
+  border-top: 1px solid var(--color-base-300);
+  font-weight: 600;
+}
+.week li:first-child {
+  border-top: 0;
+}
+.week li.is-today {
+  border-color: transparent;
+  border-radius: var(--radius-field);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.week li.is-today + li {
+  border-top-color: transparent;
+}
+.week li.is-closed .week-hours {
+  color: color-mix(in oklch, currentColor 70%, transparent);
+  font-weight: 400;
+}
+.season-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-field);
+}
+.season-strip .month {
+  padding: 0.375rem 0;
+  background: var(--color-base-100);
+  color: color-mix(in oklch, var(--color-base-content) 72%, transparent);
+  font-family: var(--font-heading);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  text-align: center;
+  text-transform: uppercase;
+}
+.season-strip .month.is-on {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.season-strip .month.is-now {
+  box-shadow: inset 0 -3px 0 var(--color-base-content);
+}
+.checked {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-base-300);
+  font-size: 1rem;
+}
+
+/* ---- the form ------------------------------------------------------------------ */
+.form-card {
+  padding: 1.5rem;
+  border-radius: var(--radius-box);
+  background: var(--color-base-200);
+}
+@media (min-width: 48rem) {
+  .form-card {
+    padding: 2.5rem;
+  }
+}
+.form-part {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form-part + .form-part {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-base-300);
+}
+.form-part > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+.form-title {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.form-subtitle {
+  margin-top: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.form-help {
+  font-size: 0.9375rem;
+  color: color-mix(in oklch, var(--color-base-content) 78%, transparent);
+}
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+.field > span {
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.propose-form .input,
+.propose-form .select {
+  background: var(--color-base-100);
+  font-size: 1.0625rem;
+}
+.propose-form .textarea {
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+  font-size: 1.0625rem;
+}
+.check-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem 0.375rem 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--color-base-content) 28%, transparent);
+  border-radius: var(--radius-field);
+  background: var(--color-base-100);
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+.check-chip input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-base-content);
+}
+.check-chip:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.check-chip:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.proposed {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.proposed h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.1;
+}
+
+/* ---- the footer ------------------------------------------------------------------ */
+.footer-prose p + p {
+  margin-top: 0.75em;
+}
+.footer-prose a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.mode-switch {
+  border-color: color-mix(in oklch, var(--color-secondary-content) 35%, transparent);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+.mode-switch:hover {
+  background: color-mix(in oklch, var(--color-secondary-content) 12%, transparent);
+}
+
+/* ---- the list reordering (htmx's transition:true) -------------------------------- */
+/* A card that stays slides to its new place, one that leaves fades out, one that comes fades in. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(*):only-child {
+  animation: fingerpost-fade-out 150ms ease-out both;
+}
+::view-transition-new(*):only-child {
+  animation: fingerpost-fade-in 300ms ease-out both;
+}
+@keyframes fingerpost-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fingerpost-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-old(*):only-child,
+  ::view-transition-new(*):only-child {
+    animation: none;
+  }
+  .chip,
+  .check-chip {
+    transition: none;
+  }
+}

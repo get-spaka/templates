@@ -1,0 +1,36 @@
+:root {
+  --theme-color-surface: oklch(0.985 0.01 116);
+  --theme-color-surface-alt: oklch(0.955 0.02 116);
+  --theme-color-text: oklch(0.27 0.035 70);
+  --theme-color-primary: oklch(0.74 0.16 116);
+  --theme-color-primary-content: oklch(0.27 0.035 70);
+  --theme-color-secondary: oklch(0.34 0.035 75);
+  --theme-color-secondary-content: oklch(0.96 0.012 116);
+  --theme-color-accent: oklch(0.46 0.1 120);
+  --theme-color-accent-content: oklch(0.985 0.01 116);
+  --theme-color-neutral: oklch(0.27 0.035 70);
+  --theme-color-neutral-content: oklch(0.95 0.01 116);
+  --theme-color-border: oklch(0.88 0.02 116);
+  --theme-font-heading: "National Park", "Avenir Next Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --theme-font-body: "Vollkorn", "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif, serif;
+  --theme-radius: 0.75rem;
+  --theme-radius-field: 9999px;
+  --theme-depth: 0;
+  --theme-size: 0.25rem;
+  --theme-border: 1px;
+}
+
+:root[data-spaka-mode="dark"] {
+  --theme-color-surface: oklch(0.2 0.02 100);
+  --theme-color-surface-alt: oklch(0.245 0.025 100);
+  --theme-color-text: oklch(0.94 0.015 110);
+  --theme-color-primary: oklch(0.8 0.17 116);
+  --theme-color-primary-content: oklch(0.2 0.02 100);
+  --theme-color-secondary: oklch(0.32 0.03 75);
+  --theme-color-secondary-content: oklch(0.94 0.015 110);
+  --theme-color-accent: oklch(0.82 0.13 116);
+  --theme-color-accent-content: oklch(0.2 0.02 100);
+  --theme-color-neutral: oklch(0.15 0.015 100);
+  --theme-color-neutral-content: oklch(0.92 0.01 110);
+  --theme-color-border: oklch(0.35 0.025 100);
+}

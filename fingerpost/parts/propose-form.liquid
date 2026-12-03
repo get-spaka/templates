@@ -1,0 +1,61 @@
+{%- comment -%} The proposal form, posted to server/propose.ts. `entry` is the stand it corrects, when it corrects one. {%- endcomment -%}
+{% assign directory = data.directory | first %}
+{% assign whats = "vegetables,fruit,eggs,meat,dairy,maple,honey,flowers" | split: "," %}
+{% assign hows = "farm stand,honor box,CSA,pick your own,market" | split: "," %}
+{% assign days = "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday" | split: "," %}
+{% assign months = "January,February,March,April,May,June,July,August,September,October,November,December" | split: "," %}
+{% assign pays = "cash,card,check,Venmo,SNAP/EBT" | split: "," %}
+<form class="propose-form" hx-post="/_server/propose" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#propose-problems swap:innerHTML">
+  {% if entry %}
+  <input type="hidden" name="corrects" value="{{ entry.id }}">
+  <fieldset class="form-part">
+    <legend class="form-title">What changed?</legend>
+    <textarea name="changed" class="textarea w-full" rows="4" maxlength="2000" required placeholder="They take cards now; closed on Mondays this year…"></textarea>
+    <p class="form-help">Then fix anything below that's wrong. {{ directory.keeper_first }} reads it and changes the listing.</p>
+  </fieldset>
+  {% endif %}
+  <fieldset class="form-part">
+    <legend class="form-title">The stand</legend>
+    <label class="field"><span>Its name</span><input name="name" class="input w-full" required maxlength="120" value="{{ entry.name }}"></label>
+    <div class="grid gap-4 sm:grid-cols-[1fr_2fr]">
+      <label class="field"><span>Town</span><input name="town" class="input w-full" maxlength="80" list="towns" value="{{ entry.town }}"></label>
+      <label class="field"><span>Address</span><input name="address" class="input w-full" maxlength="200" value="{{ entry.address }}"></label>
+    </div>
+    <datalist id="towns">{% for stand in data.stands %}{% unless seen contains stand.town %}<option value="{{ stand.town }}"></option>{% assign seen = seen | append: stand.town | append: "," %}{% endunless %}{% endfor %}</datalist>
+  </fieldset>
+  <fieldset class="form-part">
+    <legend class="form-title">What it sells</legend>
+    <div class="check-chips">{% for item in whats %}<label class="check-chip"><input type="checkbox" name="what" value="{{ item }}" {% if entry.what contains item %}checked{% endif %}><span>{{ item }}</span></label>{% endfor %}</div>
+    <p class="form-subtitle">How you buy</p>
+    <div class="check-chips">{% for item in hows %}<label class="check-chip"><input type="checkbox" name="how" value="{{ item }}" {% if entry.how contains item %}checked{% endif %}><span>{{ item }}</span></label>{% endfor %}</div>
+  </fieldset>
+  <fieldset class="form-part">
+    <legend class="form-title">When it's open</legend>
+    <div class="check-chips">{% for day in days %}<label class="check-chip"><input type="checkbox" name="days" value="{{ day }}" {% if entry.days contains day %}checked{% endif %}><span>{{ day | slice: 0, 3 }}</span></label>{% endfor %}</div>
+    <div class="grid grid-cols-2 gap-4">
+      <label class="field"><span>Opens at</span><input name="opens" class="input w-full" maxlength="20" placeholder="9:00, or dawn" value="{{ entry.opens }}"></label>
+      <label class="field"><span>Closes at</span><input name="closes" class="input w-full" maxlength="20" placeholder="18:00, or dusk" value="{{ entry.closes }}"></label>
+      <label class="field"><span>Season from</span><select name="season_from" class="select w-full"><option value="">All year</option>{% for month in months %}<option {% if entry.season_from == month and entry.all_year != true %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></label>
+      <label class="field"><span>to</span><select name="season_to" class="select w-full"><option value="">All year</option>{% for month in months %}<option {% if entry.season_to == month and entry.all_year != true %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></label>
+    </div>
+  </fieldset>
+  <fieldset class="form-part">
+    <legend class="form-title">Paying and asking</legend>
+    <div class="check-chips">{% for item in pays %}<label class="check-chip"><input type="checkbox" name="pay" value="{{ item }}" {% if entry.pay contains item %}checked{% endif %}><span>{{ item }}</span></label>{% endfor %}</div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="field"><span>Phone</span><input name="phone" type="tel" class="input w-full" maxlength="40" value="{{ entry.phone }}"></label>
+      <label class="field"><span>Website</span><input name="website" class="input w-full" maxlength="200" placeholder="example.com" value="{{ entry.website }}"></label>
+    </div>
+    <label class="field"><span>A few words</span><textarea name="about" class="textarea w-full" rows="4" maxlength="2000" placeholder="What's on the table, how to find it, what to bring.">{{ entry.about | strip_html | strip }}</textarea></label>
+  </fieldset>
+  <fieldset class="form-part">
+    <legend class="form-title">You</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="field"><span>Your name</span><input name="proposer" class="input w-full" maxlength="120" autocomplete="name"></label>
+      <label class="field"><span>Your e-mail</span><input name="email" type="email" class="input w-full" maxlength="200" autocomplete="email"></label>
+    </div>
+    <p class="form-help">Never shown. {{ directory.keeper_first }} writes only if a question comes up.</p>
+  </fieldset>
+  <div id="propose-problems"></div>
+  <button class="btn btn-primary btn-lg self-start">{% if entry %}Send the correction{% else %}Send it to {{ directory.keeper_first }}{% endif %}</button>
+</form>

@@ -1,0 +1,9 @@
+{
+  "name": "Fingerpost search",
+  "kind": "services",
+  "source": "spaka",
+  "description": "The directory's search on a sprout-green board that points down the lane: the field set large, chips for what, how and when, the count, List or Map, and the stands as cards that move to their new places as the visitor types.",
+  "tags": ["directory", "search", "filters", "chips", "listings", "map", "open now"],
+  "mood": ["friendly", "practical"],
+  "synonyms": ["directory", "search", "filters", "listings", "find a stand", "annuaire", "recherche", "filtres"]
+}

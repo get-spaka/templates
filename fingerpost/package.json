@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@get-spaka/email": "0.1.0",
+    "maplibre-gl": "6.19.0"
+  }
+}

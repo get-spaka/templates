@@ -1,0 +1,17 @@
+{%- if stand.href %}{% assign href = stand.href %}{% else %}{% capture href %}/stands/{{ stand.id }}{% endcapture %}{% endif -%}
+{%- assign photo = stand.photo | default: stand.photos.first -%}
+<article class="stand-card" style="view-transition-name: stand-{{ stand.id }}" data-stand data-lat="{{ stand.latitude }}" data-lng="{{ stand.longitude }}">
+  <a href="{{ href }}" class="stand-link group grid h-full grid-rows-[auto_1fr]">
+    {% if photo %}
+    <img src="{{ photo }}" class="aspect-[4/3] w-full rounded-box object-cover" loading="lazy">
+    {% else %}
+    <div class="board-ground aspect-[4/3] rounded-box" aria-hidden="true"><span class="board">{{ stand.what.first | default: stand.how.first | default: stand.name }}</span></div>
+    {% endif %}
+    <div class="pt-4 pb-2">
+      {% render 'status', status: stand.status, how: stand.how %}
+      <h3 class="stand-name mt-1.5">{{ stand.name }}</h3>
+      <p class="mt-1 text-[1rem] text-base-content/75">{{ stand.town }}{% if stand.what.size > 0 %} · {{ stand.what | join: ", " }}{% endif %}{% if stand.how.size > 0 %} · {{ stand.how | join: ", " }}{% endif %}</p>
+    </div>
+  </a>
+  <template data-pin><a href="{{ href }}" class="pin-card">{% render 'status', status: stand.status, how: stand.how %}<strong class="stand-name">{{ stand.name }}</strong><span>{{ stand.town }}</span></a></template>
+</article>
