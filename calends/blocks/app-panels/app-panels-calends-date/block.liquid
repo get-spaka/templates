@@ -1,0 +1,12 @@
+{% load poll %}
+<div class="mx-auto max-w-md px-4 py-6">
+{%- if poll %}
+  <aside class="card gap-5 py-5 shadow-sm" aria-label="The date and your answer">
+    {% render 'date-panel', poll: poll, d: poll.selected %}
+    {% render 'answer-form', poll: poll, here: "/" %}
+  </aside>
+{%- else %}
+  {%- assign record = data.polls | first %}
+  {% render 'unopened', record: record %}
+{%- endif %}
+</div>

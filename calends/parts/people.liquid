@@ -1,0 +1,21 @@
+{%- comment -%}
+  Who said what for one date: yes, if need be and no, each with its count and the people as initials and first
+  names. Params: d (a date of a load's poll).
+{%- endcomment -%}
+{%- assign groups = "yes,maybe,no" | split: "," -%}
+<div class="grid gap-4">
+{%- for g in groups %}
+{%- assign who = d.people[g] %}
+{%- if g == "yes" %}{% assign word = "Yes" %}{% assign tone = "bg-success/15 text-success" %}{% elsif g == "maybe" %}{% assign word = "If need be" %}{% assign tone = "bg-warning/15 text-warning" %}{% else %}{% assign word = "No" %}{% assign tone = "bg-error/10 text-error" %}{% endif %}
+  <div class="grid gap-2">
+    <p class="flex items-center gap-2 text-[0.8125rem] font-medium"><span class="grid size-5 place-items-center rounded {{ tone }}">{% render 'mark', value: g, class: "size-3.5" %}</span>{{ word }} <span class="font-normal text-muted-foreground tabular-nums">· {{ who.size }}</span></p>
+    {%- if who.size > 0 %}
+    <ul class="flex flex-wrap gap-1.5">
+      {%- for p in who %}
+      <li class="flex items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pr-2.5 pl-0.5 text-[0.8125rem]"><span class="grid size-6 place-items-center rounded-full bg-muted text-[0.625rem] font-semibold text-muted-foreground" aria-hidden="true">{{ p.initials }}</span>{{ p.name }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </div>
+{%- endfor %}
+</div>

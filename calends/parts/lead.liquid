@@ -1,0 +1,10 @@
+{%- comment -%}
+  The lead in words, over the month on a computer and under it on a phone: "Thursday the 14th suits the most: 8 of 9
+  can come, 2 of them if need be. 1 can't." A tie reads as one ("Level: …"). Swapped with the month after an
+  answer (#lead). Params: poll.
+{%- endcomment -%}
+{%- unless poll.chosen %}
+<div id="lead" class="alert order-4 border-primary/25 bg-primary/5 lg:order-2" role="status">
+  <section class="text-[15px] leading-snug font-medium text-foreground">{{ poll.lead.text }}</section>
+</div>
+{%- endunless %}

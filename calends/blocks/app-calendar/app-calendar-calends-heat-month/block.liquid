@@ -1,0 +1,14 @@
+{% load poll %}
+<div class="mx-auto grid max-w-3xl gap-4 px-4 py-6 md:px-6">
+{%- if poll %}
+  {%- if poll.chosen %}{% render 'chosen', poll: poll %}{% else %}
+  <div class="alert border-primary/25 bg-primary/5" role="status"><section class="text-[15px] leading-snug font-medium text-foreground">{{ poll.lead.text }}</section></div>
+  {%- endif %}
+  <section class="card gap-4 px-4 py-5 shadow-sm sm:px-5" aria-label="The dates proposed, on the calendar">
+    {% render 'month', poll: poll, here: "/" %}
+  </section>
+{%- else %}
+  {%- assign record = data.polls | first %}
+  {% render 'unopened', record: record %}
+{%- endif %}
+</div>

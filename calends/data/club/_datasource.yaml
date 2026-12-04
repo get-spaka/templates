@@ -1,0 +1,30 @@
+label: The club
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: mark
+    label: Mark, two or three letters
+    kind: text
+  - name: city
+    label: City
+    kind: text
+  - name: place
+    label: Where it usually meets
+    kind: text
+  - name: address
+    label: Its address
+    kind: text
+  - name: host
+    label: Host
+    kind: text
+  - name: email
+    label: E-mail, where people write back
+    kind: email
+  - name: timezone
+    label: Time zone
+    kind: text
+  - name: length
+    label: How long a meeting lasts, in minutes
+    kind: number

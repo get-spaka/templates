@@ -1,0 +1,32 @@
+label: Polls
+fields:
+  - name: title
+    label: Title
+    kind: text
+    required: true
+  - name: question
+    label: Question
+    kind: text
+    required: true
+  - name: book
+    label: Book, or what it's about
+    kind: text
+  - name: place
+    label: Place, when not the club's usual one
+    kind: text
+  - name: options
+    label: Dates proposed, as 2027-01-14 19:00
+    kind: list
+    required: true
+  - name: deadline
+    label: Answers close at the end of
+    kind: date
+    required: true
+  - name: chosen
+    label: Date chosen, one of the dates as written above
+    kind: text
+  - name: note
+    label: Note
+    kind: markdown
+body: note
+order: [january-meeting, december-meeting]

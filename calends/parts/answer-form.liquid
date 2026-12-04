@@ -1,0 +1,86 @@
+{%- comment -%}
+  The answer, one form on every screen: a row per date with its three marks as a segmented control (radios: yes,
+  if need be, no), all visible at once, none chosen at first; a first name, a note and an e-mail; Save. The row of
+  the date shown in the panel is outlined (data-selected). On a phone each row also says its counts, which open who
+  said what in a sheet, and Save stays in a bar at the bottom. Posted to server/answer.ts, or with the private
+  link's token to server/change.ts; answered with fragments/answered.liquid, its problems in #answer-problems.
+  Closed or chosen, the rows show the marks without the form. Params: poll, mine (the private link's answer), here.
+{%- endcomment -%}
+{%- assign marks = "yes,maybe,no" | split: "," -%}
+{%- assign editable = poll.open -%}
+{%- if editable %}
+<form id="answer" class="grid gap-5" hx-post="/_server/{% if mine %}change{% else %}answer{% endif %}" hx-target="this" hx-swap="outerHTML" hx-status:4xx="target:#answer-problems swap:innerHTML" hx-status:5xx="target:#answer-problems swap:innerHTML" data-answer="{{ poll.id }}">
+  <input type="hidden" name="poll" value="{{ poll.id }}">
+  <input type="hidden" name="date" value="{{ poll.selected.date }}">
+  <input type="hidden" name="url" value="{{ here }}">
+  {%- if mine %}<input type="hidden" name="t" value="{{ mine.token }}">{% endif %}
+{%- else %}
+<div id="answer" class="grid gap-5">
+{%- endif %}
+  <div class="grid gap-2 px-5">
+    <h2 class="text-[15px] font-semibold">{% if mine %}Your answer, {{ mine.name }}{% else %}Your answer{% endif %}</h2>
+    {%- unless editable %}
+    <p class="text-[0.8125rem] text-muted-foreground">{% if poll.chosen %}The date is chosen, so answers are closed.{% else %}Answers closed on {{ poll.closes_label }}.{% endif %}</p>
+    {%- endunless %}
+    {%- if editable or mine %}
+    <div class="grid gap-2">
+    {%- for d in poll.dates %}
+    {%- assign current = mine.marks[d.field] %}
+    <fieldset id="row-{{ d.date }}" class="grid scroll-mt-20 gap-2 rounded-lg border border-border bg-background p-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3 lg:grid-cols-1 lg:gap-2" data-row="{{ d.date }}"{% if d.selected %} data-selected{% endif %}{% unless editable %} disabled{% endunless %}>
+      <legend class="sr-only">{{ d.label }}, {{ d.time_label }}</legend>
+      <div class="flex min-w-0 items-center justify-between gap-3">
+        <p class="text-sm leading-tight" aria-hidden="true"><span class="font-semibold">{{ d.short }}</span> <span class="text-muted-foreground tabular-nums">· {{ d.time_label }}</span></p>
+        {%- if d.total > 0 %}
+        <button type="button" class="shrink-0 rounded text-xs text-muted-foreground tabular-nums underline decoration-border underline-offset-4 hover:text-foreground lg:hidden" onclick="document.getElementById('who-{{ d.date }}').showModal()" aria-label="Who answered for {{ d.label }}: {{ d.counts }}">{{ d.counts }}</button>
+        {%- endif %}
+      </div>
+      <div class="grid grid-cols-3 gap-0.5 rounded-md bg-muted p-0.5" role="radiogroup" aria-label="{{ d.label }}, {{ d.time_label }}">
+        {%- for m in marks %}
+        {%- if m == "yes" %}{% assign word = "Yes" %}{% assign tone = "text-success" %}{% elsif m == "maybe" %}{% assign word = "If need be" %}{% assign tone = "text-warning" %}{% else %}{% assign word = "No" %}{% assign tone = "text-error" %}{% endif %}
+        <label class="group flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground has-checked:bg-primary has-checked:text-primary-foreground has-checked:shadow-sm has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-disabled:cursor-default sm:h-8">
+          <input class="sr-only" type="radio" name="{{ d.field }}" value="{{ m }}"{% if current == m %} checked{% endif %}{% unless editable %} disabled{% endunless %}>
+          <span class="{{ tone }} group-has-checked:text-primary-foreground">{% render 'mark', value: m, class: "size-3.5" %}</span>{{ word }}
+        </label>
+        {%- endfor %}
+      </div>
+    </fieldset>
+    {%- if d.total > 0 %}
+    <dialog id="who-{{ d.date }}" class="dialog who" aria-labelledby="who-{{ d.date }}-title" onclick="if (event.target === this) this.close()">
+      <div class="w-full max-w-md gap-4 rounded-xl border border-border bg-background p-6 shadow-lg">
+        <header class="pr-8">
+          <h2 id="who-{{ d.date }}-title" class="text-[15px] font-semibold">{{ d.label }}</h2>
+          <p class="text-[0.8125rem] text-muted-foreground">{{ d.time_label }} · {{ d.can }} of {{ d.total }} can come</p>
+        </header>
+        <section>{% render 'people', d: d %}</section>
+        <button type="button" class="top-4 right-4" aria-label="Close" onclick="this.closest('dialog').close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </dialog>
+    {%- endif %}
+    {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+  {%- if editable %}
+  <div class="grid gap-4 border-t border-border px-5 pt-5">
+    <div class="field">
+      <label for="answer-name">First name</label>
+      <input id="answer-name" name="name" type="text" autocomplete="given-name" maxlength="60" value="{{ mine.name }}" required>
+    </div>
+    <div class="field">
+      <label for="answer-note">Note <span class="font-normal text-muted-foreground">· optional</span></label>
+      <input id="answer-note" name="note" type="text" maxlength="200" value="{{ mine.note }}" placeholder="Can do the 14th if I leave work early">
+    </div>
+    <div class="field">
+      <label for="answer-email">E-mail <span class="font-normal text-muted-foreground">· optional, to hear the date</span></label>
+      <input id="answer-email" name="email" type="email" autocomplete="email" maxlength="200" value="{{ mine.email }}">
+    </div>
+    <div id="answer-problems" aria-live="polite"></div>
+  </div>
+  <footer class="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-b-xl border-t border-border bg-card/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:border-t-0 lg:bg-transparent lg:py-0 lg:backdrop-blur-none">
+    <button class="btn w-full whitespace-nowrap sm:w-auto" data-size="lg">{% if mine %}Save changes{% else %}Save{% endif %}</button>
+    <p class="min-w-0 flex-1 basis-48 text-xs text-muted-foreground">{% if mine %}You can change it until {{ poll.closes_short }}.{% else %}You'll get a private link to change it.{% endif %}</p>
+  </footer>
+</form>
+  {%- else %}
+</div>
+  {%- endif %}

@@ -1,0 +1,117 @@
+/* Calends: Plus Jakarta Sans, both roles, from the template's own files (OFL, fonts/plusjakartasans-OFL.txt). Everything else is Basecoat's components and Tailwind's utilities, and the month's shades below. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+  The signature: the month shaded by how many can come. A proposed day takes the raspberry mixed into the card in
+  three steps (data-step 1 to 3: under a third, up to two thirds, more), its count written in the cell; a day
+  proposed with no answer yet is outlined. The leading day, or the level ones, wears a ring (data-lead).
+*/
+[data-step] {
+  background-color: var(--card);
+  border-color: var(--border);
+}
+[data-step="0"] {
+  border-style: dashed;
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--card));
+}
+[data-step="1"] {
+  background-color: color-mix(in oklch, var(--primary) 10%, var(--card));
+  border-color: color-mix(in oklch, var(--primary) 16%, var(--card));
+}
+[data-step="2"] {
+  background-color: color-mix(in oklch, var(--primary) 20%, var(--card));
+  border-color: color-mix(in oklch, var(--primary) 28%, var(--card));
+}
+[data-step="3"] {
+  background-color: color-mix(in oklch, var(--primary) 32%, var(--card));
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--card));
+}
+[data-step][data-chosen] {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+[data-lead] {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* The date shown in the panel: a hairline in the text's color inside the cell. */
+[data-step][aria-current="date"] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--foreground) 70%, transparent);
+}
+.legend-1 {
+  background-color: color-mix(in oklch, var(--primary) 10%, var(--card));
+}
+.legend-2 {
+  background-color: color-mix(in oklch, var(--primary) 20%, var(--card));
+}
+.legend-3 {
+  background-color: color-mix(in oklch, var(--primary) 32%, var(--card));
+}
+
+/* An answer's row for the date shown in the panel. */
+[data-row][data-selected] {
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--card));
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 55%, var(--card));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* When an answer moves the lead, the new ring fades in and the shades cross-fade. */
+  [data-step] {
+    transition:
+      background-color 200ms ease-out,
+      outline-color 200ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  [data-lead] {
+    @starting-style {
+      outline-color: transparent;
+    }
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Who said what, on a phone: a sheet from the bottom of the screen. */
+@media (width < 64rem) {
+  .who > * {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: none;
+    translate: none;
+    max-height: 80dvh;
+    overflow-y: auto;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* A poll's note, Markdown from its record. */
+.poll-note > * + * {
+  margin-top: 0.5rem;
+}
+.poll-note em {
+  font-style: italic;
+}
