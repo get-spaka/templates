@@ -1,0 +1,5 @@
+{%- comment -%} The organizer's note, under the sheet on a phone (beside it from md, in parts/event.liquid). {%- endcomment -%}
+{%- assign record = data.party | first -%}
+{%- if record.note != blank %}
+<blockquote class="border-l-2 border-border pl-3 text-sm text-muted-foreground md:hidden">{{ record.note | strip_html }}<footer class="mt-1 text-xs">— {{ record.organizer | split: " " | first }}</footer></blockquote>
+{%- endif %}

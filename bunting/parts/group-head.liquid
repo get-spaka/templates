@@ -1,0 +1,5 @@
+{%- comment -%} A group's head: its label in small capitals and what it still needs. Swapped by a take's answer. Params: group (from {% load sheet %}, or {id, label} with needed from the records). {%- endcomment -%}
+<div id="needed-{{ group.id }}" class="flex items-baseline justify-between gap-3 px-4 pt-4 pb-1 sm:px-5">
+  <h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ group.label }}</h2>
+  <p class="text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">{% if group.needed == 0 %}All set{% else %}{{ group.needed }} still needed{% endif %}</p>
+</div>

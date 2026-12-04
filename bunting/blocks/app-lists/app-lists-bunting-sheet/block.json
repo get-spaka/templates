@@ -1,0 +1,19 @@
+{
+  "name": "Bunting sign-up sheet",
+  "kind": "app-lists",
+  "source": "spaka",
+  "description": "The sign-up sheet's panel: All, Still open and Mine as a segmented control, then groups of rows (shifts, things to bring, set-up), each with a meter, its count, the first names of who is in and Take it, which opens two fields in the row.",
+  "tags": ["sign-up sheet", "volunteers", "potluck", "shifts", "meter", "app"],
+  "mood": ["neighborly", "practical"],
+  "synonyms": [
+    "sign-up sheet",
+    "volunteer sheet",
+    "potluck list",
+    "who brings what",
+    "shifts",
+    "feuille d'inscription",
+    "bénévoles",
+    "qui apporte quoi",
+    "créneaux"
+  ]
+}

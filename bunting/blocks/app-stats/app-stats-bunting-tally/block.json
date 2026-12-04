@@ -1,0 +1,18 @@
+{
+  "name": "Bunting tally of pennants",
+  "kind": "app-stats",
+  "source": "spaka",
+  "description": "How much of the sheet is covered: \"22 of 37 spots taken\" over one small pennant per row, outlined while the row is open and filled in the accent once it is full, with the count said in words.",
+  "tags": ["tally", "progress", "sign-up sheet", "pennants", "app"],
+  "mood": ["festive", "minimal"],
+  "synonyms": [
+    "spots taken",
+    "progress",
+    "how many are in",
+    "tally",
+    "compteur",
+    "places prises",
+    "progression",
+    "fanions"
+  ]
+}

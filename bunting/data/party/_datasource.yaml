@@ -1,0 +1,43 @@
+label: The event
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: short_name
+    label: Short name, on a phone
+    kind: text
+  - name: date
+    label: Date
+    kind: date
+    required: true
+  - name: starts
+    label: Starts
+    kind: text
+    required: true
+  - name: ends
+    label: Ends
+    kind: text
+    required: true
+  - name: place
+    label: Place
+    kind: text
+  - name: town
+    label: Town
+    kind: text
+  - name: organizer
+    label: Organizer
+    kind: text
+  - name: organizer_address
+    label: Where the organizer lives, or their role
+    kind: text
+  - name: email
+    label: E-mail, where sign-ups are told
+    kind: email
+  - name: timezone
+    label: Time zone
+    kind: text
+  - name: note
+    label: The organizer's note
+    kind: markdown
+body: note

@@ -1,0 +1,33 @@
+{%- comment -%}
+  One of a person's spots on their private link's page: the row, what they said they'd bring, who else is
+  in, and Step out, asked again in the row (?out=<sign-up id>, swapped in place) before it is posted to
+  server/step-out.ts; its answer (fragments/stepped-out.liquid) says "You stepped out."
+  Params: spot ({ signup, note, row }), token, asking (the sign-up asked about), can (stepping out is
+  still possible), first.
+{%- endcomment -%}
+{%- assign row = spot.row -%}
+<div id="spot-{{ spot.signup }}" class="px-4 sm:px-5{% if asking == spot.signup %} bg-primary/10{% endif %}">
+  <div class="flex items-center gap-3 py-3 sm:gap-4{% unless first or asking == spot.signup %} border-t border-border{% endunless %}">
+    <div class="grid min-w-0 flex-1 gap-1">
+      <p class="text-[0.9375rem] leading-snug font-semibold">{{ row.label }}{% if row.time != blank %}<span class="font-normal whitespace-nowrap text-muted-foreground tabular-nums"> · {{ row.time }}</span>{% endif %}</p>
+      {%- if spot.note != blank %}<p class="text-xs text-muted-foreground">You're bringing: {{ spot.note }}</p>{% endif %}
+      {% render 'people', people: row.people %}
+    </div>
+    <span class="text-xs font-semibold tabular-nums text-muted-foreground" aria-hidden="true">{{ row.taken }}/{{ row.cap }}</span>
+    {%- if can and asking != spot.signup %}
+    <a class="btn whitespace-nowrap" data-variant="outline" data-size="sm" href="/mine?t={{ token }}&out={{ spot.signup }}#spot-{{ spot.signup }}" hx-get="/mine?t={{ token }}&out={{ spot.signup }}" hx-select="#spot-{{ spot.signup }}" hx-target="#spot-{{ spot.signup }}" hx-swap="outerHTML" aria-label="Step out: {{ row.label }}{% if row.time != blank %}, {{ row.time }}{% endif %}">Step out</a>
+    {%- endif %}
+  </div>
+  {%- if can and asking == spot.signup %}
+  <form class="grid gap-3 pb-4" hx-post="/_server/step-out" hx-target="#spot-{{ spot.signup }}" hx-swap="outerHTML" hx-status:4xx="target:#out-problems-{{ spot.signup }} swap:innerHTML" hx-status:5xx="target:#out-problems-{{ spot.signup }} swap:innerHTML">
+    <input type="hidden" name="t" value="{{ token }}">
+    <input type="hidden" name="signup" value="{{ spot.signup }}">
+    <p class="text-sm">Step out of {{ row.label | downcase }}{% if row.time != blank %}, {{ row.time }}{% endif %}? The row opens again for a neighbor.</p>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn whitespace-nowrap" data-variant="destructive" data-size="sm">Yes, step out</button>
+      <a class="btn whitespace-nowrap" data-variant="ghost" data-size="sm" href="/mine?t={{ token }}#spot-{{ spot.signup }}" hx-get="/mine?t={{ token }}" hx-select="#spot-{{ spot.signup }}" hx-target="#spot-{{ spot.signup }}" hx-swap="outerHTML">Keep it</a>
+    </div>
+    <div id="out-problems-{{ spot.signup }}" class="empty:hidden" aria-live="polite"></div>
+  </form>
+  {%- endif %}
+</div>

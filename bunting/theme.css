@@ -1,0 +1,32 @@
+:root {
+  --theme-color-primary: oklch(0.66 0.18 56);
+  --theme-color-primary-content: oklch(0.2 0.04 50);
+  --theme-color-secondary: oklch(0.975 0.006 70);
+  --theme-color-secondary-content: oklch(0.22 0.02 55);
+  --theme-color-accent: oklch(0.66 0.18 56);
+  --theme-color-accent-content: oklch(0.2 0.04 50);
+  --theme-color-neutral: oklch(0.22 0.02 55);
+  --theme-color-neutral-content: oklch(0.997 0.002 70);
+  --theme-color-surface: oklch(0.997 0.002 70);
+  --theme-color-surface-alt: oklch(0.975 0.006 70);
+  --theme-color-border: oklch(0.915 0.008 70);
+  --theme-color-text: oklch(0.22 0.02 55);
+  --theme-font-heading: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --theme-font-body: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --theme-radius: 0.5rem;
+}
+
+:root[data-spaka-mode="dark"] {
+  --theme-color-primary: oklch(0.76 0.16 62);
+  --theme-color-primary-content: oklch(0.18 0.03 50);
+  --theme-color-secondary: oklch(0.165 0.01 55);
+  --theme-color-secondary-content: oklch(0.95 0.008 70);
+  --theme-color-accent: oklch(0.76 0.16 62);
+  --theme-color-accent-content: oklch(0.18 0.03 50);
+  --theme-color-neutral: oklch(0.95 0.008 70);
+  --theme-color-neutral-content: oklch(0.205 0.012 55);
+  --theme-color-surface: oklch(0.205 0.012 55);
+  --theme-color-surface-alt: oklch(0.165 0.01 55);
+  --theme-color-border: oklch(0.3 0.014 55);
+  --theme-color-text: oklch(0.95 0.008 70);
+}

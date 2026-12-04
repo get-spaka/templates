@@ -1,0 +1,43 @@
+label: Sign-ups
+collected: true
+body: note
+messages:
+  required: "{field} is required."
+  invalid: "{field} does not look right."
+  too_many: "That's a lot of sign-ups from here. Please try again in a few minutes."
+fields:
+  - name: name
+    label: First name
+    kind: text
+    required: true
+  - name: email
+    label: Email
+    kind: email
+    required: true
+  - name: need
+    label: Row
+    kind: choice
+    choices:
+      [
+        lemonade-2pm,
+        lemonade-3pm,
+        lemonade-4pm,
+        lemonade-5pm,
+        kids-corner,
+        dessert,
+        salad,
+        ice,
+        folding-table,
+        set-up,
+        clean-up,
+      ]
+    required: true
+  - name: note
+    label: What they'll bring
+    kind: markdown
+  - name: status
+    label: Status
+    kind: choice
+    choices: [in, stepped-out]
+    private: true
+    default: in

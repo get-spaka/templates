@@ -1,0 +1,27 @@
+{%- comment -%}
+  The event's column, beside the sheet: the date tile, the party's one title, when and where, the tally,
+  and the organizer's note in a muted quote. On a phone, the title, the date and place in one line and
+  the tally come before the sheet; the note goes under it (parts/note.liquid).
+  Params: party (from {% load sheet %}, or the record of Party), tally, rows (as parts/tally.liquid).
+{%- endcomment -%}
+{%- assign record = data.party | first -%}
+{%- if party.when -%}
+  {%- assign mon = party.mon -%}{%- assign day = party.day -%}{%- assign wkd = party.wkd -%}{%- assign when = party.when -%}{%- assign where = party.where -%}{%- assign short = party.short_date -%}{%- assign hours = party.hours -%}
+{%- else -%}
+  {%- assign mon = record.date | date: "%b" -%}{%- assign day = record.date | date: "%e" | strip -%}{%- assign wkd = record.date | date: "%a" -%}
+  {%- assign when = record.date | date: "%A, %B %e" | append: " · " | append: record.starts | append: " – " | append: record.ends -%}
+  {%- assign short = record.date | date: "%a, %b %e" -%}{%- assign hours = record.starts | append: " – " | append: record.ends -%}
+  {%- assign where = record.place -%}{%- if record.town != blank %}{% assign where = where | append: " · " | append: record.town %}{% endif -%}
+{%- endif -%}
+<aside class="grid content-start gap-4 md:gap-5" aria-labelledby="party-title">
+  <div class="hidden md:block">{% render 'date-tile', mon: mon, day: day, wkd: wkd %}</div>
+  <div class="grid gap-1.5">
+    <h1 id="party-title" class="text-2xl leading-tight font-bold tracking-tight text-balance md:text-[1.75rem]">{{ record.name }}</h1>
+    <p class="hidden text-sm text-muted-foreground md:block"><span class="tabular-nums">{{ when }}</span><br>{{ where }}</p>
+    <p class="text-[0.8125rem] text-muted-foreground md:hidden"><span class="tabular-nums">{{ short }} · {{ hours }}</span>{% if record.place != blank %} · {{ record.place | split: "," | first }}{% endif %}</p>
+  </div>
+  {% render 'tally', tally: tally, rows: rows, size: "sm" %}
+  {%- if record.note != blank %}
+  <blockquote class="hidden border-l-2 border-border pl-3 text-sm text-muted-foreground md:block">{{ record.note | strip_html }}<footer class="mt-1 text-xs">— {{ record.organizer | split: " " | first }}</footer></blockquote>
+  {%- endif %}
+</aside>

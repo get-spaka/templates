@@ -1,0 +1,23 @@
+{%- comment -%}
+  Bunting's signature: the tally of pennants. "22 of 37 spots taken" over one small pennant per row of
+  the sheet, in its order, outlined while the row is open and flag orange once it is full. The drawing
+  is aria-hidden; its words are the count and a line for screen readers. Swapped whole by a take's answer
+  (fragments/taken.liquid), so a pennant turns orange as its row fills, with no animation.
+  Params: tally (from {% load sheet %}), or rows (the records of Needs, when the load answered nothing),
+  size ("sm" on a phone's first screen).
+{%- endcomment -%}
+{%- if tally -%}
+  {%- assign taken = tally.taken -%}{%- assign total = tally.total -%}{%- assign count = tally.rows -%}{%- assign full_rows = tally.full_rows -%}{%- assign flags = tally.flags -%}
+{%- else -%}
+  {%- assign taken = 0 -%}{%- assign total = 0 -%}{%- for r in rows %}{% assign total = total | plus: r.how_many %}{% endfor -%}
+  {%- assign count = rows.size -%}{%- assign full_rows = 0 -%}{%- assign flags = rows -%}
+{%- endif -%}
+<div id="tally" class="grid gap-2.5 rounded-xl border border-border bg-muted px-4 py-3.5">
+  <p class="flex items-baseline gap-2"><span class="text-[0.9375rem] font-semibold tabular-nums">{{ taken }} of {{ total }}</span> <span class="text-[0.8125rem] text-muted-foreground">spots taken</span><span class="sr-only">, {{ full_rows }} of {{ count }} rows full.</span></p>
+  <div class="flex flex-wrap gap-1" aria-hidden="true">
+    {%- for flag in flags %}
+    <svg class="h-3 w-3.5" viewBox="0 0 14 12"><path d="M1 1h12L7 11z" class="{% if flag.full %}fill-primary stroke-primary{% else %}fill-background stroke-muted-foreground/45{% endif %}" stroke-width="1.25" stroke-linejoin="round"/></svg>
+    {%- endfor %}
+  </div>
+  <p class="text-xs text-muted-foreground{% if size == 'sm' %} hidden sm:block{% endif %}" aria-hidden="true">One flag per row · it fills when the row is full</p>
+</div>

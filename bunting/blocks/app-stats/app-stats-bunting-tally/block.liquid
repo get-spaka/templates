@@ -1,0 +1,10 @@
+{% load sheet %}
+<div class="bg-background px-4 py-6 md:px-6">
+  <div class="mx-auto max-w-xs">
+    {%- if sheet.tally %}
+    {% render 'tally', tally: sheet.tally %}
+    {%- else %}
+    {% render 'tally', rows: data.needs %}
+    {%- endif %}
+  </div>
+</div>

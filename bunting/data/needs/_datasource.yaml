@@ -1,0 +1,41 @@
+label: What it needs
+fields:
+  - name: label
+    label: Label
+    kind: text
+    required: true
+  - name: group
+    label: Group
+    kind: choice
+    choices: [shifts, bring, setup]
+    required: true
+  - name: time
+    label: Time, as people read it
+    kind: text
+  - name: starts
+    label: Starts
+    kind: text
+  - name: how_many
+    label: How many people
+    kind: number
+    required: true
+  - name: asks_note
+    label: Asks what they'll bring
+    kind: boolean
+  - name: example
+    label: Example of a note
+    kind: text
+order:
+  [
+    lemonade-2pm,
+    lemonade-3pm,
+    lemonade-4pm,
+    lemonade-5pm,
+    kids-corner,
+    dessert,
+    salad,
+    ice,
+    folding-table,
+    set-up,
+    clean-up,
+  ]

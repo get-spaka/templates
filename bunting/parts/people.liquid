@@ -1,0 +1,11 @@
+{%- comment -%} Who is in a row: up to three initials, overlapping, and "Lena, Omar & 2 more". First names only, never an e-mail (server/lib/sheet.ts). Params: people (a row's `people`). {%- endcomment -%}
+<span class="flex min-w-0 items-center gap-2">
+  {%- if people.faces.size > 0 %}
+  <span class="flex shrink-0 -space-x-1" aria-hidden="true">
+    {%- for face in people.faces %}
+    <span class="grid size-5 place-items-center rounded-full text-[0.625rem] font-bold ring-2 ring-card {% if face.you %}bg-primary text-primary-foreground{% else %}bg-primary/20 text-foreground{% endif %}">{{ face.initial }}</span>
+    {%- endfor %}
+  </span>
+  {%- endif %}
+  <span class="truncate text-xs text-muted-foreground">{{ people.label | default: "No one yet" }}</span>
+</span>

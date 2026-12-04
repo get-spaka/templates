@@ -1,0 +1,5 @@
+{%- comment -%} One muted line under every page: what the e-mail is for, and that it never shows. {%- endcomment -%}
+{%- assign party = data.party | first -%}
+<footer class="mx-auto max-w-6xl px-4 pt-2 pb-10 md:px-6">
+  <p class="text-xs leading-relaxed text-muted-foreground">Your e-mail is only for the reminder and your link to step out. It's never shown here.{% if party.email != blank %} Questions? <a class="whitespace-nowrap underline underline-offset-4 hover:text-foreground" href="mailto:{{ party.email }}">Write to {{ party.organizer | split: " " | first | default: "the organizer" }}</a>.{% endif %}</p>
+</footer>

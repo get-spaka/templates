@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "spaka": {
+    "kit": "basecoat"
+  },
+  "dependencies": {
+    "@get-spaka/email": "0.1.0"
+  }
+}
