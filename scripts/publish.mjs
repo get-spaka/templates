@@ -21813,7 +21813,7 @@ function kitOfManifest(text) {
 	}
 }
 /**
-* What a template's `spaka` field may hold (Q713): its kit alone, since the
+* What a template's `spaka` field may hold (Q715): its kit alone, since the
 * plugins' settings are a maker's; Basecoat for an app's, and the app
 * version that serves it.
 */
