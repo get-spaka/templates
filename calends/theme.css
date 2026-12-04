@@ -1,0 +1,32 @@
+:root {
+  --theme-color-primary: oklch(0.55 0.2 348);
+  --theme-color-primary-content: oklch(0.99 0 0);
+  --theme-color-secondary: oklch(0.965 0.008 345);
+  --theme-color-secondary-content: oklch(0.22 0.02 345);
+  --theme-color-accent: oklch(0.55 0.2 348);
+  --theme-color-accent-content: oklch(0.99 0 0);
+  --theme-color-neutral: oklch(0.22 0.02 345);
+  --theme-color-neutral-content: oklch(0.985 0.004 345);
+  --theme-color-surface: oklch(0.985 0.004 345);
+  --theme-color-surface-alt: oklch(0.965 0.008 345);
+  --theme-color-border: oklch(0.915 0.01 345);
+  --theme-color-text: oklch(0.22 0.02 345);
+  --theme-font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --theme-font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --theme-radius: 0.375rem;
+}
+
+:root[data-spaka-mode="dark"] {
+  --theme-color-primary: oklch(0.72 0.16 348);
+  --theme-color-primary-content: oklch(0.16 0.02 345);
+  --theme-color-secondary: oklch(0.205 0.014 345);
+  --theme-color-secondary-content: oklch(0.95 0.006 345);
+  --theme-color-accent: oklch(0.72 0.16 348);
+  --theme-color-accent-content: oklch(0.16 0.02 345);
+  --theme-color-neutral: oklch(0.95 0.006 345);
+  --theme-color-neutral-content: oklch(0.17 0.012 345);
+  --theme-color-surface: oklch(0.17 0.012 345);
+  --theme-color-surface-alt: oklch(0.205 0.014 345);
+  --theme-color-border: oklch(0.3 0.016 345);
+  --theme-color-text: oklch(0.95 0.006 345);
+}

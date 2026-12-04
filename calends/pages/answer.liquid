@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign club = data.club | first %}
+<title>Your answer · {{ club.name }}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your answer to {{ club.name }}'s poll, to change until answers close.">
+</head>
+<body>
+<div class="min-h-dvh bg-muted">
+{% load mine token: params.t %}
+{%- if mine.found %}
+{%- capture here %}/answer?t={{ mine.token }}{% endcapture %}
+{% load poll id: mine.poll, date: params.date, url: here %}
+{%- endif %}
+{%- if mine.found and poll %}
+{% render 'header', poll: poll %}
+<main class="mx-auto max-w-6xl px-4 py-5 md:px-6 md:py-8">
+{% render 'poll', poll: poll, here: here, mine: mine %}
+</main>
+{%- else %}
+{%- assign first = data.polls | first %}
+{% render 'header', poll: first %}
+<main class="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-16">
+  <div class="empty mx-auto max-w-md rounded-xl border bg-card shadow-sm">
+    <header>
+      <figure class="grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></figure>
+      <h1>This link doesn't match an answer</h1>
+      <p>A character may have gone missing when it was copied, or the poll is over. Check the e-mail you got, or ask {{ club.host | split: " " | first | default: "the host" }}.</p>
+    </header>
+    <section class="flex flex-wrap justify-center gap-2">
+      <a class="btn" data-size="sm" href="/">See the poll</a>
+      {%- if club.email != blank %}<a class="btn" data-variant="outline" data-size="sm" href="mailto:{{ club.email }}">Write to {{ club.host | split: " " | first | default: "us" }}</a>{% endif %}
+    </section>
+  </div>
+</main>
+{%- endif %}
+{% render 'footer' %}
+</div>
+</body>
+</html>

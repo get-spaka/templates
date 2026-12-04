@@ -1,0 +1,18 @@
+{
+  "name": "Calends month of answers",
+  "kind": "app-calendar",
+  "source": "spaka",
+  "description": "The poll's month, each proposed day shaded by how many can come with its count written in the cell, the leading day ringed in the accent, and the lead said in words above it: for a maker who wants the poll's month on another page. Each day opens the poll at that date.",
+  "tags": ["calendar", "month", "date poll", "heat map", "availability", "app"],
+  "mood": ["friendly", "calm"],
+  "synonyms": [
+    "date poll month",
+    "best date",
+    "who can come",
+    "availability calendar",
+    "sondage de dates",
+    "meilleure date",
+    "calendrier des disponibilités",
+    "mois"
+  ]
+}

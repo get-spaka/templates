@@ -1,0 +1,47 @@
+{%- comment -%}
+  The app bar on every page: the club's mark and name, the poll's title and book, a badge for where it stands
+  (closes on its date, closed, or the date chosen), Share (copies the page's address) and the light/dark menu,
+  the visitor's choice kept in their browser (Q568, Q682). Params: poll (a load's poll, or a record of Polls).
+{%- endcomment -%}
+{%- assign club = data.club | first -%}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign deadline = poll.deadline | date: "%Y-%m-%d" -%}
+{%- if poll.state %}{% assign state = poll.state %}{% elsif poll.chosen != blank %}{% assign state = "chosen" %}{% elsif deadline < today %}{% assign state = "closed" %}{% else %}{% assign state = "open" %}{% endif -%}
+<header class="border-b border-border bg-background">
+  <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:px-6">
+    <a href="/" class="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <span class="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-[0.6875rem] font-bold tracking-tight text-primary-foreground" aria-hidden="true">{{ club.mark | default: "·" }}</span>
+      <span class="truncate text-sm font-semibold">{{ club.name }}</span>
+    </a>
+    {%- if poll %}
+    <p class="hidden min-w-0 truncate border-l border-border pl-3 text-[0.8125rem] text-muted-foreground md:block">{{ poll.title }}{% if poll.book != blank %} · <span class="font-medium text-foreground">{{ poll.book }}</span>{% endif %}</p>
+    {%- endif %}
+    <div class="ml-auto flex items-center gap-2">
+      {%- if poll %}
+      {%- if state == "open" %}
+      <span class="badge hidden whitespace-nowrap sm:inline-flex" data-variant="outline"><span class="size-1.5 rounded-full bg-success" aria-hidden="true"></span>Closes {{ poll.deadline | date: "%b %-d" }}</span>
+      {%- elsif state == "chosen" %}
+      <span class="badge hidden whitespace-nowrap sm:inline-flex" data-variant="outline"><span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>Date chosen</span>
+      {%- else %}
+      <span class="badge hidden whitespace-nowrap sm:inline-flex" data-variant="outline"><span class="size-1.5 rounded-full bg-muted-foreground" aria-hidden="true"></span>Answers closed</span>
+      {%- endif %}
+      <button type="button" class="btn whitespace-nowrap" data-variant="outline" data-size="sm" onclick="navigator.clipboard && navigator.clipboard.writeText(location.origin + location.pathname); this.querySelector('span').textContent = 'Copied'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Share</span>
+      </button>
+      {%- endif %}
+      <div id="mode" class="dropdown-menu">
+        <button type="button" id="mode-trigger" class="btn" data-variant="ghost" data-size="icon-sm" aria-haspopup="menu" aria-controls="mode-menu" aria-expanded="false" aria-label="Light or dark">
+          <svg class="dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <div id="mode-popover" data-popover data-align="end" aria-hidden="true">
+          <div role="menu" id="mode-menu" aria-labelledby="mode-trigger">
+            <div role="menuitem" class="group whitespace-nowrap" data-spaka-mode-set="light">Light<svg class="invisible ml-auto group-aria-pressed:visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div role="menuitem" class="group whitespace-nowrap" data-spaka-mode-set="dark">Dark<svg class="invisible ml-auto group-aria-pressed:visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div role="menuitem" class="group whitespace-nowrap" data-spaka-mode-set="device">Same as my device<svg class="invisible ml-auto group-aria-pressed:visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

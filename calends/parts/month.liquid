@@ -1,0 +1,41 @@
+{%- comment -%}
+  The signature: the poll's month, each proposed day shaded by how many can come (data-step 1 to 3, styles/site.css),
+  its count written in the cell ("8/9"), the leading day or the level ones ringed (data-lead), the chosen one filled.
+  The shades and the ring are said in words in each day's name for screen readers. Each proposed day is a link
+  (?date=2027-01-21) whose panel htmx swaps in place (#date-top); with no script it opens the page at that date.
+  Params: poll (from {% load poll %}), here (the page's address).
+{%- endcomment -%}
+{%- if here contains "?" %}{% assign sep = "&" %}{% else %}{% assign sep = "?" %}{% endif -%}
+{%- assign weekdays = "Mon,Tue,Wed,Thu,Fri,Sat,Sun" | split: "," -%}
+{%- for month in poll.months %}
+<div class="grid gap-3{% unless forloop.first %} border-t border-border pt-5{% endunless %}">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-[15px] font-semibold">{{ month.label }}</h2>
+    {%- if forloop.first and poll.chosen == nil %}
+    <p class="flex items-center gap-1.5 text-xs text-muted-foreground" aria-hidden="true"><span>Fewer</span><i class="legend-1 size-3 rounded-[3px]"></i><i class="legend-2 size-3 rounded-[3px]"></i><i class="legend-3 size-3 rounded-[3px]"></i><span>More can come</span></p>
+    {%- endif %}
+  </div>
+  <div class="grid grid-cols-7 gap-1 text-sm tabular-nums sm:gap-1.5" data-month="{{ month.key }}">
+    {%- for wd in weekdays %}<span class="pb-0.5 pl-1 text-[0.6875rem] font-medium text-muted-foreground sm:text-xs" aria-hidden="true">{{ wd }}</span>{% endfor %}
+    {%- for c in month.cells %}
+    {%- if c.pad %}
+    <span aria-hidden="true"></span>
+    {%- elsif c.proposed %}
+    {%- assign d = c.d %}
+    {%- capture u %}{{ here }}{{ sep }}date={{ d.date }}{% endcapture %}
+    <a class="relative flex h-12 flex-col justify-between rounded-md border p-1 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-16 sm:p-1.5" href="{{ u }}#row-{{ d.date }}" hx-get="{{ u }}" hx-select="#date-top" hx-target="#date-top" hx-swap="outerHTML" hx-push-url="{{ u }}" data-date="{{ d.date }}" data-step="{% if poll.chosen %}{% if d.chosen %}3{% else %}none{% endif %}{% else %}{{ d.step }}{% endif %}" data-can="{{ d.can }}" data-total="{{ d.total }}"{% if d.chosen %} data-chosen{% endif %}{% if d.lead or d.level %} data-lead{% endif %}{% if d.selected %} aria-current="date"{% endif %} aria-label="{{ d.aria }}">
+      <span class="text-xs font-semibold sm:text-[0.8125rem]">{{ c.n }}</span>
+      {%- if d.total > 0 %}
+      <span class="text-[0.625rem] leading-none font-medium sm:text-xs{% unless d.chosen %} text-foreground/75{% endunless %}">{{ d.can }}/{{ d.total }}</span>
+      {%- else %}
+      <span class="text-[0.625rem] leading-none text-muted-foreground sm:text-xs">{{ d.time_label }}</span>
+      {%- endif %}
+    </a>
+    {%- else %}
+    <span class="flex h-12 flex-col rounded-md border p-1 text-xs sm:h-16 sm:p-1.5 sm:text-[0.8125rem] {% if c.past %}border-transparent bg-muted/50 text-muted-foreground/50{% else %}border-border/50 bg-muted/40 text-muted-foreground{% endif %}" aria-hidden="true">{{ c.n }}</span>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+</div>
+{%- endfor %}
+<p class="text-xs leading-relaxed text-muted-foreground">{{ poll.rule }}{% unless poll.chosen %} The ringed day suits the most.{% endunless %}</p>

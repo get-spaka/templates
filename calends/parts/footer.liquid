@@ -1,0 +1,5 @@
+{%- comment -%} One muted line under every page: where the club meets, who hosts it, and what happens to an e-mail. {%- endcomment -%}
+{%- assign club = data.club | first -%}
+<footer class="mx-auto max-w-6xl px-4 pt-2 pb-10 md:px-6">
+  <p class="text-xs leading-relaxed text-muted-foreground">{{ club.place }}{% if club.address != blank %}, {{ club.address }}{% endif %}{% if club.host != blank %} · Hosted by {{ club.host }}{% endif %} · Your e-mail is used once, to tell you the date, then deleted.</p>
+</footer>

@@ -1,0 +1,18 @@
+{
+  "name": "Calends date panel",
+  "kind": "app-panels",
+  "source": "spaka",
+  "description": "A date poll's panel: the date shown with its tile, a Leading badge and who said yes, if need be or no, as initials and first names, then the answer's rows, each date with its three marks as a segmented control, a first name, a note, an e-mail and Save.",
+  "tags": ["date poll", "answer", "yes if need be no", "segmented control", "panel", "app"],
+  "mood": ["friendly", "calm"],
+  "synonyms": [
+    "answer a poll",
+    "who can come",
+    "availability form",
+    "vote for a date",
+    "répondre au sondage",
+    "qui peut venir",
+    "disponibilités",
+    "voter pour une date"
+  ]
+}

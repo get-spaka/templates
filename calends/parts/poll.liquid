@@ -1,0 +1,36 @@
+{%- comment -%}
+  The tool, on every page: under the question, the month with its shades (parts/month.liquid) and the lead in
+  words, then the panel of the date shown (parts/date-panel.liquid) and the answer (parts/answer-form.liquid).
+  Two columns from lg; on a phone one column: the month, then the lead, then the answer's rows.
+  Params: poll (from {% load poll %}), here (the page's address), mine (the private link's answer, if any).
+{%- endcomment -%}
+<div id="poll" class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6" data-poll="{{ poll.id }}" data-state="{{ poll.state }}">
+  <div class="flex min-w-0 flex-col gap-4">
+    <div class="order-1 grid gap-1">
+      <h1 class="text-2xl font-semibold tracking-tight text-balance">{{ poll.question }}</h1>
+      <p class="text-sm text-muted-foreground">{{ poll.when }}{% if poll.state == "open" %} · answers close {{ poll.closes_label }}{% endif %}</p>
+      {%- if poll.note != blank %}<div class="poll-note text-[0.8125rem] text-muted-foreground">{{ poll.note }}</div>{% endif %}
+    </div>
+    {%- if poll.chosen %}
+    <div class="order-2">{% render 'chosen', poll: poll %}</div>
+    {%- endif %}
+    {% render 'lead', poll: poll %}
+    <section id="poll-month" class="card order-3 gap-4 px-4 py-5 shadow-sm sm:px-5" aria-label="The dates proposed, on the calendar">
+      {% render 'month', poll: poll, here: here %}
+    </section>
+    {%- if poll.past.size > 0 %}
+    <section class="order-5 grid gap-2" aria-labelledby="past-title">
+      <h2 id="past-title" class="px-1 text-xs font-medium text-muted-foreground">Past polls</h2>
+      <ul class="card gap-0 divide-y divide-border py-0">
+        {%- for p in poll.past %}
+        <li><a class="flex items-center gap-3 px-4 py-3 text-sm hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" href="{{ p.url }}"><span class="min-w-0 flex-1 truncate"><span class="font-medium">{{ p.title }}</span>{% if p.book != blank %}<span class="text-muted-foreground"> · {{ p.book }}</span>{% endif %}</span><span class="shrink-0 text-xs text-muted-foreground tabular-nums">{{ p.chosen_short }}</span><svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endif %}
+  </div>
+  <aside id="poll-panel" class="card gap-5 pt-5 pb-0 shadow-sm lg:pb-5" aria-label="The date and your answer">
+    {% render 'date-panel', poll: poll, d: poll.selected %}
+    {% render 'answer-form', poll: poll, mine: mine, here: here %}
+  </aside>
+</div>

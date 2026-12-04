@@ -1,0 +1,18 @@
+{
+  "name": "Calends date chosen",
+  "kind": "app-states",
+  "source": "spaka",
+  "description": "The chosen date's announcement, filled in the accent: \"We're meeting Thursday, December 10 at 7 pm, at Café Ocotillo.\" with Add to my calendar, from the last poll whose date was chosen.",
+  "tags": ["date chosen", "announcement", "add to calendar", "event date", "app"],
+  "mood": ["friendly", "calm"],
+  "synonyms": [
+    "date announced",
+    "meeting date",
+    "add to my calendar",
+    "save the date",
+    "date choisie",
+    "annonce",
+    "ajouter à mon agenda",
+    "rendez-vous"
+  ]
+}

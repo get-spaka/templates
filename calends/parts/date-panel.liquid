@@ -1,0 +1,38 @@
+{%- comment -%}
+  The panel's top: the date shown (the leading one at first, else the one chosen in the month), its tile, time and
+  place, a badge if it leads, is level or is chosen, and who said what. Swapped by the month's links (#date-top).
+  On a phone it stays hidden: each date's row opens who said what in a sheet instead.
+  Params: poll, d (the date shown).
+{%- endcomment -%}
+<section id="date-top" class="hidden gap-5 border-b border-border px-5 pb-5 lg:grid" aria-labelledby="date-top-title">
+  <header class="flex items-start gap-3">
+    <span class="grid w-12 shrink-0 justify-items-center rounded-md border border-border bg-background py-1 leading-none" aria-hidden="true">
+      <span class="text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase">{{ d.wkd }}</span>
+      <span class="py-0.5 text-xl font-semibold tabular-nums">{{ d.day }}</span>
+      <span class="text-[0.625rem] font-semibold tracking-wide text-primary uppercase">{{ d.mon }}</span>
+    </span>
+    <div class="min-w-0 flex-1">
+      <h2 id="date-top-title" class="text-[15px] font-semibold">{{ d.label }}</h2>
+      <p class="text-[0.8125rem] text-muted-foreground">{{ d.time_label }} · {{ poll.place }}</p>
+    </div>
+    {%- if d.chosen %}
+    <span class="badge whitespace-nowrap">Chosen</span>
+    {%- elsif d.lead %}
+    <span class="badge whitespace-nowrap">Leading</span>
+    {%- elsif d.level %}
+    <span class="badge whitespace-nowrap" data-variant="secondary">Level</span>
+    {%- endif %}
+  </header>
+  {%- if d.total > 0 %}
+  {% render 'people', d: d %}
+  {%- else %}
+  <p class="text-[0.8125rem] text-muted-foreground">No one has answered for this date yet.</p>
+  {%- endif %}
+  {%- if poll.notes.size > 0 %}
+  <ul class="grid gap-2 border-t border-border pt-4" aria-label="Notes">
+    {%- for n in poll.notes %}
+    <li class="text-[0.8125rem] leading-relaxed"><span class="font-medium">{{ n.name }}:</span> <span class="text-muted-foreground">{{ n.note }}</span></li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</section>

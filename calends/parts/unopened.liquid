@@ -1,0 +1,19 @@
+{%- comment -%}
+  A poll as its record says it, when no load answers (a check, a static export): the question, the dates as a
+  list, and a line that answers need the site's server. Params: record (a record of Polls).
+{%- endcomment -%}
+<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_25rem]">
+  <div class="grid content-start gap-1">
+    <h1 class="text-2xl font-semibold tracking-tight text-balance">{{ record.question }}</h1>
+    {%- if record.note != blank %}<div class="poll-note text-[0.8125rem] text-muted-foreground">{{ record.note }}</div>{% endif %}
+  </div>
+  <section class="card gap-4 py-5 shadow-sm">
+    <header class="px-5"><h2 class="text-[15px] font-semibold">The dates proposed</h2></header>
+    <ul class="grid gap-2 px-5">
+      {%- for o in record.options %}
+      <li class="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2.5 text-sm{% if o == record.chosen %} border-primary{% endif %}"><span class="font-semibold">{{ o | date: "%a, %b %-d" }}</span><span class="text-muted-foreground tabular-nums">{{ o | date: "%-I:%M %P" }}{% if o == record.chosen %} · chosen{% endif %}</span></li>
+      {%- endfor %}
+    </ul>
+    <p class="px-5 text-xs text-muted-foreground">Answers are taken on the club's site once it's published on its server.</p>
+  </section>
+</div>

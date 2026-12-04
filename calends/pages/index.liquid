@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign club = data.club | first %}
+{%- assign first = data.polls | first %}
+<title>{{ club.name }} · {{ first.title }}</title>
+<meta name="description" content="{{ club.name }}, a book club in {{ club.city }}. Say which evenings you can come, and see the one that suits the most people.">
+<meta property="og:title" content="{{ first.question }} · {{ club.name }}">
+<meta property="og:description" content="Mark yes, if need be or no for each date. The evening that suits the most people is ringed on the month.">
+</head>
+<body>
+<div class="min-h-dvh bg-muted">
+{% load poll date: params.date %}
+{%- if poll %}
+{% render 'header', poll: poll %}
+<main class="mx-auto max-w-6xl px-4 py-5 md:px-6 md:py-8">
+{% render 'poll', poll: poll, here: "/" %}
+</main>
+{%- else %}
+{% render 'header', poll: first %}
+<main class="mx-auto max-w-6xl px-4 py-5 md:px-6 md:py-8">
+{% render 'unopened', record: first %}
+</main>
+{%- endif %}
+{% render 'footer' %}
+</div>
+</body>
+</html>

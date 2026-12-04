@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign club = data.club | first %}
+<title>{{ record.title }} · {{ club.name }}</title>
+<meta name="description" content="{{ record.question }} {{ club.name }}'s poll: mark yes, if need be or no for each date.">
+<meta property="og:title" content="{{ record.question }} · {{ club.name }}">
+<meta property="og:description" content="Mark yes, if need be or no for each date. The evening that suits the most people is ringed on the month.">
+</head>
+<body>
+<div class="min-h-dvh bg-muted">
+{%- capture here %}/polls/{{ record.id }}{% endcapture %}
+{% load poll id: record.id, date: params.date, url: here %}
+{%- if poll %}
+{% render 'header', poll: poll %}
+<main class="mx-auto max-w-6xl px-4 py-5 md:px-6 md:py-8">
+{% render 'poll', poll: poll, here: here %}
+</main>
+{%- else %}
+{% render 'header', poll: record %}
+<main class="mx-auto max-w-6xl px-4 py-5 md:px-6 md:py-8">
+{% render 'unopened', record: record %}
+</main>
+{%- endif %}
+{% render 'footer' %}
+</div>
+</body>
+</html>
