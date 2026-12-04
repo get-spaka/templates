@@ -1,10 +1,10 @@
-// A booking, posted from a service's week (/_server/book): the time is checked
+// A booking, posted from the booking panel's second step (/_server/book): the time is checked
 // against the rules, then its quarters, its time kept free after included,
 // are held in one statement that refuses any quarter already held, so two
 // people sending the same time at once never both get it. Then the record is
 // added to `appointments` (with its start and status, the maker's fields),
 // the private link drawn, and the two e-mails sent. A time taken meanwhile is
-// answered with that day's ruler again. Its answer is fragments/booked.liquid.
+// answered with that day's free times again. Its answer is fragments/booked.liquid.
 
 import { answerOf, conflict, fieldsOf, one, timeProblem } from "./lib/answers.ts";
 import { hold, newToken } from "./lib/appointments.ts";
@@ -27,7 +27,7 @@ export async function action(fields: Fields, { data, sql, env, request }: Contex
   ].filter((p): p is string => !!p);
   if (missing.length) return { problems: missing };
   const start = readKey(one(fields.start));
-  if (!start) return { problems: ["Choose a time on one of the rulers."] };
+  if (!start) return { problems: ["Choose a time first."] };
 
   const b = bounds(new Date(), studio);
   const taken = await readTaken(sql, start.date, start.date);

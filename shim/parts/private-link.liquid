@@ -1,7 +1,13 @@
-{%- comment -%} The private link to keep (answer), in the deep steel box: the address to copy, whether the e-mail carries it too, until when it moves or cancels, and the calendar file. {%- endcomment -%}
-<div class="private-link mt-8">
-  <p class="private-title">Keep this link: it's how you move or cancel.</p>
-  <a href="{{ answer.path | escape }}" class="private-url">{{ answer.link | escape }}</a>
-  <p class="private-note">{% if answer.mailed %}It's in the e-mail we just sent you too.{% else %}No e-mail was sent, so this page is your only copy: save the link.{% endif %} Moving or canceling is free until {{ answer.cutoff | escape }}.</p>
-  <a class="btn btn-sm private-calendar" href="{{ answer.calendar | escape }}"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Add to my calendar</a>
+{%- comment -%} The private link to keep (answer, from server/book.ts or server/move.ts): the address in a field with a Copy button, whether an e-mail carries it too, until when it moves or cancels, and the calendar file. {%- endcomment -%}
+<div class="mt-6 rounded-lg border bg-muted/50 p-4 border-border">
+  <p class="text-sm font-medium">Keep this link: it's how you move or cancel.</p>
+  <div class="mt-3 flex gap-2">
+    <input class="input min-w-0 flex-1 text-xs tabular-nums" type="text" readonly value="{{ answer.link | escape }}" aria-label="Your private link" onfocus="this.select()">
+    <button type="button" class="btn whitespace-nowrap" data-variant="outline" onclick="navigator.clipboard.writeText(this.previousElementSibling.value).then(() => { this.textContent = 'Copied' })">Copy</button>
+  </div>
+  <p class="mt-2 text-xs text-muted-foreground">{% if answer.mailed %}It's in the e-mail we just sent you too.{% else %}No e-mail was sent, so this page is your only copy: keep the link.{% endif %} Moving or canceling is free until {{ answer.cutoff | escape }}.</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <a class="btn whitespace-nowrap" data-variant="outline" data-size="sm" href="{{ answer.calendar | escape }}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3M8 8.5v3.5M6.25 10.25h3.5"/></svg>Add to my calendar</a>
+    <a class="btn whitespace-nowrap" data-variant="ghost" data-size="sm" href="{{ answer.path | escape }}">Open your appointment</a>
+  </div>
 </div>

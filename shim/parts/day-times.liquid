@@ -1,0 +1,45 @@
+{%- comment -%}
+The chosen day's column of the booking panel (from {% load free-times %},
+passed as times): its name and how many times are free, the ruler of the day,
+then the free times as a grid of links. The time chosen is filled in ink;
+in "book" mode a "Next" beside it opens the details (/book/<service>?start=…).
+A day or a month with nothing free is an empty state that says why, and
+points to the next free time.
+{%- endcomment -%}
+{% assign day = times.day %}
+{% if day and day.times.size > 0 %}
+<div class="flex items-center justify-between gap-3">
+  <h2 class="text-[15px] font-semibold tabular-nums">{{ day.short }}</h2>
+  <span class="badge whitespace-nowrap bg-success/15 text-success">{{ day.times.size }} free</span>
+</div>
+{% render 'day-ruler', day: day, pick: times.pick %}
+<ul class="mt-3 grid grid-cols-3 gap-1.5" aria-label="Free times on {{ day.long }}">
+  {% for t in day.times %}
+  {% if times.pick.value == t.value %}
+  <li class="{% if mode == 'book' %}col-span-3 grid grid-cols-2 gap-1.5{% endif %}" data-start="{{ t.value }}">
+    <span class="btn w-full bg-foreground tabular-nums text-background hover:bg-foreground" aria-current="time">{{ t.time }}</span>
+    {% if mode == "book" %}<a class="btn w-full whitespace-nowrap" href="/book/{{ times.service.id }}?start={{ t.value }}">Next</a>{% endif %}
+  </li>
+  {% else %}
+  {% capture u %}{{ base }}{{ sq }}day={{ day.date }}&start={{ t.value }}{% endcapture %}
+  <li data-start="{{ t.value }}"><a class="btn w-full px-1 font-semibold tabular-nums text-primary" data-variant="outline" href="{{ u }}" hx-get="{{ u }}" {{ hx }}>{{ t.time }}</a></li>
+  {% endif %}
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty h-full justify-center border-0 p-6" data-nothing>
+  <header>
+    <figure><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 14.5l5 3M14.5 14.5l-5 3"/></svg></figure>
+    {% if day %}
+    <h2>Nothing free on {{ day.weekday }}.</h2>
+    <p>{% if day.note != "" %}{{ day.note }}{% endif %}{% if times.next %} The next free time is {{ times.next.long }}.{% endif %}</p>
+    {% else %}
+    <h2>Nothing free in {{ times.month.name }}.</h2>
+    <p>{% if times.next %}The next free time is {{ times.next.long }}.{% else %}No time is open for booking yet.{% endif %}</p>
+    {% endif %}
+  </header>
+  {% if times.next %}{% capture u %}{{ base }}{{ sq }}day={{ times.next.day }}&start={{ times.next.value }}{% endcapture %}
+  <section><a class="btn whitespace-nowrap" data-variant="outline" href="{{ u }}" hx-get="{{ u }}" {{ hx }}>Go to {{ times.next.label }}</a></section>
+  {% endif %}
+</div>
+{% endif %}

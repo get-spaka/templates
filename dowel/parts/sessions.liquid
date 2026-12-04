@@ -1,0 +1,28 @@
+{%- comment -%}
+  The next sessions as rows: the date as a small calendar tile, the theme and the hours, a meter of the
+  first kind's places with "9 of 24", and Register or Waiting list. Params: sessions (from {% load places %},
+  or records of Sessions when the load answered nothing), title.
+{%- endcomment -%}
+<section id="sessions" class="grid scroll-mt-4 gap-3" aria-labelledby="sessions-title">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 id="sessions-title" class="text-[0.9375rem] font-semibold">{{ title | default: "Next sessions" }}</h2>
+    <p class="text-xs text-muted-foreground">Each has its own places</p>
+  </div>
+  {%- if sessions.size > 0 %}
+  <div class="card gap-0 py-0">
+    {%- for session in sessions %}
+    {%- unless forloop.first %}<hr class="border-border">{% endunless %}
+    {% render 'session-row', session: session %}
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <div class="card py-0">
+    <div class="empty py-10">
+      <header class="gap-1">
+        <h3 class="text-sm font-semibold">The next dates are on their way</h3>
+        <p class="text-sm text-muted-foreground">Ask at the library's front desk, or come back soon.</p>
+      </header>
+    </div>
+  </div>
+  {%- endif %}
+</section>

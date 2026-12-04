@@ -1,0 +1,18 @@
+{
+  "name": "Shim booking panel",
+  "kind": "forms",
+  "source": "spaka",
+  "description": "The booking panel of an app with one person: who and the services, the month with its free days, then the chosen day's ruler and free times; a time leads to the details and the booking.",
+  "tags": ["forms", "booking", "appointments", "calendar", "app"],
+  "mood": ["precise", "calm"],
+  "synonyms": [
+    "booking panel",
+    "book an appointment",
+    "free times",
+    "calendar",
+    "scheduler",
+    "réservation",
+    "prendre rendez-vous",
+    "créneaux"
+  ]
+}

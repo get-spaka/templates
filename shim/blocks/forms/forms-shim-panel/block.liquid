@@ -1,0 +1,6 @@
+{% load free-times service: params.service, day: params.day, month: params.month, start: params.start %}
+<section class="bg-muted px-4 py-8 md:px-6 md:py-12">
+  <div class="mx-auto max-w-6xl">
+    {% render 'booking-panel', data: data, times: free-times, base: "/?", service: params.service %}
+  </div>
+</section>

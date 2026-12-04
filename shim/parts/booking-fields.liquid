@@ -1,15 +1,8 @@
-{%- comment -%} The booking's second step: who is coming (fields, to fill them again after a time was taken meanwhile), then the button. The form around it posts to server/book.ts. {%- endcomment -%}
-{% assign studio = data.studio | first %}
-<div class="fields">
-  <p class="step"><span class="step-n">2</span><span class="step-title">Who's coming</span></p>
-  <div class="grid gap-4 sm:grid-cols-2">
-    <label class="field"><span class="field-label">Your name</span><input name="name" class="input w-full" autocomplete="name" required maxlength="200" value="{{ fields.name | escape }}"></label>
-    <label class="field"><span class="field-label">Your e-mail</span><input name="email" type="email" class="input w-full" autocomplete="email" required maxlength="200" value="{{ fields.email | escape }}"></label>
-    <label class="field"><span class="field-label">Your phone <span class="field-optional">optional</span></span><input name="phone" type="tel" class="input w-full" autocomplete="tel" maxlength="60" value="{{ fields.phone | escape }}"></label>
-    <label class="field sm:row-span-2"><span class="field-label">Anything {{ studio.person | split: " " | first }} should know? <span class="field-optional">optional</span></span><textarea name="note" class="textarea w-full" rows="3" maxlength="2000">{{ fields.note | escape }}</textarea></label>
-  </div>
-  <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-    <button class="btn btn-primary">Book this time</button>
-    <p class="text-[0.9375rem] text-base-content/70">You'll get a private link to move or cancel it.</p>
-  </div>
+{%- comment -%} Who is coming, the booking's second step: name, e-mail, an optional phone and a note (fields, to fill them again after a time was taken meanwhile; prefix keeps the ids apart when a page holds two). The form around it posts to server/book.ts. {%- endcomment -%}
+{% assign studio = data.studio | first %}{% assign p = prefix | default: "book" %}
+<div class="grid gap-4 sm:grid-cols-2">
+  <div class="field"><label for="{{ p }}-name">Name</label><input id="{{ p }}-name" name="name" type="text" autocomplete="name" required maxlength="200" value="{{ fields.name | escape }}"></div>
+  <div class="field"><label for="{{ p }}-email">E-mail</label><input id="{{ p }}-email" name="email" type="email" autocomplete="email" required maxlength="200" value="{{ fields.email | escape }}"></div>
+  <div class="field sm:col-span-2"><label for="{{ p }}-phone">Phone <span class="font-normal text-muted-foreground">optional</span></label><input id="{{ p }}-phone" name="phone" type="tel" autocomplete="tel" maxlength="60" value="{{ fields.phone | escape }}"></div>
+  <div class="field sm:col-span-2"><label for="{{ p }}-note">Anything {{ studio.person | split: " " | first }} should know? <span class="font-normal text-muted-foreground">optional</span></label><textarea id="{{ p }}-note" name="note" rows="3" maxlength="2000" placeholder="What hurts, which bike, what you ride.">{{ fields.note | escape }}</textarea></div>
 </div>

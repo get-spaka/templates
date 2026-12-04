@@ -8,6 +8,7 @@ opens: "8:00"
 closes: "18:00"
 year_round: true
 pay: [cash, check]
+price: "Pints from $12"
 address: 377 Ridge Road, Milford, NH 03055
 map: https://www.openstreetmap.org/?mlat=42.8288&mlon=-71.6761#map=15/42.8288/-71.6761
 latitude: 42.8288

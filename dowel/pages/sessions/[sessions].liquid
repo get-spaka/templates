@@ -8,55 +8,18 @@
 <meta property="og:description" content="{{ record.theme }}. Register for a place, bringing something or fixing.">
 </head>
 <body>
+<div class="min-h-dvh bg-muted">
 {% render 'header' %}
-<main>
+<main class="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 md:gap-6 md:px-6 md:py-8">
+  <p><a href="/#sessions" class="btn -ml-2.5 whitespace-nowrap" data-variant="ghost" data-size="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All the sessions</a></p>
 {% load places session: record.id %}
-{%- assign session = places.session | default: record -%}
-{%- assign kinds = session.kinds -%}
-{%- unless places.session -%}
-  {%- assign kinds = "" | split: "" -%}
-  {%- for id in record.kinds %}{% assign found = data.kinds | where: "id", id | first %}{% if found %}{% assign kinds = kinds | push: found %}{% endif %}{% endfor -%}
-  {%- if kinds.size == 0 %}{% assign kinds = data.kinds %}{% endif -%}
-{%- endunless %}
-<div class="mx-auto grid max-w-6xl gap-10 px-5 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:px-8 md:py-14">
-  <div class="grid content-start gap-8">
-    <p><a href="/#sessions" class="label link link-hover">All the sessions</a></p>
-    <p><span class="tape">{% if session.past %}Over{% elsif session.today %}Today{% elsif session.tomorrow %}Tomorrow{% else %}{{ event.name }}{% endif %}</span></p>
-    {% render 'date-block', session: session, tag: "h1", size: "lg" %}
-    {% render 'session-facts', session: session %}
-    <div class="prose-dowel border-t border-base-300 pt-8">{{ record.program }}</div>
-  </div>
-  <div class="grid content-start gap-6">
-    {%- if session.past %}
-    <section class="grid gap-5 rounded-box border border-base-300 bg-base-200 p-5 md:p-7" aria-labelledby="over-title">
-      <h2 id="over-title" class="text-[2rem]">This one is over.</h2>
-      <p>Thanks to everyone who came. Here's who did:</p>
-      {%- for kind in kinds %}
-      <div class="grid gap-3 border-t border-base-300 pt-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h3 class="slab text-xl">{{ kind.label }}</h3>{% render 'kind-status', kind: kind, session: session %}</div>
-        {%- assign came = kind.came | default: kind.taken | plus: 0 %}
-        {% render 'chairs', total: kind.total, taken: came %}
-      </div>
-      {%- endfor %}
-      <p><a href="/#sessions" class="btn btn-primary">See the next sessions</a></p>
-    </section>
-    {%- elsif session.open == false and places.session %}
-    <section class="grid gap-5 rounded-box border border-base-300 bg-base-200 p-5 md:p-7" aria-labelledby="closed-title">
-      <h2 id="closed-title" class="text-[2rem]">{% if session.started %}Under way until {{ session.ends_label }}.{% elsif session.closed %}Registrations are closed.{% else %}Registrations closed at {{ session.closes_label }}.{% endif %}</h2>
-      <p>{% if session.started or session.frozen %}{% if session.left > 0 %}A free place is for whoever walks in: come by.{% else %}Every place is taken. Come by all the same: someone may not make it.{% endif %}{% else %}Write to <a class="link" href="mailto:{{ event.email }}">{{ event.email }}</a> if you have a question.{% endif %}</p>
-      {%- for kind in kinds %}
-      <div class="grid gap-3 border-t border-base-300 pt-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h3 class="slab text-xl">{{ kind.label }}</h3>{% render 'kind-status', kind: kind, session: session %}</div>
-        {% render 'chairs', total: kind.total, taken: kind.taken, waiting: kind.waiting %}
-      </div>
-      {%- endfor %}
-    </section>
-    {%- else %}
-    {% render 'register-form', session: session, kinds: kinds, wanted: params.kind %}
-    {%- endif %}
-  </div>
-</div>
+{%- if places.session %}
+{% render 'panel', session: places.session, wanted: params.kind, program: record.program, label: false %}
+{%- else %}
+{% render 'panel', session: record, wanted: params.kind, program: record.program, label: false %}
+{%- endif %}
 </main>
 {% render 'footer' %}
+</div>
 </body>
 </html>

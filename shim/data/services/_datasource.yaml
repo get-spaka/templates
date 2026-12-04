@@ -17,9 +17,6 @@ fields:
   - name: price
     label: Price
     kind: text
-  - name: picture
-    label: Picture
-    kind: image
   - name: bring
     label: What to bring
     kind: markdown

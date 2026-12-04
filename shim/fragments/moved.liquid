@@ -1,9 +1,10 @@
-{%- comment -%} What a move answers (server/move.ts): the old time struck, the new one, and the same private link; or, for a time taken meanwhile, that day's ruler again. {%- endcomment -%}
+{%- comment -%} What a move answers (server/move.ts), in the move's place: moved, the old time struck and the new one, and the same private link; or, for a time taken meanwhile, that day's times again. {%- endcomment -%}
 {% if answer.taken %}{% render 'taken-again', answer: answer, data: data %}{% else %}
-<div class="answer" role="status">
-  <p class="answer-mark"><svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Moved</p>
-  <p class="answer-line"><s class="text-base-content/55">{{ answer.was | escape }}</s><br>{{ answer.when | escape }}</p>
-  <p class="mt-5 max-w-prose">{{ answer.person | escape }} has the new time{% if answer.mailed %}, and so does your e-mail{% endif %}. Reload this page to see it here.</p>
+<div role="status">
+  <span class="badge bg-success/15 text-success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Moved</span>
+  <p class="mt-3 text-sm text-muted-foreground tabular-nums"><s>{{ answer.was | escape }}</s></p>
+  <p class="text-lg font-semibold tracking-tight tabular-nums">{{ answer.when | escape }}</p>
+  <p class="mt-1 text-sm text-muted-foreground">{{ answer.person | escape }} has the new time{% if answer.mailed %}, and so does your e-mail{% endif %}. Reload this page to see it at the top.</p>
   {% render 'private-link', answer: answer %}
 </div>
 {% endif %}

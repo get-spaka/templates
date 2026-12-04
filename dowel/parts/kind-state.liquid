@@ -1,0 +1,21 @@
+{%- comment -%}
+  Where a kind of place stands, as a badge with a dot in the state's color: "6 places left" (success),
+  "1 place left" (warning), "Full · 2 waiting" (error); "1 place free: come by." once the waiting list
+  has stopped, "21 came" after. Params: kind (from {% load places %}, or a record of Kinds when the
+  load answered nothing), session.
+{%- endcomment -%}
+{%- assign total = kind.total | default: kind.places | plus: 0 -%}
+{%- assign taken = kind.taken | plus: 0 -%}
+{%- assign left = kind.left | default: total | plus: 0 -%}
+{%- assign tone = "bg-muted-foreground" -%}
+{%- capture said -%}
+{%- if kind.total == nil -%}{{ total }} places
+{%- elsif session.past -%}{% if kind.came != nil %}{{ kind.came }} came{% else %}{{ taken }} of {{ total }} registered{% endif %}
+{%- elsif session.started or session.closed -%}{{ taken }} of {{ total }} taken
+{%- elsif session.frozen -%}{% if left > 0 %}{% assign tone = "bg-success" %}{% if left == 1 %}1 place free{% else %}{{ left }} places free{% endif %}: come by.{% else %}{% assign tone = "bg-error" %}Full{% endif %}
+{%- elsif kind.full -%}{% assign tone = "bg-error" %}Full{% if kind.waiting > 0 %} · {{ kind.waiting }} waiting{% endif %}
+{%- elsif kind.last -%}{% assign tone = "bg-warning" %}1 place left
+{%- else -%}{% assign tone = "bg-success" %}{{ left }} places left
+{%- endif -%}
+{%- endcapture -%}
+<span class="badge shrink-0 whitespace-nowrap tabular-nums" data-variant="outline"><span class="size-1.5 rounded-full {{ tone }}" aria-hidden="true"></span>{{ said }}</span>

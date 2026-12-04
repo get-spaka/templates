@@ -1,0 +1,20 @@
+{
+  "name": "Dowel registration panel",
+  "kind": "events",
+  "source": "spaka",
+  "description": "The next session's cover, a tomato square with its date set large, beside its registration panel: the facts, a segmented control for the kinds of place, the people registered stacked as initials with the places left, and the form, which turns into the waiting list when a kind is full.",
+  "tags": ["events", "registration", "waiting list", "places left", "session", "app"],
+  "mood": ["practical", "neighborly"],
+  "synonyms": [
+    "next session",
+    "next event",
+    "registration",
+    "sign-up",
+    "places left",
+    "waiting list",
+    "prochaine séance",
+    "inscription",
+    "places restantes",
+    "liste d'attente"
+  ]
+}

@@ -9,10 +9,10 @@ fields:
     kind: text
     required: true
   - name: line
-    label: The home page's line
+    label: The booking panel's title
     kind: text
   - name: place
-    label: Where, in a few words
+    label: One line beside the name
     kind: text
   - name: street
     label: Street
@@ -30,9 +30,9 @@ fields:
     label: E-mail, where the studio's notices go
     kind: email
   - name: photo
-    label: Photo
+    label: Photo, in the avatar
     kind: image
   - name: about
-    label: About
+    label: One line under the title
     kind: markdown
 body: about

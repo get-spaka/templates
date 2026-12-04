@@ -1,0 +1,29 @@
+{%- comment -%}
+  A session that no longer takes registrations, in the form's place: under way, closed by the organizer,
+  its waiting list stopped the day before (a freed place is then for whoever walks in), or over, with
+  how many of each kind came. Params: session (from {% load places %}), kinds.
+{%- endcomment -%}
+{%- assign event = data.event | first -%}
+<section id="register" class="card gap-5 py-5 shadow-sm" aria-labelledby="closed-title">
+  <header class="px-5">
+    {%- if session.past %}
+    <h2 id="closed-title">This one is over.</h2>
+    <p>Thanks to everyone who came. The next sessions are below.</p>
+    {%- elsif session.started %}
+    <h2 id="closed-title">Under way until {{ session.ends_label }}.</h2>
+    <p>{% if session.left > 0 %}A free place is for whoever walks in: come by.{% else %}Every place is taken. Come by all the same: someone may not make it.{% endif %}</p>
+    {%- elsif session.closed %}
+    <h2 id="closed-title">Registrations are closed.</h2>
+    <p>Write to <a class="underline underline-offset-4 hover:text-foreground" href="mailto:{{ event.email }}">{{ event.email }}</a> if you have a question.</p>
+    {%- else %}
+    <h2 id="closed-title">Registrations closed at {{ session.closes_label }}.</h2>
+    <p>{% if session.left > 0 %}A free place is for whoever walks in: come by.{% else %}Every place is taken. Come by all the same: someone may not make it.{% endif %}</p>
+    {%- endif %}
+  </header>
+  {%- for kind in kinds %}
+  <section class="grid gap-3 border-t border-border px-5 pt-4">
+    <h3 class="text-sm font-semibold">{{ kind.label }}</h3>
+    {% render 'stack', kind: kind, session: session, meter: false %}
+  </section>
+  {%- endfor %}
+</section>

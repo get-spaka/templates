@@ -8,6 +8,7 @@ opens: dawn
 closes: dusk
 year_round: true
 pay: [cash, Venmo]
+price: "$6 a dozen"
 address: 48 Witch Brook Road, Brookline, NH 03033
 map: https://www.openstreetmap.org/?mlat=42.7418&mlon=-71.6702#map=15/42.7418/-71.6702
 latitude: 42.7418

@@ -1,9 +1,0 @@
-{
-  "name": "Fingerpost stands",
-  "kind": "services",
-  "source": "spaka",
-  "description": "A few of the directory's stands as cards, each with its photo or its painted board, whether it is open now, its town, what it sells and how you buy, and a link to every stand.",
-  "tags": ["directory", "listings", "cards", "open now", "opening hours"],
-  "mood": ["friendly", "practical"],
-  "synonyms": ["stands", "listings", "cards", "open now", "fiches", "ouvert maintenant"]
-}

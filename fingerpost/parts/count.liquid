@@ -1,1 +1,13 @@
-<p id="count" class="count" aria-live="polite">{% if search %}{% if search.filtered %}{{ search.count }} of {{ search.total }} stands{% else %}{{ search.count }} {% if search.count == 1 %}stand{% else %}stands{% endif %}{% endif %}{% else %}{{ data.stands.size }} stands{% endif %}{% if search.filtered %} <a href="/" class="clear-all" hx-get="/fragments/directory">Clear all</a>{% endif %}</p>
+<div id="count" class="flex items-center gap-3 border-b border-border px-4 py-2.5 text-[0.8125rem] text-muted-foreground lg:px-5" aria-live="polite">
+  <p class="min-w-0 truncate">
+    {%- if search -%}
+    <strong class="font-semibold text-foreground">{% if search.filtered %}{{ search.count }} of {{ search.total }} stands{% else %}{{ search.count }} {% if search.count == 1 %}stand{% else %}stands{% endif %}{% endif %}</strong>{% if search.count > 0 %} · {{ search.open }} open now{% endif %}
+    {%- else -%}
+    <strong class="font-semibold text-foreground">{{ data.stands.size }} stands</strong>
+    {%- endif -%}
+  </p>
+  {%- if search.filtered %}
+  <a href="/" class="shrink-0 font-medium whitespace-nowrap text-primary underline-offset-4 hover:underline" hx-get="/fragments/directory">Clear all</a>
+  {%- endif %}
+  <p class="ms-auto shrink-0 whitespace-nowrap">{% if search.q %}Best match first{% else %}Nearest first{% endif %}</p>
+</div>

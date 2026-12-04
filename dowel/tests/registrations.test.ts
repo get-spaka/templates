@@ -48,23 +48,36 @@ describe("the pages open full, from the seeds", () => {
     expect(home.status).toBe(200);
     expect(home.text).toContain("December 12");
     expect(home.text).toContain("23 of 24 taken");
-    expect(home.text).toContain("Last place");
+    expect(home.text).toContain("1 place left");
     expect(home.text).toContain("2 waiting");
     expect(home.text).toContain("Winter coats, zippers and boots");
-    // The chairs: 24 and 8 drawn for December 12, their count said in words.
+    // Each kind's count said in words, the chosen one's and the other's in the segmented control.
     expect(home.text).toContain("23 of 24 places taken.");
     expect(home.text).toContain("8 of 8 places taken, 2 waiting.");
-    // The event's own text, its "about", under how it works.
-    expect(home.text).toContain("Volunteer fixers sit down with you");
+    // Who runs it, from the event's record.
+    expect(home.text).toContain("Rosa Delgado");
+  });
+
+  test.runIf(inPreview)("the people registered show by first name and initials, never a surname", async () => {
+    const home = (await site.page("/")).text;
+    // Dana Whitfield and Lena Okafor are the test records of December 12's 23 bringers.
+    expect(home).toContain("Dana, Lena and 21 others");
+    expect(home).toContain(">DW<");
+    expect(home).not.toContain("Whitfield");
+    expect(home).not.toContain("dana.whitfield@example.com");
   });
 
   test("a session's page has its places and its form", async () => {
     const page = await site.page("/sessions/january-9");
     expect(page.status).toBe(200);
     expect(page.text).toContain("9 of 24 taken");
-    expect(page.text).toContain("3 of 8 taken");
+    expect(page.text).toContain("3 of 8 places taken");
     expect(page.text).toContain('hx-post="/_server/register"');
-    expect(page.text).toContain('name="answer-fixing"');
+    expect(page.text).toContain('name="answer-bringing"');
+    // The other kind, asked for in the address: its own question.
+    const fixing = await site.page("/sessions/january-9?kind=fixing");
+    expect(fixing.text).toContain('name="answer-fixing"');
+    expect(fixing.text).toContain("What can you fix?");
     // The session's program, its body.
     expect(page.text).toContain("Two sewing machines are set up by the window.");
   });
@@ -156,7 +169,7 @@ describe("registering for January 9", () => {
       expect(sent.text).toContain("You're in");
       fixers.push(sent);
     }
-    expect((await site.page("/sessions/january-9")).text).toContain("7 of 8 taken");
+    expect((await site.page("/sessions/january-9")).text).toContain("7 of 8 places taken");
   });
 
   test("two at once for the last place: one gets it, the other is first on the waiting list", async () => {
@@ -169,7 +182,7 @@ describe("registering for January 9", () => {
     expect(lost[0]!.text).toContain("You're 1st on the waiting list");
     raceWinner = won[0]!;
     waiting.push(lost[0]!);
-    const page = (await site.page("/sessions/january-9")).text;
+    const page = (await site.page("/sessions/january-9?kind=fixing")).text;
     expect(page).toContain("8 of 8 places taken, 1 waiting.");
     expect(page).toContain("This kind is full. Join the waiting list");
     expect(page).toContain("Join the waiting list</button>");

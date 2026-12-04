@@ -1,5 +1,5 @@
 // data-reorder: the stands' list, which htmx swaps as the visitor types and
-// taps chips, with the View Transitions API: the cards move in
+// taps chips, with the View Transitions API: the rows move in
 // styles/site.css, not here. This module only keeps the page in step with
 // the results: the address becomes theirs (data-address), so that a link
 // shared opens the same stands; the field holds their words when the visitor

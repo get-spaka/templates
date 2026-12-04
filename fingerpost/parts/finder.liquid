@@ -1,33 +1,54 @@
+{%- comment -%}
+  The directory: the filter bar, then the list and the map side by side (on a phone, the list,
+  and the map behind the Map button). htmx swaps the results as the visitor types or taps a chip,
+  with a view transition (transition:true): the rows slide to their new places.
+{%- endcomment -%}
 {% assign directory = data.directory | first %}
-<section class="finder" aria-label="Find a stand"
+<section class="group/finder flex min-h-0 flex-1 flex-col" aria-label="Find a stand" data-finder
   hx-target:inherited="#results" hx-select:inherited="#results" hx-select-oob:inherited="#facets,#count"
   hx-swap:inherited="outerHTML transition:true" hx-sync:inherited="#finder:replace">
-  <div class="mx-auto max-w-[84rem] px-4 pt-10 pb-6 md:px-8 md:pt-16">
-    <form id="finder" role="search" action="/" method="get" hx-get="/fragments/directory" hx-trigger="submit">
-      <label for="q" class="lede">{{ directory.ask | default: "What are you after?" }}</label>
-      <div class="search-board mt-4">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-        <input id="q" name="q" type="search" value="{{ search.q }}" placeholder="Eggs, apples, a CSA…" autocomplete="off" enterkeyhint="search" class="search-field"
+  <form id="finder" role="search" action="/" method="get" hx-get="/fragments/directory" hx-trigger="submit" class="shrink-0 border-b border-border bg-muted">
+    <div class="flex flex-col gap-2 px-4 py-2.5 lg:flex-row lg:items-center lg:gap-3 lg:px-5">
+      <div class="relative w-full shrink-0 lg:w-72">
+        <label for="q" class="sr-only">Search the stands</label>
+        <svg class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" name="q" type="search" value="{{ search.q }}" placeholder="Eggs, apples, a CSA…" autocomplete="off" enterkeyhint="search" class="input w-full bg-background ps-8"
           hx-get="/fragments/directory" hx-include="closest form" hx-trigger="input changed delay:200ms">
         <button type="submit" class="sr-only">Search</button>
       </div>
       {% if search %}{% render 'facets', search: search %}{% endif %}
-    </form>
-    <div class="toolbar">
-      {% render 'count', search: search %}
-      <div class="view-toggle" role="group" aria-label="Show the stands as">
-        <button type="button" class="view-option" data-map-toggle="list" aria-pressed="true">List</button>
-        <button type="button" class="view-option" data-map-toggle="map" aria-pressed="false">Map</button>
-      </div>
     </div>
-    <div class="map-panel" data-map-panel data-lat="{{ directory.latitude }}" data-lng="{{ directory.longitude }}" hidden>
-      <div class="map-inner">
-        <div class="map-canvas" data-map-canvas></div>
-        <p class="map-credit"><a href="https://openfreemap.org" class="link">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" class="link">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" class="link">OpenStreetMap</a>.</p>
+  </form>
+  <div class="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,27rem)_1fr] xl:grid-cols-[minmax(0,31rem)_1fr]">
+    <div class="flex min-h-0 flex-col bg-background lg:overflow-y-auto lg:border-r lg:border-border" data-list>
+      {% render 'count', search: search %}
+      {% render 'results', search: search %}
+      <p class="px-4 py-4 text-[0.8125rem] text-muted-foreground lg:px-5">Know a stand that's missing? <a href="/add" class="font-medium text-primary underline underline-offset-4">Add it</a>. {{ directory.keeper_first }} checks each one before it shows.</p>
+      <div class="mt-auto">{% render 'footer' %}</div>
+    </div>
+    <div class="relative bg-muted max-lg:hidden max-lg:group-data-[view=map]/finder:fixed max-lg:group-data-[view=map]/finder:inset-0 max-lg:group-data-[view=map]/finder:z-40 max-lg:group-data-[view=map]/finder:block" data-map-panel data-lat="{{ directory.latitude }}" data-lng="{{ directory.longitude }}" aria-label="Map of the stands">
+      <div class="absolute inset-0 overflow-y-auto p-6 lg:p-8" data-map-fallback>
+        <p class="text-sm font-semibold">{{ directory.area }}</p>
+        {%- assign towns = data.stands | map: "town" | uniq %}
+        <div class="mt-4 grid gap-6 sm:grid-cols-2">
+          {%- for town in towns %}
+          <div>
+            <h2 class="text-xs font-medium text-muted-foreground">{{ town }}</h2>
+            <ul class="mt-1.5 grid gap-1 text-sm">
+              {%- for stand in data.stands %}{% if stand.town == town %}<li><a href="/stands/{{ stand.id }}" class="underline-offset-4 hover:underline">{{ stand.name }}</a></li>{% endif %}{% endfor %}
+            </ul>
+          </div>
+          {%- endfor %}
+        </div>
+      </div>
+      <div class="absolute inset-0"><div class="size-full" data-map-canvas></div></div>
+      <p class="absolute right-0 bottom-0 z-10 rounded-tl-md bg-background/85 px-2 py-0.5 text-[0.6875rem] text-muted-foreground">Map data © <a href="https://www.openstreetmap.org/copyright" class="underline-offset-2 hover:underline">OpenStreetMap</a> contributors, <a href="https://openfreemap.org" class="underline-offset-2 hover:underline">OpenFreeMap</a></p>
+      <div class="absolute inset-x-0 bottom-0 z-10 flex justify-center pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:hidden">
+        <button type="button" class="btn gap-2 rounded-full bg-foreground px-4 text-background shadow-lg hover:bg-foreground/90" data-size="lg" data-map-toggle="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>List</button>
       </div>
     </div>
   </div>
-  <div class="mx-auto max-w-[84rem] px-4 pb-20 md:px-8 md:pb-28">
-    {% render 'results', search: search %}
+  <div class="pointer-events-none sticky bottom-0 z-20 flex justify-center pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:hidden">
+    <button type="button" class="btn pointer-events-auto gap-2 rounded-full bg-foreground px-4 text-background shadow-lg hover:bg-foreground/90" data-size="lg" data-map-toggle="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Map</button>
   </div>
 </section>

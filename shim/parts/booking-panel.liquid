@@ -1,0 +1,65 @@
+{%- comment -%}
+The booking panel, the first step (from {% load free-times %}, passed as
+times): one card in three columns on desktop, the person and the services,
+the month, then the chosen day's ruler and free times; one column on a phone,
+the services as chips, the days as a strip, and a bar kept at the bottom
+that opens the details in a sheet. Every choice is a link (?service=&day=&start=),
+which htmx swaps in place (#panel) with no script of the template's own.
+Without the load (a static export, the checks), the services still show,
+and the times' column says to call.
+{%- endcomment -%}
+{% assign studio = data.studio | first %}{% assign rules = data.booking-rules | first %}
+{% assign chosen = times.service.id | default: service %}{% unless chosen %}{% assign chosen = data.services.first.id %}{% endunless %}
+{% capture hx %}hx-select="#panel" hx-target="#panel" hx-swap="outerHTML" hx-push-url="true"{% endcapture %}
+{% capture sq %}service={{ chosen }}&{% endcapture %}
+<div id="panel">
+  <article class="card gap-0 py-0 shadow-sm lg:grid lg:grid-cols-[17rem_minmax(0,1fr)_19rem]" aria-labelledby="panel-title">
+    <section class="px-5 pt-5 pb-4 lg:border-r lg:pb-5 border-border">
+      {% render 'person', studio: studio %}
+      <h1 id="panel-title" class="mt-5 text-2xl font-semibold tracking-tight">{{ studio.line }}</h1>
+      {% if studio.about %}<div class="mt-1 text-sm text-muted-foreground">{{ studio.about }}</div>{% endif %}
+      <nav class="mt-4 hidden flex-col gap-2 lg:flex" aria-label="Services">
+        {% for s in data.services %}{% capture u %}{{ base }}service={{ s.id }}{% endcapture %}
+        <a class="item{% if s.id == chosen %} border-primary bg-primary/5 ring-1 ring-primary hover:bg-primary/5{% endif %}" data-variant="outline" data-size="sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }}{% if s.id == chosen %} aria-current="true"{% endif %}>
+          <section class="min-w-0"><h3>{{ s.name }}</h3><p class="line-clamp-none text-xs">{{ s.summary }}</p></section>
+          <aside class="flex-col items-end self-start text-right tabular-nums"><strong class="text-sm font-semibold">{{ s.price }}</strong><span class="text-xs text-muted-foreground">{% render 'length', minutes: s.minutes %}</span></aside>
+        </a>
+        {% endfor %}
+      </nav>
+      <ul class="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:hidden" aria-label="Services">
+        {% for s in data.services %}{% capture u %}{{ base }}service={{ s.id }}{% endcapture %}
+        <li class="shrink-0"><a class="btn rounded-full whitespace-nowrap{% if s.id == chosen %} border-primary bg-primary/10 text-primary hover:bg-primary/10{% endif %}" data-variant="outline" data-size="sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }}{% if s.id == chosen %} aria-current="true"{% endif %}>{{ s.name }}<span class="font-normal opacity-70 tabular-nums">· {% render 'length', minutes: s.minutes %}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% if times.month %}
+    <section class="border-t px-5 py-4 lg:border-t-0 lg:border-r lg:py-5 border-border">{% render 'month', times: times, base: base, sq: sq, hx: hx %}</section>
+    <section class="border-t px-5 py-4 lg:border-t-0 lg:py-5 border-border" id="times">{% render 'day-times', times: times, base: base, sq: sq, hx: hx, mode: "book" %}</section>
+    {% else %}
+    <section class="border-t p-5 lg:col-span-2 lg:border-t-0 border-border">
+      <div class="empty h-full justify-center border-0">
+        <header><h2>The free times show here once the site runs on its server.</h2><p>Until then, call {{ studio.person | split: " " | first }} at {{ studio.phone }}.</p></header>
+      </div>
+    </section>
+    {% endif %}
+  </article>
+  {% if times.pick %}
+  <div class="sticky bottom-0 z-10 -mx-4 mt-4 flex items-center gap-3 border-t bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden border-border">
+    <div class="min-w-0 flex-1 leading-tight">
+      <p class="truncate text-sm font-semibold tabular-nums">{{ times.pick.day }} · {{ times.pick.time }}</p>
+      <p class="truncate text-xs text-muted-foreground tabular-nums">{{ times.service.name }}{% if times.service.price != "" %} · {{ times.service.price }}{% endif %}</p>
+    </div>
+    <a class="btn whitespace-nowrap" data-size="lg" href="/book/{{ times.service.id }}?start={{ times.pick.value }}" onclick="event.preventDefault(); document.getElementById('details').showModal()">Continue</a>
+  </div>
+  <dialog id="details" class="sheet" data-side="bottom" aria-labelledby="details-title">
+    <div class="max-h-[92dvh] overflow-y-auto rounded-t-xl">
+      <header>
+        <h2 id="details-title">Your details</h2>
+        <p class="tabular-nums">{{ times.service.name }}, {{ times.pick.long }}</p>
+      </header>
+      <section class="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">{% render 'booking-details', data: data, times: times, compact: true, prefix: "sheet" %}</section>
+      <button type="button" aria-label="Close" onclick="this.closest('dialog').close()"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+  </dialog>
+  {% endif %}
+</div>

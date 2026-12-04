@@ -4,5 +4,8 @@
   "dependencies": {
     "@get-spaka/email": "0.1.0",
     "ical-generator": "11.1.4"
+  },
+  "spaka": {
+    "kit": "basecoat"
   }
 }

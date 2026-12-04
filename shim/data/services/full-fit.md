@@ -4,7 +4,6 @@ summary: "An interview, flexibility checks, saddle height and setback, reach and
 minutes: 120
 buffer: 15
 price: "$300"
-picture: "/media/hex-key.jpg"
 ---
 - Your bike, with the pedals you ride, pumped up and clean enough to handle.
 - Your shoes, and the shorts you ride in most.

@@ -1,5 +1,7 @@
-{%- comment -%} The wordmark: a plumb line dropped from a rule, then the studio's name in two weights. {%- endcomment -%}
-<a href="/" class="logo flex items-center gap-2.5 whitespace-nowrap text-base-content" aria-label="{{ studio.name }}, book a time">
-  <svg class="h-7 w-5 shrink-0" viewBox="0 0 20 28" fill="none" aria-hidden="true"><path d="M1 2.5h18M1 2.5v3M5.5 2.5v2M10 2.5v4M14.5 2.5v2M19 2.5v3" stroke="currentColor" stroke-width="1.25"/><path d="M10 6.5v14" class="stroke-primary" stroke-width="2"/><path d="M10 20l2.75 3.25L10 26.5l-2.75-3.25z" class="fill-primary"/></svg>
-  <span class="wordmark text-[1.3125rem] leading-none"><span class="font-semibold">True Line</span> <span class="font-medium text-base-content/65">Bike Fit</span></span>
+{%- comment -%} The mark: a rule with a plumb line dropped from it, white on cobalt, then the studio's name. {%- endcomment -%}
+<a href="/" class="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight" aria-label="{{ studio.name }}, book a time">
+  <span class="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
+    <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 3h12M2 3v2M5 3v1.5M11 3v1.5M14 3v2" stroke-width="1.25"/><path d="M8 3v7.5" stroke-width="1.75"/><path d="M8 10l1.75 2L8 14l-1.75-2z" fill="currentColor" stroke="none"/></svg>
+  </span>
+  <span class="truncate">{{ studio.name }}</span>
 </a>

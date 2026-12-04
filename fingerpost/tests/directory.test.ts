@@ -102,7 +102,7 @@ describe("the directory", () => {
     const page = await site.page(`/stands/witch-brook-eggs?${at(TUESDAY_10)}`);
     expect(page.status).toBe(200);
     expect(page.text).toContain("Honor box: open every day");
-    expect(page.text).toMatch(/<li\b[^>]*class="is-today"/);
+    expect(page.text).toMatch(/<tr\b[^>]*aria-current="date"/);
     expect(page.text).toContain("Venmo");
     expect(page.text).toContain('href="/add?corrects=witch-brook-eggs"');
     const correcting = await site.page("/add?corrects=witch-brook-eggs");

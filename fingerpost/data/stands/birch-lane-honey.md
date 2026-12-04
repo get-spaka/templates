@@ -8,6 +8,7 @@ opens: "7:00"
 closes: "19:00"
 year_round: true
 pay: [cash, Venmo]
+price: "Jars from $9"
 address: 15 Birch Lane, Amherst, NH 03031
 map: https://www.openstreetmap.org/?mlat=42.8741&mlon=-71.5869#map=15/42.8741/-71.5869
 latitude: 42.8741

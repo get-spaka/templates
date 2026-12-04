@@ -24,7 +24,7 @@ export async function action(fields: Fields, { data, sql, env, request }: Contex
   if (found.state === "canceled") return { problems: ["This appointment was canceled: book a new time instead."] };
   if (found.state !== "open") return { problems: [tooLate(studio)] };
   const start = readKey(one(fields.start));
-  if (!start) return { problems: ["Choose a new time on one of the rulers."] };
+  if (!start) return { problems: ["Choose the new time first."] };
   if (quarterKey(start.date, start.minutes) === found.start)
     return { problems: ["That's the time you have already: choose another."] };
 

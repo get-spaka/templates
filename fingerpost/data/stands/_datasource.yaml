@@ -41,6 +41,9 @@ fields:
     label: How to pay
     kind: list
     choices: [cash, card, check, Venmo, SNAP/EBT]
+  - name: price
+    label: A price, in a line ($6 a dozen)
+    kind: text
   - name: address
     label: Address
     kind: text
