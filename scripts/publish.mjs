@@ -4874,7 +4874,20 @@ const BLOCK_KINDS = [
 	"forms",
 	"newsletter",
 	"cta",
-	"footer"
+	"footer",
+	"app-shell",
+	"app-controls",
+	"app-forms",
+	"app-tables",
+	"app-lists",
+	"app-stats",
+	"app-calendar",
+	"app-boards",
+	"app-messages",
+	"app-panels",
+	"app-access",
+	"app-states",
+	"app-map"
 ];
 /**
 * What the start screen's chips filter by (Q249, Q263), in their order: a
@@ -21132,6 +21145,7 @@ const Described = object({
 		"meraki-ui": "LICENSE-Meraki-UI",
 		"mamba-ui": "LICENSE-Mamba-UI",
 		"wicked-blocks": "LICENSE-Wicked-Blocks",
+		"shadcn-ui": "LICENSE-shadcn-ui",
 		spaka: void 0
 	})).default("spaka"),
 	data: object({
