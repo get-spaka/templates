@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign library = data.library | first %}
+<title>{{ library.board }} · What should the {{ library.name }} do next?</title>
+<meta name="description" content="Ideas for the {{ library.name }}, {{ library.address }}: propose one, vote for the ones you want, and see what's planned, under way and done.">
+<meta property="og:title" content="{{ library.board }} · {{ library.name }}">
+<meta property="og:description" content="Propose an idea for the library, vote for the ones you want, and see where each one stands.">
+</head>
+<body>
+<div class="flex min-h-dvh flex-col bg-background">
+{% render 'header' %}
+<main class="flex flex-1 flex-col">
+{% load ideas status: params.status, sort: params.sort, idea: params.idea %}
+{% render 'board', board: ideas %}
+</main>
+{% render 'propose-bar' %}
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Corkboard ideas list",
+  "kind": "app-lists",
+  "source": "spaka",
+  "description": "The ideas on the board as a list in a card, the most voted first: each row's vote button with its count, the title, who proposed it and its status badge, then the line on how votes are counted and a link to propose one. A row opens the idea's page.",
+  "tags": ["ideas", "votes", "suggestions", "roadmap", "list", "app"],
+  "mood": ["calm", "practical"],
+  "synonyms": [
+    "ideas",
+    "votes",
+    "upvotes",
+    "suggestions",
+    "feature requests",
+    "idées",
+    "votes",
+    "suggestions",
+    "boîte à idées"
+  ]
+}

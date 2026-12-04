@@ -1,0 +1,33 @@
+label: Ideas
+collected: true
+review: true
+body: details
+messages:
+  required: "{field} is required."
+  invalid: "{field} does not look right."
+  too_many: "That's a lot of ideas from here. Please try again in a few minutes."
+fields:
+  - name: title
+    label: Your idea, in a line
+    kind: text
+    required: true
+  - name: details
+    label: Details
+    kind: markdown
+  - name: name
+    label: Your first name
+    kind: text
+  - name: status
+    label: Status
+    kind: choice
+    choices: [proposed, planned, under-way, done, not-now]
+    private: true
+    default: proposed
+  - name: reply
+    label: Your reply
+    kind: markdown
+    private: true
+  - name: replied
+    label: Replied on
+    kind: date
+    private: true

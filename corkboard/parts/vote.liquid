@@ -1,0 +1,22 @@
+{%- comment -%}
+  The vote button, posted to server/vote.ts: Basecoat's small outline button with a chevron up and the count.
+  Counted, it is violet on its tint with a check, aria-pressed and "Counted"; a second click changes nothing.
+  In the detail it is larger, with "41 neighbors want this" beside it. scripts/voter.js adds the browser's
+  voter id to the request; the answer (fragments/voted.liquid) swaps in the counted button here and, by id,
+  wherever else the idea shows. A problem (no voter id, the limit) shows in #notice.
+  Params: idea (with `count` and `counted`, or a record without them), place (row, detail or similar),
+  oob (true in an answer, for the buttons it swaps by their ids).
+{%- endcomment -%}
+{%- assign library = data.library | first -%}
+{%- assign neighbors = library.neighbors | default: "neighbors" -%}
+<form id="vote-{{ idea.id }}-{{ place }}" class="{% if place == 'detail' %}flex flex-wrap items-center gap-3{% else %}contents{% endif %}" hx-post="/_server/vote" hx-target="this" hx-swap="outerHTML" hx-status:4xx="target:#notice swap:innerHTML" hx-status:5xx="target:#notice swap:innerHTML" data-vote{% if oob %} hx-swap-oob="true"{% endif %}>
+  <input type="hidden" name="idea" value="{{ idea.id }}">
+  <input type="hidden" name="place" value="{{ place }}">
+  <button type="submit" class="btn relative z-10 shrink-0 gap-1.5 tabular-nums {% if place == 'detail' %}h-10 min-w-20 px-4 text-sm{% else %}h-8 w-[3.75rem] px-2 text-xs{% endif %} {% if idea.counted %}border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:border-primary/40 dark:bg-primary/15{% endif %}" data-variant="outline" aria-pressed="{% if idea.counted %}true{% else %}false{% endif %}" aria-label="{% if idea.counted %}Counted: {% else %}Vote for {% endif %}{{ idea.title | strip_html }}{% if idea.count != nil %}, {{ idea.count }} {% if idea.count == 1 %}vote{% else %}votes{% endif %}{% endif %}">
+    {%- if idea.counted %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>{% endif -%}
+    {%- if idea.count != nil %}<span class="font-semibold">{{ idea.count }}</span>{% elsif place == 'detail' %}<span>Vote</span>{% endif -%}
+  </button>
+  {%- if place == 'detail' and idea.count != nil %}
+  <span class="text-sm text-muted-foreground">{% if idea.counted %}Counted. {% endif %}{% if idea.count == 0 %}No votes yet.{% elsif idea.count == 1 %}1 {{ neighbors | remove_last: "s" }} wants this{% else %}{{ idea.count }} {{ neighbors }} want this{% endif %}</span>
+  {%- endif %}
+</form>

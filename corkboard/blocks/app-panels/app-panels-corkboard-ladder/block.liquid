@@ -1,0 +1,12 @@
+{% load ideas status: "planned" %}
+{%- if ideas %}{% assign idea = ideas.chosen %}{% else %}{% assign idea = data.ideas | where: "status", "planned" | first %}{% endif %}
+{%- if idea == blank %}{% assign idea = data.ideas | first %}{% endif %}
+<section class="bg-muted px-4 py-8 md:py-12">
+  <div class="mx-auto max-w-xl">
+    {%- if idea %}
+    <div class="card px-5 py-5 shadow-none md:px-6">
+      {% render 'idea-detail', idea: idea %}
+    </div>
+    {%- endif %}
+  </div>
+</section>

@@ -1,0 +1,27 @@
+{%- comment -%}
+  The chosen idea: its status and who proposed it, the title and details, the large vote button with
+  "41 neighbors want this", the maker's reply as a card, and the ladder (parts/ladder.liquid).
+  Params: idea (from a load, or a record).
+{%- endcomment -%}
+{%- assign library = data.library | first -%}
+<article class="grid" aria-labelledby="idea-title-{{ idea.id }}">
+  <div class="flex flex-wrap items-center gap-2">
+    {% render 'status-badge', status: idea.status %}
+    <span class="text-xs text-muted-foreground">Proposed by {{ idea.name | default: "a neighbor" }} · {{ idea.submitted | date: "%b %-d" }}</span>
+  </div>
+  <h2 id="idea-title-{{ idea.id }}" class="mt-3 text-[1.375rem] leading-tight font-semibold tracking-tight">{{ idea.title }}</h2>
+  {%- if idea.details != blank %}
+  <div class="idea-text mt-2 text-sm leading-relaxed">{{ idea.details }}</div>
+  {%- endif %}
+  <div class="mt-5">{% render 'vote', idea: idea, place: "detail" %}</div>
+  {%- if idea.reply != blank %}
+  <div class="card mt-6 gap-2.5 px-4 py-3.5 shadow-none">
+    <div class="flex items-center gap-2.5">
+      <span class="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-[0.6875rem] font-semibold text-primary" aria-hidden="true">{% assign names = library.reader | split: " " %}{% for n in names limit: 2 %}{{ n | slice: 0 | upcase }}{% endfor %}</span>
+      <p class="text-sm leading-tight"><span class="font-semibold">{{ library.reader }}</span><span class="block text-xs text-muted-foreground">{{ library.reader_role }}{% if idea.replied != blank %} · {{ idea.replied | date: "%b %-d" }}{% endif %}</span></p>
+    </div>
+    <div class="idea-text text-sm leading-relaxed">{{ idea.reply }}</div>
+  </div>
+  {%- endif %}
+  {% render 'ladder', status: idea.status %}
+</article>

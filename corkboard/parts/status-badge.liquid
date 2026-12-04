@@ -1,0 +1,13 @@
+{%- comment -%}
+  A status as a badge, its words from Statuses. Only Planned is violet, so the violet stays the vote's and
+  the plan's: proposed secondary, under way amber, done green (their words mixed toward the text color, so they read on
+  their tint: 4.5:1 and more), not now an outline. Params: status.
+{%- endcomment -%}
+{%- assign s = data.statuses | where: "id", status | first -%}
+{%- case status -%}
+{%- when "planned" %}<span class="badge whitespace-nowrap border-transparent bg-primary/10 text-primary">{{ s.label | default: "Planned" }}</span>
+{%- when "under-way" %}<span class="badge whitespace-nowrap border-transparent bg-warning/15 status-underway">{{ s.label | default: "Under way" }}</span>
+{%- when "done" %}<span class="badge whitespace-nowrap border-transparent bg-success/15 status-done">{{ s.label | default: "Done" }}</span>
+{%- when "not-now" %}<span class="badge whitespace-nowrap text-muted-foreground" data-variant="outline">{{ s.label | default: "Not now" }}</span>
+{%- else %}<span class="badge whitespace-nowrap" data-variant="secondary">{{ s.label | default: "Proposed" }}</span>
+{%- endcase -%}

@@ -1,0 +1,16 @@
+{%- comment -%} The ideas on the board whose titles share words with the one being typed (server/ideas.ts, `q`), up to three. {%- endcomment -%}
+{% load ideas q: params.title, voter: params.voter %}
+{%- if ideas.similar.size > 0 %}
+<div class="card gap-0 py-0 shadow-none">
+  <p class="border-b border-border px-4 py-2.5 text-xs font-medium">Is it one of these? Vote for it instead.</p>
+  <ul class="grid">
+    {%- for idea in ideas.similar %}
+    <li class="flex items-center gap-3 border-b border-border px-4 py-2.5 last:border-b-0">
+      {% render 'vote', idea: idea, place: "similar" %}
+      <a href="/idea?id={{ idea.id }}" class="min-w-0 flex-1 truncate text-sm font-medium tracking-[-0.005em] hover:underline">{{ idea.title }}</a>
+      {% render 'status-badge', status: idea.status %}
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- endif %}

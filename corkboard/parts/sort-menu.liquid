@@ -1,0 +1,14 @@
+{%- comment -%} The sort menu: Most votes or Newest, links that keep the status. Params: sort, status. {%- endcomment -%}
+{%- capture base %}{% if status != blank %}status={{ status }}&{% endif %}{% endcapture -%}
+<div class="dropdown-menu shrink-0" id="sort-menu">
+  <button type="button" id="sort-menu-trigger" aria-haspopup="menu" aria-controls="sort-menu-list" aria-expanded="false" class="btn h-7 gap-1 px-2 text-xs whitespace-nowrap text-muted-foreground" data-variant="ghost" data-size="sm">
+    <span class="sr-only">Sort: </span>{% if sort == "new" %}Newest{% else %}Most votes{% endif %}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div id="sort-menu-popover" data-popover aria-hidden="true" data-align="end" class="min-w-40">
+    <div role="menu" id="sort-menu-list" aria-labelledby="sort-menu-trigger">
+      <a role="menuitem" href="/?{{ base }}" hx-get="/fragments/board?{{ base }}" hx-target="#board" hx-swap="outerHTML" hx-push-url="/?{{ base }}" class="whitespace-nowrap"{% if sort != "new" %} aria-pressed="true"{% endif %}>Most votes</a>
+      <a role="menuitem" href="/?{{ base }}sort=new" hx-get="/fragments/board?{{ base }}sort=new" hx-target="#board" hx-swap="outerHTML" hx-push-url="/?{{ base }}sort=new" class="whitespace-nowrap"{% if sort == "new" %} aria-pressed="true"{% endif %}>Newest</a>
+    </div>
+  </div>
+</div>

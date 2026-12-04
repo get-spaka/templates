@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign library = data.library | first %}
+<title>Your idea · {{ library.board }}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The idea you proposed to the {{ library.name }}: whether it's on the board yet, where it stands and the reply.">
+</head>
+<body>
+<div class="flex min-h-dvh flex-col bg-muted">
+{% render 'header' %}
+<main class="mx-auto w-full max-w-2xl flex-1 px-4 py-5 md:py-10">
+{% load idea token: params.t, mine: true %}
+{%- assign reader = library.reader | split: " " | first %}
+{%- if idea.found and idea.waiting %}
+<article id="mine" class="card gap-4 px-5 py-5 shadow-none md:px-7 md:py-7" aria-labelledby="mine-title">
+  <span class="badge w-fit whitespace-nowrap" data-variant="outline"><span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>Waiting to be read</span>
+  <h1 id="mine-title" class="text-[1.375rem] leading-tight font-semibold tracking-tight">{{ idea.idea.title }}</h1>
+  {%- if idea.idea.details != blank %}<div class="idea-text text-sm leading-relaxed">{{ idea.idea.details }}</div>{% endif %}
+  <p class="border-t border-border pt-4 text-sm text-muted-foreground">{{ reader }} reads every idea before it goes on the board. Come back to this link: once it's on, you'll see where it stands and the reply here.</p>
+</article>
+{%- elsif idea.found %}
+<p class="mb-3 text-xs font-medium text-muted-foreground">Your idea is on the board</p>
+<div id="mine" class="card px-5 py-5 shadow-none md:px-7 md:py-7">
+{% render 'idea-detail', idea: idea.idea %}
+<p class="mt-6 border-t border-border pt-4"><a href="/?idea={{ idea.idea.id }}" class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">See it on the board</a></p>
+</div>
+{%- else %}
+<div id="mine" class="card py-0 shadow-none">
+  <div class="empty gap-4 px-6 py-12">
+    <header class="gap-2">
+      <figure class="mb-1 grid size-10 place-items-center rounded-md bg-muted" aria-hidden="true"><svg class="size-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg></figure>
+      {%- if params.t == blank %}
+      <h1 class="text-lg font-semibold">Your idea, your link.</h1>
+      <p class="text-sm text-muted-foreground">When you propose an idea, you get a private link to this page: it shows whether your idea is on the board yet, where it stands and the reply.</p>
+      {%- else %}
+      <h1 class="text-lg font-semibold">This link doesn't match an idea.</h1>
+      <p class="text-sm text-muted-foreground">Check the e-mail you got, or write to <a class="underline underline-offset-4 hover:text-foreground" href="mailto:{{ library.email }}">{{ library.email }}</a> with your idea's title.</p>
+      {%- endif %}
+    </header>
+    <section><a href="/" class="btn whitespace-nowrap" data-variant="outline">See the board</a></section>
+  </div>
+</div>
+{%- endif %}
+</main>
+<div class="mx-auto w-full max-w-2xl">{% render 'footer' %}</div>
+</div>
+</body>
+</html>

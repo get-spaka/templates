@@ -1,0 +1,71 @@
+{%- comment -%}
+  The board: the list of ideas on the panel, with its chips by status and the sort menu at its head and the
+  counting rule under it; beside it from lg, the chosen idea on the quiet ground (25rem). Filter, sort and the
+  chosen idea are links (?status=&sort=&idea=), so it works with no script; htmx swaps the whole board from
+  fragments/board.liquid. scripts/voter.js asks for it again with the browser's voter id (data-board-src),
+  so the ideas this browser voted for show counted.
+  Params: board (the ideas load's answer, or nothing: then the records as they are, no counts, the first chosen).
+{%- endcomment -%}
+{%- assign library = data.library | first -%}
+{%- if board %}
+{%- assign list = board.ideas %}{% assign chosen = board.chosen %}{% assign status = board.status %}{% assign sort = board.sort %}{% assign chip = board.chip %}
+{%- else %}
+{%- assign list = data.ideas %}{% assign chosen = data.ideas | first %}{% assign status = "" %}{% assign sort = "votes" %}{% assign chip = nil %}
+{%- endif %}
+{%- capture keep %}{% if status != blank %}status={{ status }}&{% endif %}{% if sort == "new" %}sort=new&{% endif %}{% endcapture -%}
+{%- capture src %}/fragments/board?{{ keep }}{% if chosen %}idea={{ chosen.id }}{% endif %}{% endcapture -%}
+<div id="board" class="grid flex-1 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_27rem]" data-board-src="{{ src }}">
+  <section class="flex min-w-0 flex-col bg-background lg:border-r lg:border-border" aria-label="Ideas">
+    <div class="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background py-2 pr-2 pl-4 lg:pr-3 lg:pl-5">
+      <nav class="-my-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none]" aria-label="Filter by status">
+        {%- if board %}
+        {%- for c in board.chips %}{% if c.id == "not-now" and c.count == 0 %}{% continue %}{% endif %}
+        {%- capture to %}/?{% if c.id != blank %}status={{ c.id }}&{% endif %}{% if sort == "new" %}sort=new{% endif %}{% endcapture %}
+        {%- capture part %}/fragments/board?{% if c.id != blank %}status={{ c.id }}&{% endif %}{% if sort == "new" %}sort=new{% endif %}{% endcapture %}
+        {% render 'chip', label: c.label, count: c.count, on: c.on, href: to, part: part %}
+        {%- endfor %}
+        {%- else %}
+        {% render 'chip', label: "All", count: data.ideas.size, on: true, href: "/", part: "/fragments/board" %}
+        {%- for s in data.statuses %}{% assign n = data.ideas | where: "status", s.id | size %}{% if s.id == "not-now" and n == 0 %}{% continue %}{% endif %}
+        {%- capture to %}/?status={{ s.id }}{% endcapture %}{% capture part %}/fragments/board?status={{ s.id }}{% endcapture %}
+        {% render 'chip', label: s.label, count: n, on: false, href: to, part: part %}
+        {%- endfor %}
+        {%- endif %}
+      </nav>
+      {% render 'sort-menu', sort: sort, status: status %}
+    </div>
+    {%- if chip and status != blank %}
+    <p class="flex items-center gap-2 border-b border-border px-4 py-2 text-xs text-muted-foreground md:hidden">{% render 'status-badge', status: status %}<span class="tabular-nums">{{ chip.count }} {% if chip.count == 1 %}idea{% else %}ideas{% endif %}</span><a href="/{% if sort == 'new' %}?sort=new{% endif %}" class="ml-auto underline underline-offset-4">See all</a></p>
+    {%- endif %}
+    <div id="notice" class="empty:hidden px-4 pt-3 lg:px-5" aria-live="polite"></div>
+    {%- if list.size > 0 %}
+    <ul class="grid">
+      {%- for idea in list %}{% render 'idea-row', idea: idea, chosen: chosen.id, keep: keep %}{% endfor %}
+    </ul>
+    {%- else %}
+    <div class="empty gap-4 px-6 py-14">
+      <header class="gap-2">
+        <figure class="mb-1 grid size-10 place-items-center rounded-md bg-muted" aria-hidden="true"><svg class="size-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></figure>
+        <h2 class="text-base font-semibold">{{ chip.empty | default: "No idea on the board yet." }}</h2>
+        {%- if status != blank %}
+        <p class="text-sm text-muted-foreground">Ideas show here once {{ library.reader | split: " " | first }} sets them to it.</p>
+        {%- else %}
+        <p class="text-sm text-muted-foreground">Propose the first one. {{ library.reader | split: " " | first }} reads every idea before it goes on the board.</p>
+        {%- endif %}
+      </header>
+      <section>{% if status != blank %}<a href="/" hx-get="/fragments/board" hx-target="#board" hx-swap="outerHTML" hx-push-url="/" class="btn whitespace-nowrap" data-variant="outline">See all ideas</a>{% else %}<a href="/propose" class="btn whitespace-nowrap">Propose an idea</a>{% endif %}</section>
+    </div>
+    {%- endif %}
+    <p class="px-4 pt-4 pb-2 text-xs text-muted-foreground lg:px-5">{{ library.rule }}</p>
+    <div class="mt-auto">{% render 'footer' %}</div>
+  </section>
+  <section class="min-w-0 bg-muted max-lg:hidden" aria-label="The chosen idea">
+    <div class="sticky top-0 max-h-dvh overflow-y-auto px-6 py-6 xl:px-7">
+    {%- if chosen %}
+    {% render 'idea-detail', idea: chosen %}
+    {%- else %}
+    <p class="text-sm text-muted-foreground">When an idea is on the board, it opens here: its details, {{ library.reader | split: " " | first }}'s reply and where it stands.</p>
+    {%- endif %}
+    </div>
+  </section>
+</div>

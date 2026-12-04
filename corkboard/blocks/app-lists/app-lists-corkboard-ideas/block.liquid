@@ -1,0 +1,27 @@
+{% load ideas %}
+{%- assign library = data.library | first %}
+{%- if ideas %}{% assign list = ideas.ideas | slice: 0, 6 %}{% else %}{% assign list = data.ideas | slice: 0, 6 %}{% endif %}
+<section class="bg-muted px-4 py-8 md:py-12">
+  <div class="mx-auto max-w-3xl">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight">What neighbors are asking for</h2>
+        <p class="text-sm text-muted-foreground">Vote for the ideas you want. {{ library.reader | split: " " | first }} answers each one.</p>
+      </div>
+      <a href="/propose" class="btn whitespace-nowrap" data-size="sm">Propose an idea</a>
+    </div>
+    <div class="card gap-0 py-0 shadow-none">
+      <div id="notice" class="empty:hidden px-4 pt-3" aria-live="polite"></div>
+      <ul class="grid">
+        {%- for idea in list %}
+        <li class="relative flex items-center gap-3 border-b border-border px-4 py-2.5 last:border-b-0 hover:bg-muted/50">
+          {% render 'vote', idea: idea, place: "row" %}
+          <a href="/idea?id={{ idea.id }}" class="min-w-0 flex-1 truncate text-sm font-medium tracking-[-0.005em] after:absolute after:inset-0">{{ idea.title }}</a>
+          {% render 'status-badge', status: idea.status %}
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+    <p class="mt-3 text-xs text-muted-foreground">{{ library.rule }} <a href="/" class="underline underline-offset-4 hover:text-foreground">See every idea</a></p>
+  </div>
+</section>

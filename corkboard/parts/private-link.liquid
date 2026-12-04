@@ -1,0 +1,9 @@
+{%- comment -%} The private link, to keep, with a Copy button. Params: link. {%- endcomment -%}
+<div class="grid gap-1.5">
+  <label for="private-link" class="text-xs font-medium text-muted-foreground">Your idea's private link</label>
+  <div class="button-group w-full">
+    <input id="private-link" class="input min-w-0 flex-1 bg-background text-[0.8125rem]" type="text" value="{{ link }}" readonly onfocus="this.select()">
+    <button type="button" class="btn whitespace-nowrap" data-variant="outline" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('private-link').value); this.textContent = 'Copied'">Copy</button>
+  </div>
+  <p class="text-xs text-muted-foreground">Keep this link to see what happens to your idea.</p>
+</div>

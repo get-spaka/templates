@@ -1,0 +1,5 @@
+{%- comment -%} One muted line under the list: the library, its hours and its phone. {%- endcomment -%}
+{%- assign library = data.library | first -%}
+<footer class="px-4 pt-2 pb-6 lg:px-5">
+  <p class="text-xs leading-relaxed text-muted-foreground">{{ library.name }}, {{ library.address }}{% if library.hours != blank %} · {{ library.hours }}{% endif %}{% if library.phone != blank %} · <a class="whitespace-nowrap underline-offset-4 hover:text-foreground hover:underline" href="tel:{{ library.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ library.phone }}</a>{% endif %}</p>
+</footer>

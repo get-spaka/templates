@@ -1,0 +1,25 @@
+{
+  "id": "corkboard",
+  "version": "1.0.0",
+  "name": "Corkboard",
+  "description": "An ideas board with votes: the ideas as a list filtered by status beside the chosen one, its reply and the ladder of where it stands; one vote per browser, ideas read before they show, and a private link for each one proposed.",
+  "category": "app",
+  "tags": [
+    "ideas",
+    "votes",
+    "suggestions",
+    "feedback",
+    "roadmap",
+    "library",
+    "community",
+    "neighborhood",
+    "school council",
+    "feature requests"
+  ],
+  "author": {
+    "name": "Spaka",
+    "url": "https://spaka.app"
+  },
+  "licence": "MIT",
+  "app": "0.2.0"
+}
