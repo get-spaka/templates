@@ -132,7 +132,7 @@ function choose(id) {
   });
 }
 
-function place(panel, fit = true) {
+function place(_panel, fit = true) {
   if (!map || !library) return;
   const was = chosen;
   choose(null);

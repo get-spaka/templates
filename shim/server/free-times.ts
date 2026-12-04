@@ -40,7 +40,7 @@ export async function load(
   if (!month) {
     month = MONTH.test(String(args.month ?? "")) ? [firstMonth, String(args.month), lastMonth].sort()[1]! : firstMonth;
     const first = nextFree(month === firstMonth ? b.today : `${month}-01`, service, studio, b, taken);
-    chosen = first && first.date.startsWith(month) ? first.date : undefined;
+    chosen = first?.date.startsWith(month) ? first.date : undefined;
   }
 
   const day = chosen ? drawDay(planDay(chosen, service, studio, b, taken)) : null;
