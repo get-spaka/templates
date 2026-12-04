@@ -1,0 +1,41 @@
+{%- comment -%}
+  The form to propose an idea, posted to server/propose.ts and answered with fragments/proposed.liquid in its
+  place; its problems show in #propose-problems. As the title is typed, the ideas on the board that share its
+  words show under it (fragments/similar.liquid), each with its vote button.
+{%- endcomment -%}
+{%- assign library = data.library | first -%}
+{%- assign reader = library.reader | split: " " | first -%}
+<form id="propose" class="grid gap-5" hx-post="/_server/propose" hx-target="this" hx-swap="outerHTML" hx-status:4xx="target:#propose-problems swap:innerHTML" hx-status:5xx="target:#propose-problems swap:innerHTML">
+  <header class="grid gap-1.5">
+    <h1 id="propose-title" class="text-2xl font-semibold tracking-tight">Propose an idea</h1>
+    <p class="text-sm text-muted-foreground">What should the library do next? {{ reader }} reads every idea before it goes on the board.</p>
+  </header>
+  <div class="grid gap-4">
+    <div class="field">
+      <label for="propose-title-field">Your idea, in a line</label>
+      <input id="propose-title-field" name="title" type="text" maxlength="120" required autocomplete="off" placeholder="Board games to borrow" hx-get="/fragments/similar" hx-trigger="input changed delay:300ms" hx-target="#similar" hx-swap="innerHTML">
+    </div>
+    <div id="similar" aria-live="polite"></div>
+    <div class="field">
+      <label for="propose-details">Details <span class="font-normal text-muted-foreground">(optional)</span></label>
+      <textarea id="propose-details" name="details" rows="4" maxlength="2000" placeholder="Who it would help, and how you picture it."></textarea>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="field">
+        <label for="propose-name">Your first name <span class="font-normal text-muted-foreground">(optional)</span></label>
+        <input id="propose-name" name="name" type="text" autocomplete="given-name">
+        <p class="text-xs text-muted-foreground">Shown beside your idea.</p>
+      </div>
+      <div class="field">
+        <label for="propose-email">Your e-mail <span class="font-normal text-muted-foreground">(optional)</span></label>
+        <input id="propose-email" name="email" type="email" autocomplete="email">
+        <p class="text-xs text-muted-foreground">Never shown. We send you the link to follow your idea.</p>
+      </div>
+    </div>
+    <div id="propose-problems" aria-live="polite"></div>
+  </div>
+  <footer class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <button class="btn whitespace-nowrap max-sm:w-full" data-size="lg">Send my idea</button>
+    <p class="min-w-0 flex-1 basis-48 text-xs text-muted-foreground">It shows on the board once {{ reader }} has read it.</p>
+  </footer>
+</form>

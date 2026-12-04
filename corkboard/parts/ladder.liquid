@@ -1,0 +1,21 @@
+{%- comment -%}
+  The signature: the ladder of statuses under the chosen idea (Q719). Four short rules, Proposed to Done;
+  the steps reached are violet with their word in the text color, the others a hairline with a muted word.
+  An idea set to not now has one muted rule in their place. Hidden from screen readers: the status badge
+  above says the same in words. Params: status.
+{%- endcomment -%}
+{%- if status == "not-now" %}
+{%- assign s = data.statuses | where: "id", "not-now" | first %}
+<div class="mt-6" aria-hidden="true" data-ladder>
+  <span class="block border-t-2 border-border pt-1.5 text-[0.6875rem] text-muted-foreground">{{ s.label | default: "Not now" }}</span>
+</div>
+{%- else %}
+{%- assign reached = 1 %}{% assign step = 0 %}
+{%- for s in data.statuses %}{% unless s.id == "not-now" %}{% assign step = step | plus: 1 %}{% if s.id == status %}{% assign reached = step %}{% endif %}{% endunless %}{% endfor %}
+<div class="mt-6 grid grid-cols-4 gap-1" aria-hidden="true" data-ladder>
+  {%- assign step = 0 %}
+  {%- for s in data.statuses %}{% unless s.id == "not-now" %}{% assign step = step | plus: 1 %}
+  <span class="truncate border-t-2 pt-1.5 text-[0.6875rem] {% if step <= reached %}border-primary font-semibold text-foreground{% else %}border-border text-muted-foreground{% endif %}">{{ s.label }}</span>
+  {%- endunless %}{% endfor %}
+</div>
+{%- endif %}

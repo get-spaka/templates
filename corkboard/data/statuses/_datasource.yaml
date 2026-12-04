@@ -1,0 +1,13 @@
+label: Statuses
+fields:
+  - name: label
+    label: Label
+    kind: text
+    required: true
+  - name: meaning
+    label: What it means
+    kind: text
+  - name: empty
+    label: When no idea has it
+    kind: text
+order: [proposed, planned, under-way, done, not-now]

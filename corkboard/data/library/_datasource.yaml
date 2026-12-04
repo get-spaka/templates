@@ -1,0 +1,34 @@
+label: The library
+fields:
+  - name: name
+    label: Name
+    kind: text
+    required: true
+  - name: board
+    label: The board's name
+    kind: text
+    required: true
+  - name: address
+    label: Address
+    kind: text
+  - name: hours
+    label: Hours
+    kind: text
+  - name: phone
+    label: Phone
+    kind: phone
+  - name: reader
+    label: Who reads the ideas
+    kind: text
+  - name: reader_role
+    label: Their role
+    kind: text
+  - name: email
+    label: E-mail, where new ideas are told
+    kind: email
+  - name: neighbors
+    label: What the voters are called
+    kind: text
+  - name: rule
+    label: How votes are counted
+    kind: text

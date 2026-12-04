@@ -1,0 +1,17 @@
+{%- comment -%}
+  What an idea proposed answers (server/propose.ts), in the form's place: a success badge, thanks, and the
+  private link to keep, with a Copy button; the e-mail carries it too once e-mail is set up.
+{%- endcomment -%}
+{%- assign library = data.library | first -%}
+<section id="propose" class="grid gap-5" role="status" aria-labelledby="proposed-title">
+  <header class="grid gap-2">
+    <span class="badge w-fit whitespace-nowrap border-transparent bg-success/15 status-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sent</span>
+    <h1 id="proposed-title" class="text-2xl font-semibold tracking-tight">Thanks{% if answer.first_name != blank %}, {{ answer.first_name | escape }}{% endif %}.</h1>
+    <p class="text-sm">{{ library.reader | split: " " | first }} reads every idea before it goes on the board.</p>
+  </header>
+  {% render 'private-link', link: answer.link %}
+  {%- if answer.emailed %}
+  <p class="text-xs text-muted-foreground">We sent it to {{ answer.email | escape }} too.</p>
+  {%- endif %}
+  <p><a href="/" class="btn whitespace-nowrap" data-variant="outline">Back to the board</a></p>
+</section>

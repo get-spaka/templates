@@ -1,0 +1,18 @@
+{
+  "name": "Corkboard ladder",
+  "kind": "app-panels",
+  "source": "spaka",
+  "description": "One idea and where it stands, in a card: its status badge and title, the count of who wants it, the maker's reply, and the ladder of statuses under it, four short rules from Proposed to Done, the steps reached in violet.",
+  "tags": ["status", "roadmap", "progress", "idea", "reply", "app"],
+  "mood": ["calm", "practical"],
+  "synonyms": [
+    "status",
+    "progress",
+    "roadmap step",
+    "where it stands",
+    "statut",
+    "avancement",
+    "étapes",
+    "feuille de route"
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign library = data.library | first %}
+<title>Propose an idea · {{ library.board }}</title>
+<meta name="description" content="Propose an idea for the {{ library.name }}. {{ library.reader }} reads every one before it goes on the board, and you get a link to follow it.">
+<meta property="og:title" content="Propose an idea · {{ library.board }}">
+<meta property="og:description" content="What should the library do next? Propose an idea, and follow it from the board to done.">
+</head>
+<body>
+<div class="flex min-h-dvh flex-col bg-background">
+{% render 'header', propose: false %}
+<main class="flex flex-1 flex-col">
+{%- comment -%} From lg the list stays on the left and the form takes the detail's place; on a phone the form alone. {%- endcomment -%}
+{% load ideas %}
+<div class="grid flex-1 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_27rem]">
+  <section class="min-w-0 bg-background max-lg:hidden lg:border-r lg:border-border" aria-label="Ideas on the board">
+    <p class="sticky top-0 z-10 border-b border-border bg-background px-5 py-3 text-xs font-medium text-muted-foreground">On the board</p>
+    <div id="notice" class="empty:hidden px-5 pt-3" aria-live="polite"></div>
+    <ul class="grid">
+      {%- if ideas %}{% assign list = ideas.ideas %}{% else %}{% assign list = data.ideas %}{% endif %}
+      {%- for idea in list %}{% render 'idea-row', idea: idea, chosen: "", keep: "" %}{% endfor %}
+    </ul>
+  </section>
+  <section class="min-w-0 bg-muted px-4 py-5 lg:px-6 lg:py-6 xl:px-7" aria-labelledby="propose-title">
+    <p class="mb-4 lg:hidden"><a href="/" class="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All ideas</a></p>
+    {% render 'propose-form' %}
+  </section>
+</div>
+</main>
+</div>
+</body>
+</html>

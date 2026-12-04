@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign library = data.library | first %}
+<title>An idea for the {{ library.name }} · {{ library.board }}</title>
+<meta name="description" content="An idea for the {{ library.name }}: what it is, how many neighbors want it, where it stands and the library's reply.">
+<meta property="og:title" content="An idea for the {{ library.name }}">
+<meta property="og:description" content="Vote for it, and see where it stands and what the library says.">
+</head>
+<body>
+<div class="flex min-h-dvh flex-col bg-muted">
+{% render 'header' %}
+<main class="mx-auto w-full max-w-2xl flex-1 px-4 py-5 md:py-10">
+{% load idea id: params.id %}
+<p class="mb-4"><a href="/" class="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All ideas</a></p>
+<div id="notice" class="mb-3 empty:hidden" aria-live="polite"></div>
+{%- if idea.found %}
+<div id="idea" class="card px-5 py-5 shadow-none md:px-7 md:py-7" data-board-src="/fragments/idea?id={{ idea.idea.id }}">
+{% render 'idea-detail', idea: idea.idea %}
+</div>
+{%- elsif idea == blank and params.id != blank %}
+{%- assign record = data.ideas | where: "id", params.id | first %}
+{%- if record %}
+<div id="idea" class="card px-5 py-5 shadow-none md:px-7 md:py-7">
+{% render 'idea-detail', idea: record %}
+</div>
+{%- else %}
+{% render 'unknown-idea' %}
+{%- endif %}
+{%- elsif idea == blank %}
+{%- comment -%} With no answer from the load and no idea asked for (a check, a static export): the first idea. {%- endcomment -%}
+{%- assign record = data.ideas | first %}
+{%- if record %}
+<div id="idea" class="card px-5 py-5 shadow-none md:px-7 md:py-7">
+{% render 'idea-detail', idea: record %}
+</div>
+{%- else %}
+{% render 'unknown-idea' %}
+{%- endif %}
+{%- else %}
+{% render 'unknown-idea' %}
+{%- endif %}
+</main>
+<div class="mx-auto w-full max-w-2xl">{% render 'footer' %}</div>
+{% render 'propose-bar' %}
+</div>
+</body>
+</html>

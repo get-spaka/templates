@@ -1,0 +1,21 @@
+{%- comment -%}
+  The app bar on every page: the mark and the board's name, the library's address muted, Propose an idea
+  (from md: on a phone it is the bar kept at the foot, parts/propose-bar.liquid), and the light/dark menu,
+  the visitor's choice kept in their browser (Q568, Q682). Params: propose (false on the form's own page).
+{%- endcomment -%}
+{%- assign library = data.library | first -%}
+<header class="shrink-0 border-b border-border bg-background">
+  <div class="flex h-14 items-center gap-3 px-4 lg:px-5">
+    <a href="/" class="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      {% render 'mark' %}
+      <span class="truncate text-sm font-semibold tracking-[-0.005em]">{{ library.board }}</span>
+    </a>
+    <span class="hidden truncate text-[0.8125rem] text-muted-foreground sm:block">{{ library.address | split: "," | slice: 0, 2 | join: "," }}</span>
+    <div class="ml-auto flex items-center gap-1.5">
+      {%- unless propose == false %}
+      <a href="/propose" class="btn whitespace-nowrap max-md:hidden" data-size="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Propose an idea</a>
+      {%- endunless %}
+      {% render 'mode-menu' %}
+    </div>
+  </div>
+</header>

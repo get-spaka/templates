@@ -1,0 +1,9 @@
+{%- comment -%}
+  What a vote answers (server/vote.ts): the button counted, in place of the one clicked, and the same idea's
+  other buttons on the page (its row, the detail, a similar idea) swapped by their ids.
+{%- endcomment -%}
+{% render 'vote', idea: answer.idea, place: answer.place %}
+{%- assign places = "row,detail,similar" | split: "," %}
+{%- for p in places %}{% unless p == answer.place %}
+{% render 'vote', idea: answer.idea, place: p, oob: true %}
+{%- endunless %}{% endfor %}

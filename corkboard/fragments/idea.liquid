@@ -1,0 +1,8 @@
+{% load idea id: params.id, voter: params.voter %}
+{%- if idea.found %}
+<div id="idea" class="card px-5 py-5 shadow-none md:px-7 md:py-7" data-board-src="/fragments/idea?id={{ idea.idea.id }}">
+{% render 'idea-detail', idea: idea.idea %}
+</div>
+{%- else %}
+<div id="idea">{% render 'unknown-idea' %}</div>
+{%- endif %}
