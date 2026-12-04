@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign party = data.party | first %}
+<title>{{ party.name }} · Sign-up sheet</title>
+<meta name="description" content="The sign-up sheet for the {{ party.name }}, {{ party.date | date: '%A, %B %e' }} on {{ party.place }}: take a shift, bring something, help set up or clean up.">
+<meta property="og:title" content="{{ party.name }} · Sign-up sheet">
+<meta property="og:description" content="Lemonade shifts, desserts, ice and folding tables: see what's still needed and take a spot in two fields.">
+</head>
+<body>
+<div class="min-h-dvh bg-muted">
+{% render 'header' %}
+{% load sheet show: params.show, t: params.t, take: params.take %}
+<main class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-8 md:px-6 md:py-10 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] lg:gap-10">
+{%- if sheet.groups %}
+{% render 'event', party: sheet.party, tally: sheet.tally %}
+{% render 'sheet', sheet: sheet %}
+{%- else %}
+{% render 'event', rows: data.needs %}
+{% render 'sheet', sheet: sheet %}
+{%- endif %}
+{% render 'note' %}
+</main>
+{% render 'footer' %}
+</div>
+</body>
+</html>

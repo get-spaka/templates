@@ -1,0 +1,26 @@
+{%- comment -%}
+  A row's fields, opened in place by Take it: first name, e-mail (only the organizer sees it) and, for a
+  thing to bring, a short note; posted to server/take.ts, which answers with the row as it is now
+  (fragments/taken.liquid). Its problems show under the fields. Params: row.
+{%- endcomment -%}
+{%- assign party = data.party | first -%}
+{%- assign organizer = party.organizer | split: " " | first | default: "the organizer" -%}
+<form class="grid gap-3 pb-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end" hx-post="/_server/take" hx-target="#row-{{ row.id }}" hx-swap="outerHTML" hx-status:4xx="target:#take-problems-{{ row.id }} swap:innerHTML" hx-status:5xx="target:#take-problems-{{ row.id }} swap:innerHTML">
+  <input type="hidden" name="need" value="{{ row.id }}">
+  <div class="field">
+    <label for="take-name-{{ row.id }}">First name</label>
+    <input id="take-name-{{ row.id }}" name="name" type="text" autocomplete="given-name" required class="bg-background">
+  </div>
+  <div class="field">
+    <label for="take-email-{{ row.id }}">Email <span class="font-normal text-muted-foreground">· only {{ organizer }} sees it</span></label>
+    <input id="take-email-{{ row.id }}" name="email" type="email" autocomplete="email" required class="bg-background">
+  </div>
+  {%- if row.asks_note %}
+  <div class="field sm:col-span-2 sm:row-start-2">
+    <label for="take-note-{{ row.id }}">What you'll bring <span class="font-normal text-muted-foreground">· optional</span></label>
+    <input id="take-note-{{ row.id }}" name="note" type="text" placeholder="{{ row.example }}" class="bg-background">
+  </div>
+  {%- endif %}
+  <button class="btn whitespace-nowrap max-sm:w-full{% if row.asks_note %} sm:row-start-2{% endif %}">Sign me up</button>
+  <div id="take-problems-{{ row.id }}" class="sm:col-span-3 empty:hidden" aria-live="polite"></div>
+</form>

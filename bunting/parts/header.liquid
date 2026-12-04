@@ -1,0 +1,39 @@
+{%- comment -%}
+  The app bar on every page: the mark and the party's name (its short name on a phone, with the date),
+  who organizes it, My spots (a popover saying where a neighbor's own link is), and the light/dark menu,
+  the visitor's choice kept in their browser (Q568, Q682).
+{%- endcomment -%}
+{%- assign party = data.party | first -%}
+{%- assign mon = party.date | date: "%b" -%}{%- assign day = party.date | date: "%e" | strip -%}
+<header class="border-b border-border bg-background">
+  <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:px-6">
+    <a href="/" class="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <span class="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground" aria-hidden="true">
+        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5.5h6.5L5.25 12zM8.75 6.25h6.5L12 13zM15.5 5.5H22L18.75 12z"/><path d="M1.5 4.5c7 2.5 14 2.5 21 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      <span class="truncate text-sm font-semibold"><span class="hidden sm:inline">{{ party.name }}</span><span class="sm:hidden">{{ party.short_name | default: party.name }}</span></span>
+    </a>
+    <span class="ml-auto hidden truncate text-[0.8125rem] text-muted-foreground md:inline">{{ party.organizer }}{% if party.organizer_address != blank %} · {{ party.organizer_address }}{% endif %}</span>
+    <span class="ml-auto text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums sm:hidden">{{ mon }} {{ day }}</span>
+    <div class="popover hidden sm:ml-auto sm:block md:ml-0" id="my-spots">
+      <button type="button" id="my-spots-trigger" aria-expanded="false" aria-controls="my-spots-popover" class="btn whitespace-nowrap" data-variant="ghost" data-size="sm">My spots</button>
+      <div id="my-spots-popover" data-popover aria-hidden="true" data-align="end" class="w-72 max-w-[calc(100vw-2rem)]">
+        <p class="text-sm font-semibold">Your spots, your link.</p>
+        <p class="mt-1 text-sm text-muted-foreground">Your spots are behind the link in the e-mail you got when you signed up. From it you can step out of any of them.</p>
+      </div>
+    </div>
+    <div id="mode" class="dropdown-menu">
+      <button type="button" id="mode-trigger" class="btn" data-variant="ghost" data-size="icon-sm" aria-haspopup="menu" aria-controls="mode-menu" aria-expanded="false" aria-label="Light or dark">
+        <svg class="dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <div id="mode-popover" data-popover data-align="end" aria-hidden="true">
+        <div role="menu" id="mode-menu" aria-labelledby="mode-trigger">
+          <div role="menuitem" class="group whitespace-nowrap" data-spaka-mode-set="light">Light<svg class="invisible ml-auto group-aria-pressed:visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div role="menuitem" class="group whitespace-nowrap" data-spaka-mode-set="dark">Dark<svg class="invisible ml-auto group-aria-pressed:visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div role="menuitem" class="group whitespace-nowrap" data-spaka-mode-set="device">Same as my device<svg class="invisible ml-auto group-aria-pressed:visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

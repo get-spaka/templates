@@ -1,0 +1,10 @@
+{%- comment -%} What stepping out answers (server/step-out.ts), in place of the spot on the private link's page: the row, and that it is open again. {%- endcomment -%}
+<div id="spot-{{ answer.signup }}" class="px-4 sm:px-5" role="status">
+  <div class="flex items-center gap-3 border-t border-border py-3 sm:gap-4">
+    <div class="grid min-w-0 flex-1 gap-1">
+      <p class="text-[0.9375rem] leading-snug font-semibold text-muted-foreground line-through decoration-1">{{ answer.row.label }}{% if answer.row.time != blank %}<span class="font-normal whitespace-nowrap tabular-nums"> · {{ answer.row.time }}</span>{% endif %}</p>
+      <p class="text-xs"><span class="font-semibold">You stepped out.</span> <span class="text-muted-foreground">The row is open again for a neighbor.</span></p>
+    </div>
+    <span class="badge whitespace-nowrap" data-variant="outline"><span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>Open again</span>
+  </div>
+</div>

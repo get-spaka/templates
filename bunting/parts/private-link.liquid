@@ -1,0 +1,9 @@
+{%- comment -%} The private link, to keep, with a Copy button: shown once, the first time an e-mail signs up. Params: link, mailed (true when the e-mail left with it), id (for the field's id). {%- endcomment -%}
+<div class="grid gap-1.5 rounded-lg border border-border bg-background p-3">
+  <label for="private-link-{{ id }}" class="text-xs font-medium">Your private link</label>
+  <div class="button-group w-full">
+    <input id="private-link-{{ id }}" class="input min-w-0 flex-1 text-[0.8125rem]" type="text" value="{{ link }}" readonly onfocus="this.select()">
+    <button type="button" class="btn whitespace-nowrap" data-variant="outline" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('private-link-{{ id }}').value); this.textContent = 'Copied'">Copy</button>
+  </div>
+  <p class="text-xs text-muted-foreground">Keep this link to step out of any of your spots.{% if mailed %} It's in your e-mail too.{% else %} It's the only copy: no e-mail goes out yet.{% endif %}</p>
+</div>

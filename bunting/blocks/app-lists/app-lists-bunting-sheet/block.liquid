@@ -1,0 +1,6 @@
+{% load sheet show: params.show, t: params.t, take: params.take %}
+<div class="bg-muted px-4 py-5 md:px-6 md:py-10">
+  <div class="mx-auto max-w-3xl">
+    {% render 'sheet', sheet: sheet %}
+  </div>
+</div>

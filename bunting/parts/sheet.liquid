@@ -1,0 +1,60 @@
+{%- comment -%}
+  The sheet's panel (#sheet): a segmented control of links (All, Still open, Mine: ?show=open, ?show=mine),
+  swapped in place by htmx, the privacy line, then the groups and their rows (parts/row.liquid).
+  Params: sheet (the answer of {% load sheet %}), or nothing, when the load answered nothing: the rows
+  then come from the records, every spot free.
+{%- endcomment -%}
+{%- assign party = data.party | first -%}
+{%- assign organizer = party.organizer | split: " " | first | default: "the organizer" -%}
+{%- assign show = sheet.show | default: "all" -%}
+{%- capture keep %}{% if sheet.token != blank %}t={{ sheet.token }}{% endif %}{% endcapture -%}
+<section id="sheet" class="card min-w-0 self-start scroll-mt-4 gap-0 py-0 shadow-sm" aria-labelledby="sheet-title">
+  <h2 id="sheet-title" class="sr-only">The sheet</h2>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
+    <nav class="grid w-full grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:w-auto sm:min-w-72" aria-label="Show">
+      {%- assign segments = "all,open,mine" | split: "," %}
+      {%- for s in segments %}
+      {%- capture query %}{% if s != "all" %}show={{ s }}{% endif %}{% if s != "all" and keep != blank %}&{% endif %}{{ keep }}{% endcapture %}
+      {%- if query == blank %}{% assign href = "/" %}{% else %}{% assign href = "/?" | append: query %}{% endif %}
+      <a class="rounded-md px-3 py-1.5 text-center text-[0.8125rem] font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 {% if s == show %}bg-background text-foreground shadow-sm ring-1 ring-border{% else %}text-muted-foreground hover:text-foreground{% endif %}" href="{{ href }}" hx-get="{{ href }}" hx-select="#sheet" hx-target="#sheet" hx-swap="outerHTML" hx-push-url="{{ href }}"{% if s == show %} aria-current="page"{% endif %}>{% case s %}{% when "all" %}All{% when "open" %}Still open{% else %}Mine{% endcase %}</a>
+      {%- endfor %}
+    </nav>
+    <p class="text-xs text-muted-foreground sm:ml-auto">First names only · emails stay with {{ organizer }}</p>
+  </div>
+  {%- if sheet.party and sheet.party.open == false %}
+  <div class="px-4 pt-4 sm:px-5"><div class="alert" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><section>The party's over, and the sheet is closed. Thank you, everyone who pitched in.</section></div></div>
+  {%- endif %}
+  {%- if sheet.groups %}
+    {%- if sheet.groups.size == 0 %}
+    {% render 'sheet-empty', show: show, sheet: sheet, organizer: organizer %}
+    {%- else %}
+    {%- for group in sheet.groups %}
+    <div class="pb-1{% unless forloop.first %} border-t border-border{% endunless %}">
+      {% render 'group-head', group: group %}
+      {%- for row in group.rows %}
+      {% render 'row', row: row, open: sheet.open, show: show, token: sheet.token, first: forloop.first %}
+      {%- endfor %}
+    </div>
+    {%- endfor %}
+    {%- endif %}
+  {%- elsif show == "mine" %}
+    {% render 'sheet-empty', show: show, sheet: sheet, organizer: organizer %}
+  {%- else %}
+    {%- comment -%} With no answer from the load (a static export, a check): the rows as their records say, every spot free. {%- endcomment -%}
+    {%- for g in data.groups %}
+    {%- assign rows = data.needs | where: "group", g.id %}
+    {%- if rows.size > 0 %}
+    {%- assign needed = 0 %}{% for r in rows %}{% assign needed = needed | plus: r.how_many %}{% endfor %}
+    <div class="pb-1{% unless forloop.first %} border-t border-border{% endunless %}">
+      <div id="needed-{{ g.id }}" class="flex items-baseline justify-between gap-3 px-4 pt-4 pb-1 sm:px-5">
+        <h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ g.label }}</h2>
+        <p class="text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">{{ needed }} still needed</p>
+      </div>
+      {%- for row in rows %}
+      {% render 'row', row: row, open: "", show: show, first: forloop.first %}
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    {%- endfor %}
+  {%- endif %}
+</section>

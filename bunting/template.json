@@ -1,0 +1,28 @@
+{
+  "id": "bunting",
+  "version": "1.0.0",
+  "name": "Bunting",
+  "description": "A sign-up sheet for a neighborhood event: the event beside one panel of shifts and things to bring, each row with a meter of how many are in and their first names, taken in place with two fields, and a private link to step out.",
+  "category": "app",
+  "tags": [
+    "sign-up sheet",
+    "volunteers",
+    "potluck",
+    "block party",
+    "shifts",
+    "school fair",
+    "community",
+    "neighborhood",
+    "reminders",
+    "rsvp"
+  ],
+  "author": {
+    "name": "Spaka",
+    "url": "https://spaka.app"
+  },
+  "licence": "MIT",
+  "app": "0.2.0",
+  "shoot": {
+    "clock": "2027-05-15T10:20:00-04:00"
+  }
+}

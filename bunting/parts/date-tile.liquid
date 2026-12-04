@@ -1,0 +1,6 @@
+{%- comment -%} The party's date as a calendar tile: the month on a band of flag orange, the day large, the weekday under it. Params: mon ("May"), day ("22"), wkd ("Sat"). {%- endcomment -%}
+<span class="grid w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-background text-center leading-none" aria-hidden="true">
+  <span class="bg-primary py-1 text-[0.6875rem] font-semibold tracking-wide text-primary-foreground uppercase">{{ mon }}</span>
+  <span class="pt-1.5 text-2xl font-bold tabular-nums">{{ day }}</span>
+  <span class="pt-0.5 pb-1.5 text-[0.6875rem] font-medium text-muted-foreground uppercase">{{ wkd }}</span>
+</span>

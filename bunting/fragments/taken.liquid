@@ -1,0 +1,15 @@
+{%- comment -%}
+  What taking a spot answers (server/take.ts), in place of the row: the row as it is now, its meter and
+  count up and the visitor's initial first, with "You're in, Sam." and, the first time this e-mail signs
+  up, the private link; when the last spot went meanwhile, the row full and saying so. The tally and the
+  group's "still needed" are swapped with it.
+{%- endcomment -%}
+{%- if answer.got %}
+{% render 'row', row: answer.row, open: "", first: answer.first, answered: answer %}
+{%- else %}
+{% render 'row', row: answer.row, open: "", first: answer.first, problem: "Someone took the last spot a moment ago." %}
+{%- endif %}
+<hx-partial hx-target="#tally" hx-swap="outerHTML">{% render 'tally', tally: answer.tally, size: "sm" %}</hx-partial>
+{%- if answer.group %}
+<hx-partial hx-target="#needed-{{ answer.group.id }}" hx-swap="outerHTML">{% render 'group-head', group: answer.group %}</hx-partial>
+{%- endif %}

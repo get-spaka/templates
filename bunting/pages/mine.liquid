@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+{%- assign party = data.party | first %}
+<title>Your spots · {{ party.name }}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your spots on the {{ party.name }} sign-up sheet, and how to step out of one if your plans change.">
+</head>
+<body>
+<div class="min-h-dvh bg-muted">
+{% render 'header' %}
+{% load sheet %}
+{% load mine token: params.t %}
+<main class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 py-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-8 md:px-6 md:py-10 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] lg:gap-10">
+{%- if sheet.groups %}
+{% render 'event', party: sheet.party, tally: sheet.tally %}
+{%- else %}
+{% render 'event', rows: data.needs %}
+{%- endif %}
+{%- assign organizer = party.organizer | split: " " | first | default: "the organizer" %}
+<section id="mine" class="card min-w-0 self-start gap-0 py-0 shadow-sm" aria-labelledby="mine-title">
+{%- if mine.found %}
+  <header class="gap-1 border-b border-border px-4 py-4 sm:px-5">
+    <h2 id="mine-title" class="text-lg font-semibold">Hi {{ mine.first_name | default: "there" }}. {% if mine.spots.size > 0 %}You're down for:{% else %}You're not down for anything now.{% endif %}</h2>
+    <p class="text-sm text-muted-foreground">{% if mine.can_step_out %}Plans change. Step out of a spot and its row opens again for a neighbor; {{ organizer }} is told.{% else %}The party has started: for a change now, tell {{ organizer }} in person.{% endif %}</p>
+  </header>
+  {%- if mine.spots.size > 0 %}
+  <div class="pb-1">
+    {%- for spot in mine.spots %}
+    {% render 'spot', spot: spot, token: mine.token, asking: params.out, can: mine.can_step_out, first: forloop.first %}
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <div class="empty gap-4 px-6 py-10">
+    <header class="gap-2"><p class="text-sm text-muted-foreground">Take a row from the sheet: it shows up here.</p></header>
+  </div>
+  {%- endif %}
+  <footer class="flex flex-wrap items-center gap-3 border-t border-border px-4 py-4 sm:px-5">
+    <a href="/?show=mine&t={{ mine.token }}" class="btn whitespace-nowrap" data-variant="outline" data-size="sm">See them on the sheet</a>
+    <a href="/" class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">The whole sheet</a>
+  </footer>
+{%- else %}
+  <div class="empty gap-5 px-6 py-12">
+    <header class="gap-2">
+      <figure class="mb-2 grid size-10 place-items-center rounded-md bg-muted" aria-hidden="true"><svg class="size-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg></figure>
+      {%- if params.t == blank %}
+      <h2 id="mine-title" class="text-lg font-semibold">Your spots, your link.</h2>
+      <p class="text-sm text-muted-foreground">When you sign up, you get a private link to this page: it lists your spots, and from it you can step out of any of them. It's in the e-mail you got. Lost it? Write to {% if party.email != blank %}<a class="underline underline-offset-4 hover:text-foreground" href="mailto:{{ party.email }}">{{ organizer }}</a>{% else %}{{ organizer }}{% endif %}.</p>
+      {%- else %}
+      <h2 id="mine-title" class="text-lg font-semibold">This link doesn't match anyone's spots.</h2>
+      <p class="text-sm text-muted-foreground">Check the e-mail you got, or write to {% if party.email != blank %}<a class="underline underline-offset-4 hover:text-foreground" href="mailto:{{ party.email }}">{{ organizer }}</a>{% else %}{{ organizer }}{% endif %}.</p>
+      {%- endif %}
+    </header>
+    <section><a href="/" class="btn whitespace-nowrap">See the sheet</a></section>
+  </div>
+{%- endif %}
+</section>
+{% render 'note' %}
+</main>
+{% render 'footer' %}
+</div>
+</body>
+</html>
