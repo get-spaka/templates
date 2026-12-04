@@ -1,46 +1,58 @@
 {%- comment -%} A stand's page: `stand` is its record (on /stands/<id>) or an approved proposal (on /stand?id=), `entry` what the entry load adds (its status, week and season), when it answered. {%- endcomment -%}
 {%- capture correct %}/add?corrects={{ stand.id }}{% endcapture -%}
-<article class="stand-page mx-auto max-w-[84rem] px-4 pt-8 pb-20 md:px-8 md:pt-12 md:pb-28">
-  <a href="/" class="back-link">All stands</a>
-  <header class="mt-6 grid gap-3">
-    {% render 'status', status: entry.status, how: stand.how %}
-    <h1 class="stand-title">{{ stand.name }}</h1>
-    <p class="text-[1.25rem] text-base-content/80">{{ stand.town }}{% if stand.what.size > 0 %} · {{ stand.what | join: ", " }}{% endif %}</p>
-  </header>
-  {% if stand.photos.size > 0 %}
-  <div class="photo-row mt-8">
-    {% for photo in stand.photos limit: 3 %}<img src="{{ photo }}" class="rounded-box object-cover">{% endfor %}
-  </div>
-  {% endif %}
-  <div class="mt-10 grid gap-10 md:mt-14 md:grid-cols-[1.25fr_1fr] md:gap-16">
-    <div>
-      <div class="stand-about max-w-prose text-[1.125rem] leading-relaxed">{{ stand.about }}</div>
-      <dl class="facts mt-10">
-        {% if stand.what.size > 0 %}<div><dt>Sells</dt><dd>{% for item in stand.what %}<span class="tag">{{ item }}</span>{% endfor %}</dd></div>{% endif %}
-        {% if stand.how.size > 0 %}<div><dt>How you buy</dt><dd>{% for item in stand.how %}<span class="tag">{{ item }}</span>{% endfor %}</dd></div>{% endif %}
-        {% if stand.pay.size > 0 %}<div><dt>Pay with</dt><dd>{% for item in stand.pay %}<span class="tag">{{ item }}</span>{% endfor %}</dd></div>{% endif %}
-        {% if stand.address %}<div><dt>Where</dt><dd class="facts-text">{{ stand.address }}{% if stand.map %}<br><a href="{{ stand.map }}" class="link link-accent">Open in a map</a>{% endif %}</dd></div>{% endif %}
-        {% if stand.phone or stand.website %}<div><dt>Ask them</dt><dd class="facts-text">{% if stand.phone %}<a class="link link-hover" href="tel:{{ stand.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ stand.phone }}</a>{% endif %}{% if stand.phone and stand.website %}<br>{% endif %}{% if stand.website %}<a class="link link-accent" href="{{ stand.website }}">Their website</a>{% endif %}</dd></div>{% endif %}
-      </dl>
-      <div class="checked mt-10">
-        {% if stand.checked %}<p>Last checked in {{ stand.checked | date: "%B" }}.</p>{% else %}<p>Added by a neighbor, not checked yet.</p>{% endif %}
-        <a href="{{ correct }}" class="btn btn-outline mt-3">Suggest a correction</a>
-      </div>
+{%- if stand.latitude and stand.longitude %}{% capture directions %}https://www.openstreetmap.org/directions?route=%3B{{ stand.latitude }}%2C{{ stand.longitude }}{% endcapture %}{% else %}{% assign directions = stand.map %}{% endif -%}
+<article class="stand-page mx-auto max-w-4xl px-4 pt-4 pb-12 md:pt-6 md:pb-16">
+  <a href="/" class="btn -ms-2 whitespace-nowrap" data-variant="ghost" data-size="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All stands</a>
+  <div class="card mt-3 gap-0 py-0">
+    {%- if stand.photos.size > 0 %}
+    <div class="grid gap-1 {% if stand.photos.size > 1 %}grid-cols-[2fr_1fr]{% endif %}">
+      {%- for photo in stand.photos limit: 3 %}
+      <img src="{{ photo }}" class="h-52 w-full object-cover md:h-72{% if forloop.first == false %} max-md:hidden{% endif %}">
+      {%- endfor %}
     </div>
-    <aside class="sign-panel">
-      <h2 class="chip-label">When it's open</h2>
-      {% if entry.week %}
-      <ol class="week mt-3">
-        {% for day in entry.week %}<li class="{% if day.today %}is-today{% endif %}{% unless day.open %} is-closed{% endunless %}"><span class="week-day">{{ day.day }}</span><span class="week-hours">{% if day.open %}{{ day.opens }}–{{ day.closes }}{% else %}Closed{% endif %}</span></li>{% endfor %}
-      </ol>
-      <div class="season mt-6" aria-label="Its season">
-        <p class="text-[1rem]">{% if entry.all_year %}All year.{% else %}From {{ entry.season_from }} to {{ entry.season_to }}.{% endif %}</p>
-        <ol class="season-strip mt-2" aria-hidden="true">{% for month in entry.season %}<li class="month{% if month.on %} is-on{% endif %}{% if month.now %} is-now{% endif %}" title="{{ month.month }}">{{ month.short }}</li>{% endfor %}</ol>
+    {%- endif %}
+    <header class="grid gap-2 px-5 pt-5 md:px-8 md:pt-7">
+      {%- if entry.status %}<div>{% render 'status', status: entry.status, how: stand.how %}</div>{% endif %}
+      <h1 class="text-[1.625rem] leading-tight font-semibold tracking-tight md:text-[1.75rem]">{{ stand.name }}</h1>
+      <p class="text-sm text-muted-foreground">{{ stand.town }}{% if stand.how.size > 0 %} · {{ stand.how | join: ", " }}{% endif %}{% if entry.miles %} · {{ entry.miles }} mi{% endif %}</p>
+      {%- if stand.what.size > 0 %}
+      <ul class="mt-1 flex flex-wrap gap-1.5" aria-label="What it sells">{% for item in stand.what %}<li class="badge capitalize" data-variant="secondary">{{ item }}</li>{% endfor %}</ul>
+      {%- endif %}
+    </header>
+    <section class="grid gap-8 px-5 py-6 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-10 md:px-8 md:py-7">
+      <div class="grid content-start gap-6">
+        {%- if stand.about %}<div class="max-w-prose text-[0.9375rem] leading-relaxed [&_p+p]:mt-3">{{ stand.about }}</div>{% endif %}
+        <dl class="grid gap-4 text-sm">
+          {%- if stand.how.size > 0 %}<div class="grid gap-1"><dt class="text-xs font-medium text-muted-foreground">How you buy</dt><dd>{{ stand.how | join: ", " }}</dd></div>{% endif %}
+          {%- if stand.pay.size > 0 %}<div class="grid gap-1"><dt class="text-xs font-medium text-muted-foreground">Pay with</dt><dd>{{ stand.pay | join: ", " }}</dd></div>{% endif %}
+          {%- if stand.price %}<div class="grid gap-1"><dt class="text-xs font-medium text-muted-foreground">Prices</dt><dd>{{ stand.price }}</dd></div>{% endif %}
+          {%- if stand.address %}<div class="grid gap-1"><dt class="text-xs font-medium text-muted-foreground">Where</dt><dd class="flex flex-wrap items-center gap-x-3 gap-y-2"><span>{{ stand.address }}</span>{% if directions != blank %}<a href="{{ directions }}" class="btn whitespace-nowrap" data-variant="outline" data-size="sm">Directions</a>{% endif %}</dd></div>{% endif %}
+          {%- if stand.phone or stand.website %}<div class="grid gap-1"><dt class="text-xs font-medium text-muted-foreground">Ask them</dt><dd class="flex flex-wrap gap-x-4 gap-y-1">{% if stand.phone %}<a class="tabular-nums underline-offset-4 hover:underline" href="tel:{{ stand.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ stand.phone }}</a>{% endif %}{% if stand.website %}<a class="text-primary underline underline-offset-4" href="{{ stand.website }}">Their website</a>{% endif %}</dd></div>{% endif %}
+        </dl>
       </div>
-      {% else %}
-      <p class="mt-3 text-[1.0625rem]">{{ stand.days | join: ", " }}{% if stand.opens %}, {{ stand.opens }} to {{ stand.closes }}{% endif %}.</p>
-      <p class="mt-1 text-[1.0625rem]">{% if stand.year_round %}All year.{% elsif stand.season_from %}From {{ stand.season_from }} to {{ stand.season_to }}.{% endif %}</p>
-      {% endif %}
-    </aside>
+      <aside class="grid content-start gap-4 self-start rounded-lg bg-muted p-4 md:p-5">
+        <h2 class="text-xs font-medium text-muted-foreground">When it's open</h2>
+        {%- if entry.week %}
+        <table class="w-full text-sm tabular-nums">
+          <tbody>
+            {%- for day in entry.week %}
+            <tr class="border-b border-border last:border-0{% if day.today %} font-semibold{% endif %}{% unless day.open %} text-muted-foreground{% endunless %}"{% if day.today %} aria-current="date"{% endif %}><td class="py-1.5 pe-4">{{ day.day }}</td><td class="py-1.5 text-right whitespace-nowrap">{% if day.open %}{{ day.opens }} – {{ day.closes }}{% else %}Closed{% endif %}</td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+        <div aria-label="Its season">
+          <p class="text-sm">{% if entry.all_year %}All year.{% else %}From {{ entry.season_from }} to {{ entry.season_to }}.{% endif %}</p>
+          <ol class="mt-2 grid grid-cols-12 gap-0.5 text-center text-[0.625rem] font-medium" aria-hidden="true">{% for month in entry.season %}<li class="rounded-sm py-1 {% if month.on %}bg-primary text-primary-foreground{% else %}bg-background text-muted-foreground{% endif %}{% if month.now %} ring-2 ring-foreground ring-inset{% endif %}" title="{{ month.month }}">{{ month.short }}</li>{% endfor %}</ol>
+        </div>
+        {%- else %}
+        <p class="text-sm">{{ stand.days | join: ", " }}{% if stand.opens %}, {{ stand.opens }} to {{ stand.closes }}{% endif %}.</p>
+        <p class="text-sm">{% if stand.year_round %}All year.{% elsif stand.season_from %}From {{ stand.season_from }} to {{ stand.season_to }}.{% endif %}</p>
+        {%- endif %}
+      </aside>
+    </section>
+    <footer class="flex flex-wrap items-center gap-3 border-t border-border px-5 py-4 md:px-8">
+      <p class="text-[0.8125rem] text-muted-foreground">{% if stand.checked %}Last checked in {{ stand.checked | date: "%B" }}.{% else %}Added by a neighbor, not checked yet.{% endif %}</p>
+      <a href="{{ correct }}" class="btn ms-auto whitespace-nowrap" data-variant="outline" data-size="sm">Suggest a correction</a>
+    </footer>
   </div>
 </article>

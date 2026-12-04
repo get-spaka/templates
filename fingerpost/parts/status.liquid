@@ -1,5 +1,7 @@
+{%- comment -%} A stand's status in words, as a badge with a dot: open in the success color, opening later in the warning color, closed for the season muted. {%- endcomment -%}
 {%- if status and status.kind != "none" -%}
-<p class="stand-status{% if status.open %} stand-status-open{% endif %}" data-status="{{ status.kind }}"><span class="stand-status-dot" aria-hidden="true"></span>
+{%- if status.open %}{% assign tone = "open" %}{% elsif status.kind == "season" %}{% assign tone = "closed" %}{% else %}{% assign tone = "later" %}{% endif -%}
+<span class="stand-status badge gap-1.5 border-transparent font-medium {% case tone %}{% when 'open' %}bg-success/15 text-foreground{% when 'later' %}bg-warning/20 text-foreground{% else %}bg-muted text-muted-foreground{% endcase %}" data-variant="outline" data-status="{{ status.kind }}"><span class="size-1.5 shrink-0 rounded-full {% case tone %}{% when 'open' %}bg-success{% when 'later' %}bg-warning{% else %}bg-muted-foreground{% endcase %}" aria-hidden="true"></span>
 {%- case status.kind -%}
 {%- when "open" %}Open now until {{ status.until }}
 {%- when "daily" %}{% if how contains "honor box" %}Honor box: open every day{% else %}Open every day, dawn to dusk{% endif %}
@@ -7,5 +9,5 @@
 {%- when "later" %}Opens {{ status.date }} at {{ status.at }}
 {%- when "season" %}Closed for the season, back in {{ status.month }}
 {%- endcase -%}
-</p>
+</span>
 {%- endif -%}

@@ -1,0 +1,41 @@
+{%- comment -%}
+  A stand as a row of the list: its photo, name, town · what · how, status, distance and price.
+  `view-transition-name` lets it slide to its new place as the list reorders; data-lat and data-lng
+  place its pin, which scripts/map.js makes from <template data-marker>, and opens <template data-pin> as its card.
+{%- endcomment -%}
+{%- if stand.href %}{% assign href = stand.href %}{% else %}{% capture href %}/stands/{{ stand.id }}{% endcapture %}{% endif -%}
+{%- assign photo = stand.photo | default: stand.photos.first -%}
+{%- assign words = stand.name | split: " " -%}
+<article class="stand-row group/row relative border-b border-border" style="view-transition-name: stand-{{ stand.id }}" data-stand="{{ stand.id }}" data-lat="{{ stand.latitude }}" data-lng="{{ stand.longitude }}">
+  <a href="{{ href }}" class="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-start gap-3 border-l-2 border-transparent py-3 ps-3.5 pe-4 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none group-data-near/row:bg-muted group-data-chosen/row:border-primary group-data-chosen/row:bg-primary/5 lg:ps-4.5">
+    {%- if photo %}
+    <img src="{{ photo }}" class="size-14 rounded-md object-cover">
+    {%- else %}
+    <span class="grid size-14 place-items-center rounded-md bg-muted text-muted-foreground" aria-hidden="true"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg></span>
+    {%- endif %}
+    <div class="min-w-0">
+      <h3 class="stand-name truncate text-[0.9375rem] leading-snug font-semibold">{{ stand.name }}</h3>
+      <p class="mt-0.5 truncate text-[0.8125rem] text-muted-foreground">{{ stand.town }}{% if stand.what.size > 0 %} · {{ stand.what | join: ", " }}{% endif %}{% if stand.how.size > 0 %} · {{ stand.how | join: ", " }}{% endif %}</p>
+      {%- if stand.status %}<div class="mt-1.5">{% render 'status', status: stand.status, how: stand.how %}</div>{% endif %}
+    </div>
+    <div class="text-right text-[0.8125rem] whitespace-nowrap text-muted-foreground">
+      {%- if stand.miles %}<p>{{ stand.miles }} mi</p>{% endif %}
+      {%- if stand.price %}<p class="mt-0.5 text-xs">{{ stand.price }}</p>{% endif %}
+    </div>
+  </a>
+  <template data-marker><button type="button" class="pin flex h-6 max-w-40 cursor-pointer items-center gap-1 truncate rounded-full border px-2 text-[0.6875rem] font-semibold whitespace-nowrap shadow-sm transition-colors {% if stand.status.open %}border-primary bg-primary text-primary-foreground{% else %}border-border bg-background text-muted-foreground{% endif %} data-near:z-10 data-near:border-foreground data-chosen:z-20 data-chosen:border-foreground data-chosen:bg-foreground data-chosen:text-background" aria-label="{{ stand.name }}">{{ words[0] }}{% if words[1] %} {{ words[1] }}{% endif %}</button></template>
+  <template data-pin><div class="w-64 max-w-[calc(100vw-3rem)] rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+    <div class="flex items-start gap-3">
+      {%- if photo %}<img src="{{ photo }}" class="size-11 shrink-0 rounded-md object-cover">{% endif %}
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold">{{ stand.name }}</p>
+        <p class="truncate text-xs text-muted-foreground">{{ stand.address | default: stand.town }}</p>
+      </div>
+    </div>
+    {%- if stand.status %}<div class="mt-2">{% render 'status', status: stand.status, how: stand.how %}</div>{% endif %}
+    <div class="mt-3 flex gap-2">
+      {%- if stand.latitude and stand.longitude %}<a class="btn flex-1 whitespace-nowrap" data-size="sm" href="https://www.openstreetmap.org/directions?route=%3B{{ stand.latitude }}%2C{{ stand.longitude }}">Directions</a>{% endif %}
+      <a class="btn flex-1 whitespace-nowrap" data-variant="outline" data-size="sm" href="{{ href }}">Details</a>
+    </div>
+  </div></template>
+</article>

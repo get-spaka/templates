@@ -1,19 +1,26 @@
-// data-map-panel: List or Map (data-map-toggle), and the map itself: MapLibre
-// GL with OpenFreeMap's tiles (no key, no account), loaded the first time Map
-// is chosen. Its pins are the stands in the results, the cards' data-lat and
-// data-lng, and a pin's card is the card's <template data-pin>: when htmx
-// swaps the results, the pins follow. The map's colors are the theme's, read
+// data-map-panel: the map beside the list, MapLibre GL with OpenFreeMap's
+// tiles (no key, no account). It loads after the list: once the page is idle
+// on a wide screen, or when the Map button (data-map-toggle) is tapped on a
+// phone, where it opens full screen with List to come back. Until then, and in
+// edit mode, its place shows the stands' towns (data-map-fallback).
+//
+// Its pins are the rows of the results (#results [data-stand]), at their
+// data-lat and data-lng, made from each row's <template data-marker>; when htmx
+// swaps the results, the pins follow. A row hovered marks its pin (data-near),
+// a pin chosen marks its row (data-chosen) and opens the row's
+// <template data-pin> as a small card. The map's colors are the theme's, read
 // from the page, and change with the visitor's light or dark. Under reduced
 // motion the map jumps rather than flies.
 //
-// MapLibre runs its tiles in a worker, a module of its own: the import
-// below that never runs is how Spaka knows to make it, and setWorkerUrl
-// points MapLibre to it.
+// MapLibre runs its tiles in a worker, a module of its own: the import below
+// that never runs is how Spaka knows to make it, and setWorkerUrl points
+// MapLibre to it.
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const worker = () => import("maplibre-gl/dist/maplibre-gl-worker.mjs");
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wide = () => matchMedia("(min-width: 64rem)").matches;
 const within = (root, selector) =>
   root === document
     ? [...document.querySelectorAll(selector)]
@@ -21,7 +28,10 @@ const within = (root, selector) =>
 
 let library = null;
 let map = null;
-let markers = [];
+let popup = null;
+/** The pins, by the id of their stand: { marker, pin, row }. */
+let pins = new Map();
+let chosen = null;
 let stops = [];
 
 /** A theme color as MapLibre reads it, "rgba(r, g, b, a)": the page's CSS, drawn once. */
@@ -35,6 +45,7 @@ function colorOf(css, probe, paint) {
   return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
 }
 
+/** The map's colors: the list's surface for the land, the ground for roads' casing, the border for lines. */
 function palette(panel) {
   const probe = document.createElement("span");
   probe.hidden = true;
@@ -45,17 +56,15 @@ function palette(panel) {
   const mix = (a, b, share) => `color-mix(in oklch, var(${a}) ${share}%, var(${b}))`;
   const of = (css) => colorOf(css, probe, paint);
   const colors = {
-    ground: of("var(--color-base-100)"),
-    land: of("var(--color-base-200)"),
-    green: of(mix("--color-primary", "--color-base-100", 20)),
-    water: of(mix("--color-accent", "--color-base-100", 14)),
-    road: of(mix("--color-base-content", "--color-base-100", 16)),
-    major: of(mix("--color-base-content", "--color-base-100", 30)),
-    building: of(mix("--color-base-content", "--color-base-100", 8)),
-    border: of(mix("--color-base-content", "--color-base-100", 40)),
-    text: of("var(--color-base-content)"),
-    quiet: of(mix("--color-base-content", "--color-base-100", 70)),
-    halo: of("var(--color-base-100)"),
+    land: of("var(--color-muted)"),
+    green: of(mix("--color-primary", "--color-muted", 22)),
+    water: of(mix("--color-info", "--color-muted", 35)),
+    road: of("var(--color-background)"),
+    major: of("var(--color-background)"),
+    building: of(mix("--color-border", "--color-muted", 60)),
+    border: of("var(--color-border)"),
+    text: of("var(--color-muted-foreground)"),
+    halo: of("var(--color-muted)"),
   };
   probe.remove();
   return colors;
@@ -72,7 +81,7 @@ function tint(panel) {
         map.setPaintProperty(layer.id, property, value);
       } catch {}
     };
-    if (layer.type === "background") set("background-color", c.ground);
+    if (layer.type === "background") set("background-color", c.land);
     else if (layer.type === "fill") {
       if (/water/.test(what)) set("fill-color", c.water);
       else if (/park|wood|grass|forest|landcover|wetland/.test(what)) set("fill-color", c.green);
@@ -85,56 +94,83 @@ function tint(panel) {
       else if (/motorway|trunk|primary|major/.test(what)) set("line-color", c.major);
       else set("line-color", c.road);
     } else if (layer.type === "symbol") {
-      set("text-color", /water/.test(what) ? c.quiet : c.text);
+      set("text-color", c.text);
       set("text-halo-color", c.halo);
     }
   }
 }
 
-function place(panel) {
+/** A stand chosen on the map, or none: its pin and row marked, its card open. */
+function choose(id) {
+  if (chosen && pins.has(chosen)) {
+    const was = pins.get(chosen);
+    delete was.pin.dataset.chosen;
+    was.pin.setAttribute("aria-expanded", "false");
+    if (was.row.isConnected) delete was.row.dataset.chosen;
+  }
+  popup?.remove();
+  popup = null;
+  chosen = id && pins.has(id) ? id : null;
+  if (!chosen) return;
+  const { marker, pin, row } = pins.get(chosen);
+  pin.dataset.chosen = "";
+  pin.setAttribute("aria-expanded", "true");
+  row.dataset.chosen = "";
+  row.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+  const template = row.querySelector("template[data-pin]");
+  popup = new library.Popup({
+    closeButton: false,
+    closeOnClick: true,
+    offset: 18,
+    maxWidth: "none",
+    focusAfterOpen: false,
+  });
+  if (template) popup.setDOMContent(template.content.cloneNode(true));
+  popup.setLngLat(marker.getLngLat()).addTo(map);
+  popup.on("close", () => {
+    if (chosen === id) choose(null);
+  });
+}
+
+function place(_panel, fit = true) {
   if (!map || !library) return;
-  for (const marker of markers) marker.remove();
-  markers = [];
+  const was = chosen;
+  choose(null);
+  for (const { marker } of pins.values()) marker.remove();
+  pins = new Map();
   const bounds = new library.LngLatBounds();
-  for (const card of document.querySelectorAll("#results [data-stand]")) {
-    const lat = Number.parseFloat(card.dataset.lat ?? "");
-    const lng = Number.parseFloat(card.dataset.lng ?? "");
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-    const pin = document.createElement("button");
-    pin.type = "button";
-    pin.className = "pin";
-    pin.setAttribute("aria-label", card.querySelector(".stand-name")?.textContent?.trim() ?? "");
+  for (const row of document.querySelectorAll("#results [data-stand]")) {
+    const lat = Number.parseFloat(row.dataset.lat ?? "");
+    const lng = Number.parseFloat(row.dataset.lng ?? "");
+    const template = row.querySelector("template[data-marker]");
+    const pin = template?.content.firstElementChild?.cloneNode(true);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !pin) continue;
+    const id = row.dataset.stand;
     pin.setAttribute("aria-expanded", "false");
-    const template = card.querySelector("template[data-pin]");
-    const popup = new library.Popup({ closeButton: false, offset: 22, maxWidth: "18rem", focusAfterOpen: false });
-    if (template) popup.setDOMContent(template.content.cloneNode(true));
-    popup.on("open", () => pin.setAttribute("aria-expanded", "true"));
-    popup.on("close", () => pin.setAttribute("aria-expanded", "false"));
-    const marker = new library.Marker({ element: pin, anchor: "bottom" })
-      .setLngLat([lng, lat])
-      .setPopup(popup)
-      .addTo(map);
-    markers.push(marker);
+    pin.addEventListener("click", (event) => {
+      event.stopPropagation();
+      choose(chosen === id ? null : id);
+    });
+    pin.addEventListener("pointerenter", () => (row.dataset.near = ""));
+    pin.addEventListener("pointerleave", () => delete row.dataset.near);
+    const marker = new library.Marker({ element: pin, anchor: "bottom" }).setLngLat([lng, lat]).addTo(map);
+    pins.set(id, { marker, pin, row });
     bounds.extend([lng, lat]);
   }
+  if (was && pins.has(was)) choose(was);
+  if (!fit) return;
   const animate = !reduced();
-  if (markers.length > 1) map.fitBounds(bounds, { padding: 56, maxZoom: 13, animate });
-  else if (markers.length === 1) map.jumpTo({ center: bounds.getCenter(), zoom: 12 });
-  else {
-    const lat = Number.parseFloat(panel.dataset.lat ?? "");
-    const lng = Number.parseFloat(panel.dataset.lng ?? "");
-    if (Number.isFinite(lat) && Number.isFinite(lng)) map.jumpTo({ center: [lng, lat], zoom: 10 });
-  }
+  if (pins.size > 1) map.fitBounds(bounds, { padding: 64, maxZoom: 13, animate });
+  else if (pins.size === 1) map.jumpTo({ center: bounds.getCenter(), zoom: 12 });
 }
 
 async function open(panel) {
   if (map) {
     map.resize();
-    place(panel);
     return;
   }
   library ??= await import("maplibre-gl");
-  if (!panel.isConnected || panel.hidden) return;
+  if (!panel.isConnected || map) return;
   library.setWorkerUrl(import.meta.resolve("maplibre-gl/dist/maplibre-gl-worker.mjs"));
   const canvas = panel.querySelector("[data-map-canvas]");
   const lat = Number.parseFloat(panel.dataset.lat ?? "");
@@ -145,7 +181,6 @@ async function open(panel) {
     center: Number.isFinite(lat) && Number.isFinite(lng) ? [lng, lat] : [0, 0],
     zoom: 10,
     attributionControl: false,
-    scrollZoom: false,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
@@ -156,38 +191,84 @@ async function open(panel) {
   // A tile that does not come (offline, OpenFreeMap down) leaves the ground plain: nothing to report.
   map.on("error", () => {});
   map.on("style.load", () => tint(panel));
-  map.once("load", () => place(panel));
+  map.once("load", () => {
+    const fallback = panel.querySelector("[data-map-fallback]");
+    if (fallback) fallback.hidden = true;
+  });
+  place(panel);
 }
 
 export function start(root) {
   for (const panel of within(root, "[data-map-panel]")) {
-    const finder = panel.closest(".finder") ?? document.body;
+    const finder = panel.closest("[data-finder]") ?? document.body;
     const buttons = [...finder.querySelectorAll("[data-map-toggle]")];
+    const list = finder.querySelector("[data-list]");
     const show = (view) => {
-      finder.dataset.view = view;
-      panel.hidden = view !== "map";
-      for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.mapToggle === view));
-      if (view === "map") void open(panel);
+      if (view === "map") finder.dataset.view = "map";
+      else delete finder.dataset.view;
+      if (view === "map") void open(panel).then(() => map?.resize());
     };
-    const choose = (event) => show(event.currentTarget.dataset.mapToggle === "map" ? "map" : "list");
-    for (const b of buttons) b.addEventListener("click", choose);
+    const toggle = (event) => show(event.currentTarget.dataset.mapToggle);
+    for (const b of buttons) b.addEventListener("click", toggle);
+
+    // On a wide screen the map loads once the list is shown and the page idle.
+    const screen = matchMedia("(min-width: 64rem)");
+    let idle = 0;
+    const soon = () => {
+      if (!wide() || map) return;
+      idle =
+        "requestIdleCallback" in window
+          ? requestIdleCallback(() => void open(panel), { timeout: 1500 })
+          : setTimeout(() => void open(panel), 300);
+    };
+    const resized = () => {
+      if (wide()) {
+        delete finder.dataset.view;
+        soon();
+      }
+      map?.resize();
+    };
+    screen.addEventListener("change", resized);
+    soon();
+
+    // A row hovered or focused marks its pin.
+    const near = (event) => {
+      const row = event.target instanceof Element ? event.target.closest("[data-stand]") : null;
+      for (const { pin, row: r } of pins.values()) {
+        if (r === row) pin.dataset.near = "";
+        else delete pin.dataset.near;
+      }
+    };
+    const far = () => {
+      for (const { pin } of pins.values()) delete pin.dataset.near;
+    };
+    list?.addEventListener("pointerover", near);
+    list?.addEventListener("focusin", near);
+    list?.addEventListener("pointerleave", far);
+
     // The visitor's light or dark, changed: the map's colors with it.
     const mode = new MutationObserver(() => tint(panel));
-    mode.observe(document.documentElement, { attributes: true, attributeFilter: ["data-spaka-mode", "class"] });
-    const scheme = matchMedia("(prefers-color-scheme: dark)");
-    const retint = () => tint(panel);
-    scheme.addEventListener("change", retint);
+    mode.observe(document.documentElement, { attributes: true, attributeFilter: ["data-spaka-mode-shown"] });
+
     stops.push(() => {
-      for (const b of buttons) b.removeEventListener("click", choose);
+      for (const b of buttons) b.removeEventListener("click", toggle);
+      screen.removeEventListener("change", resized);
+      if (idle) ("cancelIdleCallback" in window ? cancelIdleCallback : clearTimeout)(idle);
+      list?.removeEventListener("pointerover", near);
+      list?.removeEventListener("focusin", near);
+      list?.removeEventListener("pointerleave", far);
       mode.disconnect();
-      scheme.removeEventListener("change", retint);
-      for (const marker of markers) marker.remove();
-      markers = [];
+      choose(null);
+      for (const { marker, row } of pins.values()) {
+        marker.remove();
+        delete row.dataset.near;
+      }
+      pins = new Map();
       map?.remove();
       map = null;
       delete finder.dataset.view;
-      panel.hidden = true;
-      for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.mapToggle === "list"));
+      const fallback = panel.querySelector("[data-map-fallback]");
+      if (fallback) fallback.hidden = false;
     });
   }
   // New results: the pins follow.

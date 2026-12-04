@@ -5,51 +5,73 @@ import { describe, expect, test } from "vitest";
 // (server/seeds/0001-week.sql): seven appointments over the coming week, and
 // one about three hours away whose private link is `example-soon-link`. The
 // tests find their times on the pages, as a visitor does, so they hold
-// whatever the day they run.
+// whatever the day they run: the booking panel's calendar (data-date,
+// data-day, data-free) and the chosen day's free times (data-start).
 
 /** The studio's zone (data/booking-rules), and its phone (data/studio). */
 const ZONE = "America/Denver";
 const PHONE = "(970) 555-0148";
 const STUDIO_MAIL = "ines@truelinebikefit.com";
 
-type Day = { date: string; kind: string; starts: string[]; html: string };
+type Cell = { date: string; kind: string; free: number; today: boolean };
 
-/** The rulers of a page: each day's date, kind and the starts it offers (the preview adds attributes of its own to tags). */
-function rulers(html: string): Day[] {
-  const tags = [...html.matchAll(/<div\b[^>]*\bdata-ruler\b[^>]*>/g)];
-  return tags.map((tag, i) => {
-    const part = html.slice(tag.index, tags[i + 1]?.index ?? html.length);
-    return {
-      date: /data-date="([^"]+)"/.exec(tag[0])![1]!,
-      kind: /data-day="([^"]+)"/.exec(tag[0])![1]!,
-      starts: [...part.matchAll(/<input\b[^>]*\bname="start"[^>]*>/g)].map((m) => /value="([^"]+)"/.exec(m[0])![1]!),
-      html: part,
-    };
-  });
+/** The days of a month's calendar on a page: each one's date, kind and free times (the preview adds attributes of its own to tags). */
+function cells(html: string): Cell[] {
+  return [...html.matchAll(/<a\b[^>]*\bdata-date="[^"]+"[^>]*>/g)].map(([tag]) => ({
+    date: /data-date="([^"]+)"/.exec(tag)![1]!,
+    kind: /data-day="([^"]+)"/.exec(tag)![1]!,
+    free: Number(/data-free="(\d+)"/.exec(tag)![1]),
+    today: /\bdata-today\b/.test(tag),
+  }));
 }
 
-/** A service's week from a day (today when none), and the day the next week starts. */
-async function week(service: string, from?: string) {
-  const page = await site.page(`/book/${service}${from ? `?week=${from}` : ""}`);
+/** The starts a page offers: the booking panel's free times, or the radios of a time taken meanwhile. */
+const startsIn = (html: string) => [...html.matchAll(/\bdata-start="([^"]+)"/g)].map((m) => m[1]!);
+
+/** A service's month in the booking panel (the first open when none), and the month after it. */
+async function month(service: string, which?: string) {
+  const page = await site.page(`/?service=${service}${which ? `&month=${which}` : ""}`);
   expect(page.status).toBe(200);
-  const next = /<a\b[^>]*href="\?week=([\d-]+)#week"[^>]*rel="next"/.exec(page.text)?.[1];
-  return { html: page.text, days: rulers(page.text), next };
+  const next = /<a\b[^>]*\bdata-month="([\d-]+)"/.exec(page.text)?.[1];
+  return { html: page.text, cells: cells(page.text), next };
 }
 
-/** Every week a service is open for, from today. */
-async function weeks(service: string) {
-  const all: Awaited<ReturnType<typeof week>>[] = [];
-  let from: string | undefined;
-  do {
-    const one = await week(service, from);
-    all.push(one);
-    from = one.next;
-  } while (from && all.length < 12);
+/** Every day of the months a service is open for, from today. */
+async function calendar(service: string) {
+  const all: Cell[] = [];
+  let which: string | undefined;
+  for (let i = 0; i < 4; i++) {
+    const one = await month(service, which);
+    all.push(...one.cells);
+    which = one.next;
+    if (!which) break;
+  }
   return all;
 }
 
-const startsOf = async (service: string) => (await weeks(service)).flatMap((w) => w.days.flatMap((d) => d.starts));
-const offered = async (service: string, start: string) => (await startsOf(service)).includes(start);
+/** One day of a service in the booking panel: its kind, the starts it offers, its ruler. */
+async function day(service: string, date: string) {
+  const page = await site.page(`/?service=${service}&day=${date}`);
+  expect(page.status).toBe(200);
+  return { html: page.text, starts: startsIn(page.text).filter((s) => s.startsWith(`${date}T`)) };
+}
+
+/** The days with a free time for a service, in order. */
+const openDays = async (service: string) => (await calendar(service)).filter((c) => c.free > 0).map((c) => c.date);
+
+/** The first starts a service offers, from its first open days. */
+async function firstStarts(service: string, days = 2) {
+  const starts: string[] = [];
+  for (const date of (await openDays(service)).slice(0, days)) starts.push(...(await day(service, date)).starts);
+  return starts;
+}
+
+const offered = async (service: string, start: string) =>
+  (await day(service, start.slice(0, 10))).starts.includes(start);
+
+/** A day so many days after another. */
+const addDays = (date: string, n: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** The private link's token in an answer. */
 const tokenIn = (html: string) => /href="\/appointment\?t=([\w-]+)"/.exec(html)?.[1];
@@ -95,19 +117,21 @@ const booked: { start: string; token: string; service: string; email: string }[]
 let priya = { token: "", start: "" };
 
 describe("booking with one person", () => {
-  test("the site opens full: four services with their next times, and a week with taken spans", async () => {
+  test("the site opens full: four services, a day's free times, and days with taken spans", async () => {
     const home = await site.page("/");
     expect(home.status).toBe(200);
     for (const name of ["Full fit", "Fit check", "Cleat setup", "Bike-buying consult"])
       expect(home.text).toContain(name);
-    expect(home.text).toContain("Next free");
-    const all = await weeks("full-fit");
-    expect(all.some((w) => w.html.includes("q-taken"))).toBe(true);
-    expect(all.flatMap((w) => w.days.flatMap((d) => d.starts)).length).toBeGreaterThan(0);
+    expect(startsIn(home.text).length).toBeGreaterThan(0);
+    const days = (await openDays("full-fit")).slice(0, 8);
+    expect(days.length).toBeGreaterThan(0);
+    let taken = false;
+    for (const date of days) if ((await day("full-fit", date)).html.includes('data-kind="taken"')) taken = true;
+    expect(taken).toBe(true);
   });
 
   test("a full fit is booked: its time leaves the week, and its private link opens it", async () => {
-    const start = (await startsOf("full-fit"))[0]!;
+    const start = startsIn((await site.page("/?service=full-fit")).text)[0]!;
     const sent = await site.as("priya").send("book", {
       service: "full-fit",
       start,
@@ -147,7 +171,7 @@ describe("booking with one person", () => {
   });
 
   test("two people send the same time at once: one gets it, the other is shown the day again", async () => {
-    const start = (await startsOf("fit-check"))[0]!;
+    const start = (await firstStarts("fit-check", 1))[0]!;
     const answers = await Promise.all(
       ["Tom Okafor", "Alba Romero"].map((name) =>
         site.as(name).send("book", {
@@ -163,7 +187,9 @@ describe("booking with one person", () => {
     const lost = answers.filter((a) => a.text.includes("a moment ago"));
     expect(won).toHaveLength(1);
     expect(lost).toHaveLength(1);
-    expect(rulers(lost[0]!.text)).toHaveLength(1);
+    expect(lost[0]!.text).toContain("data-ruler");
+    expect(startsIn(lost[0]!.text).length).toBeGreaterThan(0);
+    expect(startsIn(lost[0]!.text)).not.toContain(start);
     expect(await offered("fit-check", start)).toBe(false);
     const email = won[0] === answers[0] ? "tom@example.com" : "alba@example.com";
     booked.push({ start, token: tokenIn(won[0]!.text)!, service: "fit-check", email });
@@ -171,8 +197,11 @@ describe("booking with one person", () => {
 
   test("a full fit that would run into the next appointment is refused", async () => {
     // A time a short service can take but a full fit cannot: the full fit runs into a held span, or past the close.
-    const long = new Set(await startsOf("full-fit"));
-    const candidates = (await startsOf("cleat-setup")).filter((s) => !long.has(s));
+    const candidates: string[] = [];
+    for (const date of (await openDays("cleat-setup")).slice(0, 6)) {
+      const long = new Set((await day("full-fit", date)).starts);
+      candidates.push(...(await day("cleat-setup", date)).starts.filter((s) => !long.has(s)));
+    }
     let refused: string | undefined;
     for (const [i, start] of candidates.slice(0, 24).entries()) {
       const sent = await site.as(`overlap-${i}`).send("book", {
@@ -194,7 +223,7 @@ describe("booking with one person", () => {
   });
 
   test("Priya moves her fit: the old time is free again, the new one taken", async () => {
-    const moveTo = (await startsOf("full-fit")).find((s) => s !== priya.start)!;
+    const moveTo = (await firstStarts("full-fit")).find((s) => s !== priya.start)!;
     const sent = await site.as("priya").send("move", { t: priya.token, start: moveTo });
     expect(sent.status).toBe(200);
     expect(sent.text).toContain("Moved");
@@ -225,7 +254,7 @@ describe("booking with one person", () => {
   });
 
   test("past the cutoff, a move or a cancel is refused with the phone number", async () => {
-    const start = (await startsOf("fit-check"))[0]!;
+    const start = (await firstStarts("fit-check", 1))[0]!;
     const moved = await site.as("late").send("move", { t: "example-soon-link", start });
     expect(moved.status).toBe(422);
     expect(moved.text).toContain(PHONE);
@@ -245,26 +274,29 @@ describe("booking with one person", () => {
     expect((await site.page("/_server/calendar/no-such-link.ics")).status).toBe(404);
   });
 
-  test("a day off shows its note and no time; a week with nothing free names the next free time", async (ctx) => {
-    const all = await weeks("fit-check");
-    const off = all.flatMap((w) => w.days).filter((d) => d.kind === "off");
+  test("a day off shows its note and no time, and names the next free time", async (ctx) => {
+    const all = await calendar("fit-check");
+    const off = all.filter((c) => c.kind === "off");
     if (!off.length) ctx.skip(); // No time off in the weeks open now: data/time-off's dates have passed.
-    for (const day of off) {
-      expect(day.starts).toHaveLength(0);
-      expect(day.html).toContain("day-note day-shut");
+    const open = all.filter((c) => c.free > 0).map((c) => c.date);
+    let named = false;
+    for (const cell of off.slice(0, 4)) {
+      const shown = await day("fit-check", cell.date);
+      expect(shown.starts).toHaveLength(0);
+      expect(shown.html).toContain("data-nothing");
+      expect(shown.html).toMatch(/Closed for the holidays\.|At a fitting course/);
+      if (open.some((d) => d > cell.date)) {
+        expect(shown.html).toContain("The next free time is");
+        named = true;
+      }
     }
-    expect(off.some((d) => /Closed for the holidays\.|At a fitting course/.test(d.html))).toBe(true);
-    const from = await week("fit-check", off[0]!.date);
-    if (from.days.every((d) => d.starts.length === 0)) {
-      expect(from.html).toContain("Nothing free this week.");
-      expect(from.html).toContain("The next free time is");
-    }
+    if (open.some((d) => d > off[0]!.date)) expect(named).toBe(true);
   });
 
   test("the reminder goes once to each of tomorrow's appointments, none to a canceled one", async () => {
-    const days = (await week("fit-check")).days;
-    const tomorrow = days[1]!.date;
-    const free = days[1]!.starts[0];
+    const today = (await month("fit-check")).cells.find((c) => c.today)!.date;
+    const tomorrow = addDays(today, 1);
+    const free = (await day("fit-check", tomorrow)).starts[0];
     if (free) {
       const sent = await site.as("jules").send("book", {
         service: "fit-check",

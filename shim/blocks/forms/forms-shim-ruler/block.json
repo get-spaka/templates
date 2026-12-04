@@ -1,0 +1,9 @@
+{
+  "name": "Shim ruler of the day",
+  "kind": "forms",
+  "source": "spaka",
+  "description": "One day drawn as a ruler from opening to closing, its taken spans hatched and lunch a gap, with its free times under it as links to book them.",
+  "tags": ["forms", "booking", "appointments", "day", "app"],
+  "mood": ["precise", "calm"],
+  "synonyms": ["day ruler", "free times today", "today's times", "availability", "disponibilités", "créneaux du jour"]
+}

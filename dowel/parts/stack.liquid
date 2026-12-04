@@ -1,0 +1,33 @@
+{%- comment -%}
+  Dowel's signature: the people registered for a kind, their initials stacked, "Dana, Lena and 21 others",
+  then where the kind stands, and a thin meter of its places. Only first names and initials: never a
+  surname or an e-mail (server/lib/people.ts). Params: kind (from {% load places %}, its `stack`, or a
+  record of Kinds), session, meter (false to leave the meter out).
+{%- endcomment -%}
+{%- assign total = kind.total | default: kind.places | plus: 0 -%}
+{%- assign taken = kind.taken | plus: 0 -%}
+{%- assign waiting = kind.waiting | plus: 0 -%}
+{%- assign stack = kind.stack -%}
+<div class="grid gap-3">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    {%- if stack.faces.size > 0 %}
+    <div class="avatar-group -space-x-1" aria-hidden="true">
+      {%- for face in stack.faces %}
+      {%- if face.you %}{% assign tint = "bg-primary text-primary-foreground" %}{% elsif forloop.first %}{% assign tint = "bg-primary/15 text-primary" %}{% else %}{% assign tint = "bg-border text-foreground" %}{% endif %}
+      <span class="avatar ring-2 ring-card"><span class="text-[0.6875rem] font-semibold tracking-tight {{ tint }}">{{ face.initials }}</span></span>
+      {%- endfor %}
+      {%- if stack.more > 0 %}<span data-count class="bg-border text-[0.6875rem] font-semibold tracking-tight text-foreground tabular-nums ring-2 ring-card">+{{ stack.more }}</span>{% endif %}
+    </div>
+    {%- endif %}
+    <p class="min-w-0 flex-1 text-sm">
+      {%- if stack.label != blank %}<span class="font-medium">{{ stack.label }}</span> <span class="text-muted-foreground tabular-nums">· {{ taken }} of {{ total }} taken</span>
+      {%- else %}<span class="font-medium tabular-nums">{{ taken }} of {{ total }} taken</span>{% endif -%}
+    </p>
+    {% render 'kind-state', kind: kind, session: session %}
+  </div>
+  {%- unless meter == false %}
+  {%- assign percent = 0 %}{% if total > 0 %}{% assign percent = taken | times: 100 | divided_by: total | floor %}{% endif %}
+  <div class="progress{% if kind.full %} [&>span]:bg-error{% elsif kind.last %} [&>span]:bg-warning{% endif %}" role="progressbar" aria-label="Places taken" aria-valuenow="{{ taken }}" aria-valuemin="0" aria-valuemax="{{ total }}"><span style="width: {{ percent }}%"></span></div>
+  {%- endunless %}
+  <p class="sr-only">{{ taken }} of {{ total }} places taken{% if waiting > 0 %}, {{ waiting }} waiting{% endif %}.</p>
+</div>

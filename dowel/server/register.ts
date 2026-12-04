@@ -9,6 +9,7 @@
 import { fill, giveBack, join, rankOf, take } from "./lib/line.ts";
 import { addresses, newCode, newLink } from "./lib/links.ts";
 import * as mail from "./lib/mail.ts";
+import { addStacks } from "./lib/people.ts";
 import { tellMovedUp } from "./lib/registrations.ts";
 import { snapshot } from "./lib/sessions.ts";
 import { ordinal } from "./lib/time.ts";
@@ -77,6 +78,8 @@ export async function action(fields: Record<string, string | string[]>, context:
 
   const fresh = (await snapshot(context, now)).sessions.find((s) => s.id === session.id) ?? session;
   const freshKind = fresh.kinds.find((k) => k.id === kind.id) ?? kind;
+  // The stack with the visitor's initials first when they got a place: "You, Dana and 22 others".
+  await addStacks(context.data, [fresh], registered ? { id: added.id, name } : undefined);
   const person = { name, email, code, answer: said };
   const link = addresses(origin, token);
   const rank = registered ? undefined : await rankOf(context.sql, added.id);
@@ -112,9 +115,10 @@ export async function action(fields: Record<string, string | string[]>, context:
       taken: freshKind.taken,
       left: freshKind.left,
       waiting: freshKind.waiting,
+      full: freshKind.full,
+      last: freshKind.last,
+      stack: freshKind.stack,
     },
-    // The chair just filled, marked "Yours" in the answer's row.
-    mine: registered ? freshKind.taken : 0,
     rank: rank ?? 0,
     rank_label: rank ? ordinal(rank) : "",
   };

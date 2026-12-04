@@ -1,0 +1,9 @@
+{
+  "name": "Fingerpost stands",
+  "kind": "services",
+  "source": "spaka",
+  "description": "A few of the directory's stands as rows in a card, each with its square photo, name, town, what it sells and how, whether it is open now as a badge with a dot, and its distance, with a link to every stand.",
+  "tags": ["directory", "listings", "rows", "open now", "opening hours", "app"],
+  "mood": ["friendly", "practical"],
+  "synonyms": ["stands", "listings", "open now", "nearby", "fiches", "ouvert maintenant", "à proximité"]
+}

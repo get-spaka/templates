@@ -1,0 +1,11 @@
+{% load places %}
+<div class="mx-auto max-w-5xl px-4 py-5 md:px-6 md:py-10">
+{%- if places.next %}
+{% render 'panel', session: places.next, wanted: params.kind, here: page.url, label: label %}
+{%- else %}
+{%- assign today = "now" | date: "%Y-%m-%d" -%}
+{%- assign ahead = "" | split: "" -%}
+{%- for record in data.sessions %}{% assign day = record.date | date: "%Y-%m-%d" %}{% if day >= today %}{% assign ahead = ahead | push: record %}{% endif %}{% endfor -%}
+{%- if ahead.size > 0 %}{% render 'panel', session: ahead.first, wanted: params.kind, here: page.url, label: label %}{% endif %}
+{%- endif %}
+</div>

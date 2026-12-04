@@ -5,78 +5,114 @@
 <meta name="description" content="Your fitting at True Line Bike Fit: see it, move it or cancel it.">
 <meta name="robots" content="noindex">
 </head>
-<body>
-{% render 'header' %}
-<main>
+<body class="flex min-h-dvh flex-col bg-muted">
+{% render 'header', data: data %}
+<main class="flex-1 px-4 pt-6 md:px-6 md:pt-10">
 {% load appointment token: params.t %}
 {% assign studio = data.studio | first %}{% assign rules = data.booking-rules | first %}{% assign first = studio.person | split: " " | first %}
-<section class="bg-base-100 text-base-content">
-  <div class="mx-auto max-w-[72rem] px-4 pt-12 pb-14 md:px-8 md:pt-16">
-    {% if appointment.state == "open" or appointment.state == "locked" %}
-    <p class="section-label">Your appointment</p>
-    <h1 class="page-line mt-3">Your {{ appointment.service.name | downcase | escape }}, {{ appointment.when | escape }}</h1>
-    <div class="mt-8 grid gap-10 md:grid-cols-[1.35fr_1fr] md:gap-16">
-      <dl class="facts">
-        <div><dt>Where</dt><dd>{{ appointment.studio | escape }}<br>{{ appointment.address | escape }}</dd></div>
-        <div><dt>How long</dt><dd class="tabular">{{ appointment.service.length | escape }}</dd></div>
-        {% if appointment.service.price != "" %}<div><dt>Price</dt><dd class="tabular">{{ appointment.service.price | escape }}</dd></div>{% endif %}
-        <div><dt>In your calendar</dt><dd><a class="link" href="{{ appointment.calendar }}">Add to my calendar</a></dd></div>
+{% capture tel %}tel:{{ studio.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}{% endcapture %}
+<div class="mx-auto grid max-w-4xl gap-4 pb-8 md:pb-12">
+  {% if appointment.state == "open" or appointment.state == "locked" %}
+  <article class="card gap-0 py-0 shadow-sm md:grid md:grid-cols-[minmax(0,1fr)_17rem]" aria-labelledby="appointment-title">
+    <section class="p-5 md:p-6">
+      <span class="badge bg-success/15 text-success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Booked</span>
+      <h1 id="appointment-title" class="mt-3 text-2xl font-semibold tracking-tight text-balance">Your {{ appointment.service.name | downcase | escape }}, {{ appointment.when | escape }}</h1>
+      <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-3">
+        <div><dt class="text-xs text-muted-foreground">Where</dt><dd class="mt-0.5">{{ appointment.studio | escape }}<br>{{ appointment.address | escape }}</dd></div>
+        <div><dt class="text-xs text-muted-foreground">How long</dt><dd class="mt-0.5 tabular-nums">{{ appointment.service.length | escape }}, {{ appointment.time }} {{ rules.zone_name }}</dd></div>
+        {% if appointment.service.price != "" %}<div><dt class="text-xs text-muted-foreground">Price</dt><dd class="mt-0.5 tabular-nums">{{ appointment.service.price | escape }}, paid at the studio</dd></div>{% endif %}
       </dl>
-      <aside class="bring">
-        <h2 class="section-label">What to bring</h2>
-        <div class="bring-list mt-3">{{ appointment.bring }}</div>
-      </aside>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a class="btn whitespace-nowrap" data-variant="outline" data-size="sm" href="{{ appointment.calendar }}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3M8 8.5v3.5M6.25 10.25h3.5"/></svg>Add to my calendar</a>
+        {% if studio.map %}<a class="btn whitespace-nowrap" data-variant="ghost" data-size="sm" href="{{ studio.map }}">Open the map</a>{% endif %}
+      </div>
+    </section>
+    <aside class="border-t bg-muted/40 p-5 md:border-t-0 md:border-l md:p-6 border-border">
+      <h2 class="text-sm font-semibold">What to bring</h2>
+      <div class="mt-2 text-sm text-muted-foreground [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5">{{ appointment.bring }}</div>
+    </aside>
+  </article>
+  {% if appointment.state == "open" %}
+  {% load free-times service: appointment.service.id, day: params.day, month: params.month, start: params.start, token: params.t %}
+  {% capture base %}/appointment?t={{ appointment.token | escape }}&{% endcapture %}
+  {% capture hx %}hx-select="#move" hx-target="#move" hx-swap="outerHTML" hx-push-url="true"{% endcapture %}
+  <form id="move" class="card gap-0 py-0 shadow-sm" hx-post="/_server/move" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#move-problems" hx-disable="find button" aria-labelledby="move-title">
+    <header class="border-b px-5 py-4 md:px-6 border-border">
+      <h2 id="move-title" class="text-[15px] font-semibold">Move it</h2>
+      <p class="text-sm text-muted-foreground">Free until {{ appointment.cutoff | escape }}. Choose the new time; the old one is let go.</p>
+    </header>
+    {% if free-times.month %}
+    <input type="hidden" name="t" value="{{ appointment.token | escape }}">
+    <input type="hidden" name="start" value="{{ free-times.pick.value }}">
+    <div class="md:grid md:grid-cols-[minmax(0,1fr)_19rem]">
+      <section class="px-5 py-4 md:border-r md:px-6 md:py-5 border-border">{% render 'month', times: free-times, base: base, sq: "", hx: hx %}</section>
+      <section class="border-t px-5 py-4 md:border-t-0 md:py-5 border-border">
+        {% render 'day-times', times: free-times, base: base, sq: "", hx: hx, mode: "move" %}
+        <div class="mt-3" id="move-problems" aria-live="polite"></div>
+        {% if free-times.pick %}<button type="submit" class="btn mt-4 w-full whitespace-nowrap">Move to {{ free-times.pick.day }}, {{ free-times.pick.time }}</button>{% endif %}
+      </section>
     </div>
-    {% elsif appointment.state == "canceled" %}
-    <p class="section-label">Your appointment</p>
-    <h1 class="page-line mt-3">This {{ appointment.service.name | downcase | escape }} was canceled.</h1>
-    <p class="mt-5 max-w-prose text-[1.0625rem]">It was {{ appointment.when | escape }}. Nothing to pay.</p>
-    <p class="mt-8"><a class="btn btn-primary" href="/book/{{ appointment.service.id | escape }}">Book another time</a></p>
-    {% elsif appointment.state == "past" %}
-    <p class="section-label">Your appointment</p>
-    <h1 class="page-line mt-3">This {{ appointment.service.name | downcase | escape }} was on {{ appointment.on | escape }}.</h1>
-    <p class="mt-5 max-w-prose text-[1.0625rem]">For another one, choose a time.</p>
-    <p class="mt-8"><a class="btn btn-primary" href="/">Book a fitting</a></p>
     {% else %}
-    <p class="section-label">Your appointment</p>
-    <h1 class="page-line mt-3">Open the link from your e-mail.</h1>
-    <p class="mt-5 max-w-prose text-[1.0625rem] leading-relaxed">{% if params.t %}This link doesn't match a booking. Check the e-mail you got, or call {{ first }} at <a class="link tabular" href="tel:{{ studio.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ studio.phone }}</a>.{% else %}Every booking comes with a private link, in its confirmation and its reminder: it opens your appointment here, to see it, move it or cancel it. Lost it? Call {{ first }} at <a class="link tabular" href="tel:{{ studio.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ studio.phone }}</a>.{% endif %}</p>
-    <p class="mt-8"><a class="btn btn-primary" href="/">Book a fitting</a></p>
+    <section class="p-5 md:p-6"><p class="text-sm text-muted-foreground">To move it, call {{ first }} at <a class="tabular-nums underline underline-offset-4" href="{{ tel }}">{{ studio.phone }}</a>.</p></section>
     {% endif %}
-  </div>
-</section>
-{% if appointment.state == "open" %}
-{% load free-times service: appointment.service.id, week: params.week, token: params.t %}
-<section id="week" class="border-y border-base-300 bg-base-200 text-base-content">
-  <div class="mx-auto max-w-[72rem] px-4 py-10 md:px-8 md:py-14">
-    <h2 class="section-title">Move it</h2>
-    <p class="mt-2 mb-8 max-w-prose text-base-content/75">Free until {{ appointment.cutoff | escape }}. Choose the new time; the old one is let go.</p>
-    {% if free-times.days %}{% capture here %}?t={{ appointment.token | escape }}&{% endcapture %}{% render 'week', week: free-times, path: here, token: appointment.token, data: data %}{% endif %}
-  </div>
-</section>
-<section class="bg-base-100 text-base-content">
-  <div class="mx-auto max-w-[72rem] px-4 py-10 md:px-8 md:py-14">
-    <h2 class="section-title">Cancel it</h2>
-    <details class="cancel mt-4">
-      <summary class="btn btn-outline">Cancel this {{ appointment.service.name | downcase | escape }}</summary>
-      <form class="cancel-ask" hx-post="/_server/cancel" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#cancel-problems">
+  </form>
+  <section class="card gap-0 py-0 shadow-sm" aria-labelledby="cancel-title">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 md:px-6">
+      <div>
+        <h2 id="cancel-title" class="text-[15px] font-semibold">Cancel it</h2>
+        <p class="text-sm text-muted-foreground">Free until {{ appointment.cutoff | escape }}. The time goes back to the calendar.</p>
+      </div>
+      <button type="button" class="btn whitespace-nowrap" data-variant="destructive" onclick="document.getElementById('cancel').showModal()">Cancel this {{ appointment.service.name | downcase | escape }}</button>
+    </div>
+  </section>
+  <dialog id="cancel" class="dialog" aria-labelledby="cancel-dialog-title">
+    <div>
+      <header>
+        <h2 id="cancel-dialog-title">Cancel your {{ appointment.service.name | downcase | escape }}?</h2>
+        <p>{{ appointment.when | escape }}. The time goes back to the calendar, and {{ first }} is told.</p>
+      </header>
+      <form class="grid gap-4" hx-post="/_server/cancel" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#cancel-problems" hx-disable="find button">
         <input type="hidden" name="t" value="{{ appointment.token | escape }}">
-        <p>Cancel {{ appointment.when | escape }}? The time goes back to the week, and {{ first }} is told.</p>
         <div id="cancel-problems" aria-live="polite"></div>
-        <button class="btn btn-accent">Yes, cancel it</button>
+        <footer class="flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn whitespace-nowrap" data-variant="outline" onclick="this.closest('dialog').close()">Keep it</button>
+          <button type="submit" class="btn whitespace-nowrap" data-variant="destructive">Yes, cancel it</button>
+        </footer>
       </form>
-    </details>
+    </div>
+  </dialog>
+  {% else %}
+  <div class="alert" role="alert">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h2.5l1.25 3-1.5 1a8 8 0 0 0 3.75 3.75l1-1.5 3 1.25V12.5a1 1 0 0 1-1 1A10.5 10.5 0 0 1 2 3.5a1 1 0 0 1 1-1z"/></svg>
+    <h2>Moving or canceling now</h2>
+    <section>It's less than {{ rules.cutoff }} hours away, so call {{ first }}: <a class="font-medium tabular-nums text-foreground underline underline-offset-4" href="{{ tel }}">{{ studio.phone }}</a>.</section>
   </div>
-</section>
-{% elsif appointment.state == "locked" %}
-<section class="border-t border-base-300 bg-base-200 text-base-content">
-  <div class="mx-auto max-w-[72rem] px-4 py-10 md:px-8 md:py-14">
-    <h2 class="section-title">Moving or canceling now</h2>
-    <p class="mt-3 max-w-prose text-[1.0625rem]">It's less than {{ rules.cutoff }} hours away, so call {{ first }}: <a class="link tabular" href="tel:{{ studio.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}">{{ studio.phone }}</a>.</p>
-  </div>
-</section>
-{% endif %}
+  {% endif %}
+  {% else %}
+  <article class="card shadow-sm">
+    <div class="empty border-0">
+      <header>
+        <figure><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></figure>
+        {% if appointment.state == "canceled" %}
+        <h1 class="text-lg font-medium tracking-tight">This {{ appointment.service.name | downcase | escape }} was canceled.</h1>
+        <p>It was {{ appointment.when | escape }}. Nothing to pay.</p>
+        {% elsif appointment.state == "past" %}
+        <h1 class="text-lg font-medium tracking-tight">This {{ appointment.service.name | downcase | escape }} was on {{ appointment.on | escape }}.</h1>
+        <p>For another one, choose a time.</p>
+        {% elsif params.t %}
+        <h1 class="text-lg font-medium tracking-tight">This link doesn't match a booking.</h1>
+        <p>Check the e-mail you got, or call {{ first }} at <a class="tabular-nums underline underline-offset-4" href="{{ tel }}">{{ studio.phone }}</a>.</p>
+        {% else %}
+        <h1 class="text-lg font-medium tracking-tight">Open the link from your e-mail.</h1>
+        <p>Every booking comes with a private link, in its confirmation and its reminder: it opens your appointment here, to move or cancel it. Lost it? Call {{ first }} at <a class="tabular-nums underline underline-offset-4" href="{{ tel }}">{{ studio.phone }}</a>.</p>
+        {% endif %}
+      </header>
+      <section><a class="btn whitespace-nowrap" href="{% if appointment.state == 'canceled' %}/?service={{ appointment.service.id | escape }}{% else %}/{% endif %}">{% if appointment.state == "canceled" %}Book another time{% else %}Book a fitting{% endif %}</a></section>
+    </div>
+  </article>
+  {% endif %}
+</div>
 </main>
-{% render 'footer' %}
+{% render 'footer', data: data %}
 </body>
 </html>

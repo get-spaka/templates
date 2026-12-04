@@ -1,0 +1,39 @@
+{%- comment -%}
+The booking panel's month (from {% load free-times %}, passed as times): its
+name with the months before and after, then the calendar, Monday first: free
+days tinted in cobalt, the day chosen filled, today dotted, days off struck,
+the time off of the month in a line under it. On a phone, the month's days
+from today as a strip instead. Each day is a link (base, then the service
+when there is one), swapped by htmx (hx) without a script needed.
+{%- endcomment -%}
+{% assign month = times.month %}
+<div class="flex items-center justify-between gap-3">
+  <h2 class="text-[15px] font-semibold">{{ month.label }}</h2>
+  <nav class="flex gap-1" aria-label="Months">
+    {% if month.prev %}{% capture u %}{{ base }}{{ sq }}month={{ month.prev }}{% endcapture %}<a class="btn" data-variant="outline" data-size="icon-sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }} rel="prev" aria-label="Month before"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></a>{% else %}<span class="btn opacity-40" data-variant="outline" data-size="icon-sm" aria-disabled="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></span>{% endif %}
+    {% if month.next %}{% capture u %}{{ base }}{{ sq }}month={{ month.next }}{% endcapture %}<a class="btn" data-variant="outline" data-size="icon-sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }} rel="next" data-month="{{ month.next }}" aria-label="Month after"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></a>{% else %}<span class="btn opacity-40" data-variant="outline" data-size="icon-sm" aria-disabled="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></span>{% endif %}
+  </nav>
+</div>
+<div class="mt-4 hidden grid-cols-7 gap-1 text-center text-sm tabular-nums lg:grid" data-month-grid>
+  {% assign weekdays = "Mon,Tue,Wed,Thu,Fri,Sat,Sun" | split: "," %}{% for wd in weekdays %}<span class="pb-1 text-xs font-medium text-muted-foreground" aria-hidden="true">{{ wd }}</span>{% endfor %}
+  {% for c in month.cells %}
+  {% if c.pad %}<span aria-hidden="true"></span>
+  {% elsif c.kind == "past" %}<span class="grid h-11 place-items-center rounded-md text-muted-foreground/45">{{ c.n }}</span>
+  {% else %}
+  {% capture u %}{{ base }}{{ sq }}day={{ c.date }}{% endcapture %}
+  {% if c.date == times.day.date %}{% assign look = "bg-primary font-semibold text-primary-foreground" %}{% elsif c.kind == "free" %}{% assign look = "bg-primary/10 font-semibold text-primary hover:bg-primary/20" %}{% elsif c.kind == "off" %}{% assign look = "text-muted-foreground line-through hover:bg-muted" %}{% else %}{% assign look = "text-muted-foreground hover:bg-muted" %}{% endif %}
+  <a class="relative grid h-11 place-items-center rounded-md transition-colors {{ look }}{% if c.today %} after:absolute after:bottom-1.5 after:size-1 after:rounded-full after:bg-current{% endif %}" href="{{ u }}" hx-get="{{ u }}" {{ hx }} data-date="{{ c.date }}" data-day="{{ c.kind }}" data-free="{{ c.free }}"{% if c.today %} data-today{% endif %}{% if c.date == times.day.date %} aria-current="date"{% endif %} aria-label="{{ c.long }}{% if c.kind == 'free' %}, {{ c.free }} free{% endif %}">{{ c.n }}</a>
+  {% endif %}
+  {% endfor %}
+</div>
+<ul class="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] lg:hidden" aria-label="Days">
+  {% for c in month.cells %}{% unless c.pad or c.kind == "past" %}
+  {% capture u %}{{ base }}{{ sq }}day={{ c.date }}{% endcapture %}
+  {% if c.date == times.day.date %}{% assign look = "border-foreground bg-foreground text-background" %}{% elsif c.kind == "free" %}{% assign look = "border-primary/30 bg-primary/10 text-primary" %}{% elsif c.kind == "off" %}{% assign look = "border-border text-muted-foreground line-through" %}{% else %}{% assign look = "border-border text-muted-foreground" %}{% endif %}
+  <li class="shrink-0"><a class="flex w-12 flex-col items-center rounded-md border py-1.5 leading-tight tabular-nums {{ look }}" href="{{ u }}" hx-get="{{ u }}" {{ hx }}{% if c.date == times.day.date %} aria-current="date"{% endif %} aria-label="{{ c.long }}"><span class="text-xs">{{ c.wd }}</span><span class="font-semibold">{{ c.n }}</span></a></li>
+  {% endunless %}{% endfor %}
+</ul>
+<p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+  <span class="inline-flex items-center gap-1.5"><i class="size-2.5 rounded-sm bg-primary/15" aria-hidden="true"></i>Free times</span>
+  {% for note in month.notes %}<span>{{ note }}</span>{% endfor %}
+</p>

@@ -1,20 +1,40 @@
-{%- comment -%} A time taken meanwhile (answer from server/book.ts or server/move.ts): what happened, that day's ruler again, and the form as it was, to choose another time. {%- endcomment -%}
-<form class="week" hx-post="/_server/{{ answer.action }}" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#week-problems" data-week>
+{%- comment -%}
+A time taken meanwhile (answer, from server/book.ts or server/move.ts), in
+the form's place: an alert that says what happened, then that day's ruler
+and free times again as a choice, and the form as it was (who is coming for
+a booking, the private link's token for a move), to take another time.
+{%- endcomment -%}
+{% assign studio = data.studio | first %}
+{% if answer.action == "move" %}{% capture back %}/appointment?t={{ answer.token | escape }}&{% endcapture %}{% else %}{% capture back %}/?service={{ answer.service.id | escape }}&{% endcapture %}{% endif %}
+<form class="{% if answer.action == 'book' %}grid lg:grid-cols-[17rem_minmax(0,1fr)]{% endif %}" hx-post="/_server/{{ answer.action }}" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#again-problems" hx-disable="find button">
   <input type="hidden" name="service" value="{{ answer.service.id | escape }}">
   {% if answer.token != "" %}<input type="hidden" name="t" value="{{ answer.token | escape }}">{% endif %}
-  <div class="taken-note" role="alert">
-    <p class="font-medium">{{ answer.message | escape }}</p>
-    <p>{{ answer.lead | escape }}{% if answer.next %} The next free time is <a class="link" href="?{% if answer.token != "" %}t={{ answer.token | escape }}&{% endif %}week={{ answer.next.week }}#week">{{ answer.next.long }}</a>.{% endif %}</p>
-  </div>
-  <fieldset class="days">
-    <legend class="step"><span class="step-n">1</span><span class="step-title">Choose another time</span></legend>
-    <div class="scale" style="--quarters: {{ answer.scale.quarters }}" aria-hidden="true"><span class="scale-pad"></span><span class="scale-hours">{% for h in answer.scale.hours %}<span>{{ h }}</span>{% endfor %}</span></div>
-    {% render 'day-ruler', day: answer.day, scale: answer.scale %}
-  </fieldset>
-  <div id="week-problems" aria-live="polite"></div>
-  {% if answer.action == "move" %}
-  <div class="fields"><button class="btn btn-primary">Move to this time</button></div>
-  {% else %}
-  {% render 'booking-fields', data: data, fields: answer.fields %}
+  {% if answer.action == "book" %}
+  <section class="border-b p-5 lg:border-r lg:border-b-0 border-border">
+    {% render 'person', studio: studio %}
+    <h2 class="mt-6 text-[15px] font-semibold">{{ answer.service.name | escape }}</h2>
+    <a class="btn mt-4 whitespace-nowrap" data-variant="outline" data-size="sm" href="{{ back }}day={{ answer.day.date }}">Change</a>
+  </section>
   {% endif %}
+  <section class="{% if answer.action == 'book' %}p-5 lg:p-6{% endif %}">
+    <div class="alert" data-variant="destructive" role="alert">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75v3.75M8 10.75v.5"/></svg>
+      <h2>{{ answer.message | escape }}</h2>
+      <section>{{ answer.lead | escape }}{% if answer.next %} The next free time is <a class="font-medium" href="{{ back }}day={{ answer.next.day }}&start={{ answer.next.value }}">{{ answer.next.long }}</a>.{% endif %}</section>
+    </div>
+    {% if answer.day.times.size > 0 %}
+    <fieldset class="mt-5">
+      <legend class="text-[15px] font-semibold tabular-nums">{{ answer.day.short }}</legend>
+      {% render 'day-ruler', day: answer.day %}
+      <div class="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+        {% for t in answer.day.times %}<label class="btn w-full px-1 font-semibold tabular-nums text-primary has-checked:border-foreground has-checked:bg-foreground has-checked:text-background" data-variant="outline" data-start="{{ t.value }}"><input class="sr-only" type="radio" name="start" value="{{ t.value }}" required>{{ t.time }}</label>{% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+    {% if answer.action == "book" %}<div class="mt-6">{% render 'booking-fields', data: data, fields: answer.fields, prefix: "again" %}</div>{% endif %}
+    <div class="mt-4" id="again-problems" aria-live="polite"></div>
+    {% if answer.day.times.size > 0 %}
+    <button type="submit" class="btn mt-5 whitespace-nowrap" data-size="lg">{% if answer.action == "move" %}Move to this time{% else %}Book this time{% endif %}</button>
+    {% endif %}
+  </section>
 </form>

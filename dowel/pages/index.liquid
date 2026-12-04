@@ -8,36 +8,28 @@
 <meta property="og:description" content="Bring a lamp that flickers or a jacket with a torn seam, and fix it with a volunteer. Free, on the second Saturday of each month.">
 </head>
 <body>
+<div class="min-h-dvh bg-muted">
 {% render 'header' %}
-<main>
+<main class="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 py-5 md:gap-12 md:px-6 md:py-10">
 {% load places %}
 {%- if places.next %}
-{% render 'next-session', session: places.next %}
-{% render 'sessions-list', sessions: places.later %}
+{% render 'panel', session: places.next, wanted: params.kind, here: "/" %}
+{% render 'sessions', sessions: places.later %}
 {%- else %}
 {%- comment -%} With no answer from the load (a static export, a check): the sessions as their records say, every place free. {%- endcomment -%}
 {%- assign today = "now" | date: "%Y-%m-%d" -%}
 {%- assign ahead = "" | split: "" -%}
 {%- for record in data.sessions %}{% assign day = record.date | date: "%Y-%m-%d" %}{% if day >= today %}{% assign ahead = ahead | push: record %}{% endif %}{% endfor -%}
 {%- if ahead.size > 0 %}
-{% render 'next-session', session: ahead.first %}
+{% render 'panel', session: ahead.first, wanted: params.kind, here: "/" %}
 {%- assign later = ahead | slice: 1, 50 %}
-{% render 'sessions-list', sessions: later %}
+{% render 'sessions', sessions: later %}
 {%- else %}
-{% render 'sessions-list', sessions: ahead, title: "The next sessions" %}
+{% render 'sessions', sessions: ahead %}
 {%- endif %}
-{%- endif %}
-{% render 'how-it-works', closes: places.next.closes_label %}
-{%- if places.past.size > 0 %}
-{%- assign last = places.past.first %}
-<section class="border-t border-base-300 bg-base-100" aria-label="Last time">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-4 gap-y-2 px-5 py-8 md:px-8">
-    <span class="tape">Last time</span>
-    <a href="{{ last.url }}" class="link link-hover font-medium">{{ last.weekday }}, {{ last.month }} {{ last.day }}: {{ last.theme | default: last.title }}</a>
-  </div>
-</section>
 {%- endif %}
 </main>
 {% render 'footer' %}
+</div>
 </body>
 </html>

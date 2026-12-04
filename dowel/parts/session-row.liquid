@@ -1,40 +1,30 @@
-{%- comment -%}
-  A session in the list: its date on a small card, its theme and hours, a kind's chairs on a line
-  of their own width (rows of eight that wrap whole), and Register or Waiting list. Params: session (from {% load places %}, or a record of
-  Sessions when the load answered nothing).
-{%- endcomment -%}
-{%- assign url = session.url -%}{% unless url %}{% assign url = "/sessions/" | append: session.id %}{% endunless -%}
-{%- assign kinds = session.kinds -%}
-{%- unless session.url -%}
-  {%- assign kinds = "" | split: "" -%}
-  {%- for id in session.kinds %}{% assign found = data.kinds | where: "id", id | first %}{% if found %}{% assign kinds = kinds | push: found %}{% endif %}{% endfor -%}
-  {%- if kinds.size == 0 %}{% assign kinds = data.kinds %}{% endif -%}
-{%- endunless -%}
-<li class="session-row">
-  <a href="{{ url }}" class="row-link grid gap-5 py-6 sm:grid-cols-[4.75rem_minmax(0,1fr)_auto] sm:items-center sm:gap-7">
-    <span class="session-date" aria-hidden="true">
-      {%- if session.mon %}<span class="label uppercase tracking-[0.12em]">{{ session.mon }}</span><span class="figures text-[2rem]">{{ session.day }}</span>{% else %}<span class="slab text-lg">{{ session.title }}</span>{% endif -%}
-    </span>
-    <span class="grid gap-3">
-      <span class="grid gap-1">
-        <span class="row-title slab text-2xl">{% if session.theme != blank %}{{ session.theme }}{% else %}{{ session.title }}{% endif %}</span>
-        <span class="label opacity-80">{% if session.weekday %}{{ session.weekday }}, {{ session.month }} {{ session.day }}, {{ session.hours }}{% else %}{{ session.title }}{% endif %}</span>
-      </span>
-      <span class="flex flex-wrap gap-x-8 gap-y-4">
-        {%- for kind in kinds %}
-        {%- assign total = kind.total | default: kind.places | plus: 0 %}
-        <span class="grid min-w-0 content-start gap-2">
-          <span class="flex flex-wrap items-baseline gap-x-2 text-[0.9375rem]"><span class="font-medium">{{ kind.label }}</span>{% render 'kind-status', kind: kind, session: session %}</span>
-          {% render 'chairs', total: total, taken: kind.taken, waiting: kind.waiting, size: "sm" %}
-        </span>
-        {%- endfor %}
-      </span>
-    </span>
-    <span class="justify-self-start sm:justify-self-end">
-      {%- if session.past %}<span class="label opacity-80">Over</span>
-      {%- elsif session.open == false and session.url %}<span class="label opacity-80">Closed</span>
-      {%- elsif session.full %}<span class="btn btn-outline btn-primary btn-sm pointer-events-none" aria-hidden="true">Waiting list</span>
-      {%- else %}<span class="btn btn-primary btn-sm pointer-events-none" aria-hidden="true">Register</span>{% endif -%}
-    </span>
-  </a>
-</li>
+{%- comment -%} A session in the list of next sessions (parts/sessions.liquid). Params: session (from {% load places %}, or a record of Sessions). {%- endcomment -%}
+{%- if session.url -%}
+  {%- assign url = session.url -%}{%- assign kind = session.kinds.first -%}{%- assign mon = session.mon -%}{%- assign day = session.day -%}
+  {%- assign when = session.short_label | append: " · " | append: session.hours -%}
+{%- else -%}
+  {%- assign url = "/sessions/" | append: session.id -%}
+  {%- assign first = session.kinds.first | default: data.kinds.first.id -%}{%- assign kind = data.kinds | where: "id", first | first -%}
+  {%- assign mon = session.date | date: "%b" -%}{%- assign day = session.date | date: "%e" | strip -%}
+  {%- assign when = session.date | date: "%a, %b %e" | append: " · " | append: session.starts | append: " to " | append: session.ends -%}
+{%- endif -%}
+{%- assign total = kind.total | default: kind.places | plus: 0 -%}
+{%- assign taken = kind.taken | plus: 0 -%}
+{%- assign percent = 0 %}{% if total > 0 %}{% assign percent = taken | times: 100 | divided_by: total | floor %}{% endif -%}
+<a class="item rounded-none px-4 py-3 sm:px-5" href="{{ url }}">
+  <figure>{% render 'date-tile', mon: mon, day: day, size: "lg" %}</figure>
+  <section class="min-w-0">
+    <h3 class="text-sm font-semibold">{% if session.theme != blank %}{{ session.theme }}{% else %}{{ session.title }}{% endif %}</h3>
+    <p class="text-[0.8125rem] tabular-nums">{{ when }}</p>
+  </section>
+  <section class="hidden w-32 gap-1.5 sm:flex" aria-label="{{ kind.label }}: {{ taken }} of {{ total }} places taken">
+    <div class="progress{% if kind.full %} [&>span]:bg-error{% elsif kind.last %} [&>span]:bg-warning{% endif %}" aria-hidden="true"><span style="width: {{ percent }}%"></span></div>
+    <p class="text-xs tabular-nums">{{ taken }} of {{ total }}</p>
+  </section>
+  <aside>
+    {%- if session.past %}<span class="text-xs text-muted-foreground">Over</span>
+    {%- elsif session.url and session.open == false %}<span class="text-xs text-muted-foreground">Closed</span>
+    {%- elsif session.full %}<span class="btn whitespace-nowrap" data-variant="outline" data-size="sm" aria-hidden="true">Waiting list</span>
+    {%- else %}<span class="btn whitespace-nowrap" data-variant="outline" data-size="sm" aria-hidden="true">Register</span>{% endif -%}
+  </aside>
+</a>

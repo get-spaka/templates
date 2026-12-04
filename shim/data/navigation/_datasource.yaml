@@ -12,4 +12,4 @@ fields:
     label: Where
     kind: choice
     choices: [header, footer, both]
-order: [book, contact]
+order: [book, appointment]

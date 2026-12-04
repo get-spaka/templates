@@ -8,11 +8,13 @@
 <meta property="og:description" content="{{ record.name }} in {{ record.town }}: what it sells, when it's open and how to pay.">
 </head>
 <body>
+<div class="flex min-h-dvh flex-col">
 {% render 'header', page: page %}
-<main>
+<main class="flex-1 bg-muted">
 {% load entry id: record.id, at: params.at %}
 {% render 'stand-page', stand: record, entry: entry %}
 </main>
 {% render 'footer' %}
+</div>
 </body>
 </html>

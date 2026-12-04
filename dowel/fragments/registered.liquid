@@ -1,37 +1,32 @@
 {%- comment -%}
-  What a registration answers (server/register.ts), in place of the form: registered, the code on
-  its tag and the kind's chairs with yours ringed; on the waiting list, the rank and the stools.
-  Either way the private link and the calendar file, which the e-mail carries too once set up.
+  What a registration answers (server/register.ts), in place of the form: registered, the code large in
+  its field and the visitor's initials joining the stack ("You, Dana and 22 others"); on the waiting list,
+  the rank. Either way the private link with a Copy button and the calendar file, which the e-mail
+  carries too once e-mail is set up.
 {%- endcomment -%}
-<section id="register" class="grid gap-6 rounded-box border border-base-300 bg-base-200 p-5 md:p-7" role="status" aria-labelledby="registered-title">
-  {%- if answer.status == "registered" %}
-  <p><span class="tape">Registered</span></p>
-  <div class="grid gap-2">
-    <h2 id="registered-title" class="text-[2rem]">You're in, {{ answer.first_name }}.</h2>
+<section id="register" class="card gap-5 py-5 shadow-sm" role="status" aria-labelledby="registered-title">
+  <header class="grid gap-2 px-5">
+    {%- if answer.status == "registered" %}
+    <span class="badge w-fit whitespace-nowrap" data-variant="outline"><span class="size-1.5 rounded-full bg-success" aria-hidden="true"></span>Registered</span>
+    <h2 id="registered-title" class="text-lg font-semibold tracking-tight">You're in, {{ answer.first_name }}.</h2>
     <p>{{ answer.kind.label }}, {{ answer.session.date_label }}, {{ answer.session.hours }}.</p>
-  </div>
-  <div class="grid gap-3">
-    {% render 'code-tag', code: answer.code %}
-    <p>Show this code at the door, or just say your name.</p>
-  </div>
-  <div class="grid gap-3 border-t border-base-300 pt-5">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h3 class="slab text-xl">{{ answer.kind.label }}</h3><p class="label">{{ answer.kind.taken }} of {{ answer.kind.total }} taken · <span class="font-bold">ringed: yours</span></p></div>
-    {% render 'chairs', total: answer.kind.total, taken: answer.kind.taken, waiting: answer.kind.waiting, mine: answer.mine %}
-  </div>
-  {%- else %}
-  <p><span class="tape">Waiting list</span></p>
-  <div class="grid gap-2">
-    <h2 id="registered-title" class="text-[2rem]">You're {{ answer.rank_label }} on the waiting list.</h2>
+    {%- else %}
+    <span class="badge w-fit whitespace-nowrap" data-variant="outline"><span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>Waiting list</span>
+    <h2 id="registered-title" class="text-lg font-semibold tracking-tight">You're {{ answer.rank_label }} on the waiting list.</h2>
     <p>You're {{ answer.rank_label }} on the waiting list for {{ answer.kind.label }}, {{ answer.session.date_label }}. If a place opens before {{ answer.session.closes_label }}, it's yours and we'll e-mail you.</p>
-  </div>
-  <div class="grid gap-3 border-t border-base-300 pt-5">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h3 class="slab text-xl">{{ answer.kind.label }}</h3><p class="label">Full · {{ answer.kind.waiting }} waiting</p></div>
-    {% render 'chairs', total: answer.kind.total, taken: answer.kind.taken, waiting: answer.kind.waiting %}
-  </div>
-  <div class="grid gap-3">
-    <p class="label">Your code, if you move up</p>
-    {% render 'code-tag', code: answer.code %}
-  </div>
-  {%- endif %}
-  {% render 'private-link', link: answer.link, calendar: answer.calendar %}
+    {%- endif %}
+  </header>
+  <section class="grid gap-5 px-5">
+    {%- if answer.status == "registered" %}
+    {% render 'code', code: answer.code, hint: "Show this code at the door, or just say your name." %}
+    {%- else %}
+    {% render 'code', code: answer.code, label: "Your code, if you move up" %}
+    {%- endif %}
+    {%- if answer.kind.stack %}
+    <div class="border-t border-border pt-4">{% render 'stack', kind: answer.kind, session: answer.session %}</div>
+    {%- endif %}
+  </section>
+  <footer class="grid gap-4 border-t border-border px-5 pt-5">
+    {% render 'private-link', link: answer.link, calendar: answer.calendar %}
+  </footer>
 </section>

@@ -1,8 +1,8 @@
 {
   "id": "fingerpost",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": "Fingerpost",
-  "description": "A directory people search, filter and add to: the list narrows as they type, the address keeps the search, each entry says whether it is open now, a map opens on demand, and anyone can propose a listing or a correction for the maker to approve.",
+  "description": "A directory people search, filter and add to: the list beside a map, under a filter bar, the rows sliding to their new places as the visitor types, each stand saying in a badge whether it is open now, and anyone proposing a listing or a correction for the maker to approve.",
   "category": "app",
   "tags": [
     "directory",
@@ -21,5 +21,8 @@
     "url": "https://spaka.app"
   },
   "licence": "MIT",
-  "app": "0.2.0"
+  "app": "0.2.0",
+  "shoot": {
+    "clock": "2027-09-18T09:40:00-04:00"
+  }
 }

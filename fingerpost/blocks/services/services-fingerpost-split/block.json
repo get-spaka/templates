@@ -1,0 +1,18 @@
+{
+  "name": "Fingerpost list and map",
+  "kind": "services",
+  "source": "spaka",
+  "description": "A directory as a product: a filter bar (a search field, chips for open now, this weekend and what is sold, More), then the list beside a map that fills the rest of the screen. Each row has its photo, its status as a badge with a dot and its distance; the rows slide to their new places as the visitor types, and a row and its pin mark each other.",
+  "tags": ["directory", "search", "filters", "chips", "listings", "map", "open now", "app"],
+  "mood": ["friendly", "practical"],
+  "synonyms": [
+    "directory",
+    "list and map",
+    "store locator",
+    "find a place",
+    "annuaire",
+    "liste et carte",
+    "recherche",
+    "filtres"
+  ]
+}

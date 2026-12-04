@@ -6,38 +6,51 @@
 <meta name="description" content="A farm stand proposed by a neighbor and checked by {{ directory.keeper }}: what it sells, when it's open and how to pay.">
 </head>
 <body>
+<div class="flex min-h-dvh flex-col">
 {% render 'header', page: page %}
-<main>
+<main class="flex-1 bg-muted">
 {% if params.id %}
 {% load entry id: params.id, at: params.at %}
 {% if entry %}
 {% render 'stand-page', stand: entry, entry: entry %}
 {% else %}
-<section class="mx-auto max-w-[84rem] px-4 py-24 md:px-8">
-  <a href="/" class="back-link">All stands</a>
-  <h1 class="stand-title mt-6">That stand isn't listed.</h1>
-  <p class="mt-4 max-w-prose text-[1.125rem]">It may be waiting for {{ directory.keeper_first }} to check it, or its address may be cut short. Every stand that is listed is on the first page.</p>
-  <a href="/add" class="btn btn-primary mt-8">Add a stand</a>
-</section>
+<div class="mx-auto max-w-xl px-4 py-16">
+  <div class="empty gap-4 rounded-xl border border-dashed border-border bg-background px-6 py-12">
+    <header class="gap-2">
+      <h1 class="text-lg font-semibold tracking-tight">That stand isn't listed.</h1>
+      <p class="text-sm text-muted-foreground">It may be waiting for {{ directory.keeper_first }} to check it, or its address may be cut short. Every stand that is listed is on the first page.</p>
+    </header>
+    <section class="flex-row justify-center gap-2">
+      <a href="/" class="btn whitespace-nowrap" data-variant="outline" data-size="sm">All stands</a>
+      <a href="/add" class="btn whitespace-nowrap" data-size="sm">Add a stand</a>
+    </section>
+  </div>
+</div>
 {% endif %}
 {% else %}
 {% load search at: params.at %}
-<section class="mx-auto max-w-[84rem] px-4 pt-8 pb-20 md:px-8 md:pt-12 md:pb-28">
-  <a href="/" class="back-link">All stands</a>
-  <h1 class="stand-title mt-6">Added by neighbors</h1>
-  <p class="mt-4 max-w-prose text-[1.125rem] leading-relaxed">Stands proposed by people who buy there, each checked by {{ directory.keeper_first }} before it shows. Know one that's missing? Add it.</p>
-  {% assign added = search.stands | where: "kind", "proposal" %}
-  {% if added.size > 0 %}
-  <div class="stand-grid mt-10">
-    {% for stand in added %}{% render 'stand-card', stand: stand %}{% endfor %}
+<div class="mx-auto max-w-2xl px-4 pt-4 pb-12 md:pt-6">
+  <a href="/" class="btn -ms-2 whitespace-nowrap" data-variant="ghost" data-size="sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All stands</a>
+  <div class="card mt-3 gap-0 py-0">
+    <header class="grid gap-1 border-b border-border px-5 py-5">
+      <h1 class="text-2xl font-semibold tracking-tight">Added by neighbors</h1>
+      <p class="text-sm text-muted-foreground">Stands proposed by people who buy there, each checked by {{ directory.keeper_first }} before it shows.</p>
+    </header>
+    {% assign added = search.stands | where: "kind", "proposal" %}
+    {% if added.size > 0 %}
+    <div class="-mb-px">{% for stand in added %}{% render 'stand-row', stand: stand %}{% endfor %}</div>
+    {% else %}
+    <p class="px-5 py-8 text-sm text-muted-foreground">None yet.</p>
+    {% endif %}
+    <footer class="flex flex-wrap items-center gap-3 border-t border-border px-5 py-4">
+      <p class="text-[0.8125rem] text-muted-foreground">Know one that's missing?</p>
+      <a href="/add" class="btn ms-auto whitespace-nowrap" data-size="sm">Add a stand</a>
+    </footer>
   </div>
-  {% else %}
-  <p class="empty-title mt-10">None yet.</p>
-  {% endif %}
-  <a href="/add" class="btn btn-primary mt-10">Add a stand</a>
-</section>
+</div>
 {% endif %}
 </main>
 {% render 'footer' %}
+</div>
 </body>
 </html>

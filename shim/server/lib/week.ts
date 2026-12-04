@@ -10,6 +10,7 @@ import {
   longDay,
   monthDay,
   quarterKey,
+  readKey,
   rulerDay,
   shortMonthDay,
   shortWeekday,
@@ -92,11 +93,7 @@ export function place(
   return { ok: true, keys };
 }
 
-/** The hours along the top of the week: "8 am", 9, 10, 11, "12 pm", 1, 2… */
-export const scaleHours = (scale: { from: number; to: number }) =>
-  Array.from({ length: (scale.to - scale.from) / 60 }, (_, i) => hourMark(scale.from / 60 + i, i === 0));
-
-/** The hours every day's ruler spans, from the earliest opening to the latest closing of the week. */
+/** The hours every day spans, from the earliest opening to the latest closing of the week. */
 export function scaleOf(studio: Studio): { from: number; to: number } {
   const spans = [...studio.hours.values()].flat();
   if (!spans.length) return { from: 9 * 60, to: 17 * 60 };
@@ -115,7 +112,7 @@ function reopens(studio: Studio, date: string): string | undefined {
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 const plural = (weekday: string) => `${weekday[0]!.toUpperCase()}${weekday.slice(1)}s`;
 
-/** One day of a service's week, as its ruler draws it. */
+/** One day of a service, quarter by quarter: free, taken, too soon, open but too short, or closed. */
 export function planDay(date: string, service: Service, studio: Studio, b: Bounds, taken: Taken): Day {
   const day = { date, label: rulerDay(date), long: longDay(date), hours: [] as Hour[], free: 0 };
   const off = offOn(studio, date);
@@ -196,9 +193,144 @@ export function when(date: string, minutes: number, b?: Bounds) {
   };
 }
 
-/** "Dec 8 – 14", "Dec 29 – Jan 4". */
-export function weekLabel(from: string): string {
-  const to = addDays(from, 6);
-  const [a, b] = [shortMonthDay(from), shortMonthDay(to)];
-  return a.split(" ")[0] === b.split(" ")[0] ? `${a} – ${b.split(" ")[1]}` : `${a} – ${b}`;
+/** A free start on a day, and where it falls on the day's ruler, in percent. */
+export type Time = { time: string; value: string; at: number };
+export type RulerSpan = { kind: "taken" | "gap" | "soon"; left: number; width: number };
+export type Mark = { label: string; at: number; align: "start" | "center" | "end" };
+/** The ruler of a day, from its opening to its closing: the spans not free, and the hours marked under it. */
+export type Ruler = { from: number; to: number; spans: RulerSpan[]; marks: Mark[] };
+export type Drawn = Day & {
+  /** "Wed, Dec 9". */
+  short: string;
+  /** "Wednesday". */
+  weekday: string;
+  ruler: Ruler | null;
+  times: Time[];
+};
+
+const percent = (n: number) => Math.round(n * 100) / 100;
+const minutesIn = (key: string) => readKey(key)?.minutes ?? 0;
+
+/** Where a time falls on a ruler, in percent. */
+export const rulerAt = (ruler: Ruler, minutes: number) =>
+  percent(((minutes - ruler.from) / (ruler.to - ruler.from)) * 100);
+
+/** One day as the booking panel draws it: its free times, and its ruler from opening to closing. */
+export function drawDay(day: Day): Drawn {
+  const quarters = day.hours.flatMap((h) => h.quarters);
+  const first = quarters.findIndex((q) => q.kind !== "closed");
+  const last = quarters.findLastIndex((q) => q.kind !== "closed");
+  const weekday = longDay(day.date).split(",")[0]!;
+  const short = `${shortWeekday(day.date)}, ${shortMonthDay(day.date)}`;
+  if (first < 0) return { ...day, short, weekday, ruler: null, times: [] };
+  const from = minutesIn(quarters[first]!.value);
+  const to = minutesIn(quarters[last]!.value) + 15;
+  const ruler: Ruler = { from, to, spans: [], marks: [] };
+  const kindOf = (kind: QuarterKind): RulerSpan["kind"] | undefined =>
+    kind === "taken" ? "taken" : kind === "closed" ? "gap" : kind === "soon" ? "soon" : undefined;
+  for (let i = first; i <= last; i++) {
+    const kind = kindOf(quarters[i]!.kind);
+    if (!kind) continue;
+    const start = minutesIn(quarters[i]!.value);
+    const span = ruler.spans.at(-1);
+    const end = span ? span.left + span.width : -1;
+    if (span && span.kind === kind && Math.abs(end - rulerAt(ruler, start)) < 0.01)
+      span.width = percent(rulerAt(ruler, start + 15) - span.left);
+    else
+      ruler.spans.push({
+        kind,
+        left: rulerAt(ruler, start),
+        width: rulerAt(ruler, start + 15) - rulerAt(ruler, start),
+      });
+  }
+  // The hours under it: the opening, every so many hours, and the closing.
+  const step = to - from >= 7 * 60 ? 3 : to - from >= 4 * 60 ? 2 : 1;
+  const lastHour = Math.floor(to / 60);
+  const hours: number[] = [];
+  for (let h = Math.ceil(from / 60); h <= lastHour; h += step) hours.push(h);
+  if (hours.at(-1) !== lastHour) {
+    if ((lastHour - hours.at(-1)!) * 2 < step) hours.pop();
+    hours.push(lastHour);
+  }
+  ruler.marks = hours.map((h, i) => {
+    const at = rulerAt(ruler, h * 60);
+    return {
+      label: hourMark(h, i === 0 || i === hours.length - 1),
+      at,
+      align: at <= 0 ? "start" : at >= 100 ? "end" : "center",
+    };
+  });
+  const times = quarters
+    .filter((q) => q.kind === "free")
+    .map((q) => ({ time: q.time, value: q.value, at: rulerAt(ruler, minutesIn(q.value)) }));
+  return { ...day, short, weekday, ruler, times };
+}
+
+export type Cell =
+  | { pad: true }
+  | {
+      pad: false;
+      date: string;
+      /** The day of the month: 9. */
+      n: number;
+      /** "free" when a time is free; otherwise why not: "full", "soon", "off", "closed", "later", or "past". */
+      kind: "free" | Exclude<DayKind, "open"> | "past";
+      free: number;
+      today: boolean;
+      /** "Wednesday, December 9". */
+      long: string;
+      /** "Wed". */
+      wd: string;
+    };
+
+const MONTH = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+const MONTH_NAME = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long" });
+
+/** The month a day or "2026-12" is in, as "2026-12"; the months before and after. */
+const monthAfter = (month: string, by: number) => {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
+};
+
+/** A month of a service as the booking panel's calendar draws it, Monday first. */
+export function monthOf(month: string, service: Service, studio: Studio, b: Bounds, taken: Taken) {
+  const first = `${month}-01`;
+  const next = monthAfter(month, 1);
+  const lead = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const cells: Cell[] = Array.from({ length: lead }, () => ({ pad: true as const }));
+  let freeDays = 0;
+  for (let date = first; date < `${next}-01`; date = addDays(date, 1)) {
+    const base = {
+      pad: false as const,
+      date,
+      n: Number(date.slice(8)),
+      today: date === b.today,
+      long: longDay(date),
+      wd: shortWeekday(date),
+    };
+    if (date < b.today) {
+      cells.push({ ...base, kind: "past", free: 0 });
+      continue;
+    }
+    const day = planDay(date, service, studio, b, taken);
+    if (day.free) freeDays++;
+    cells.push({ ...base, kind: day.kind === "open" ? "free" : day.kind, free: day.free });
+  }
+  const last = `${next}-01`;
+  const notes = studio.off
+    .filter((o) => o.from < last && o.to >= first && o.to >= b.today)
+    .map((o) => {
+      const note = o.note.replace(/\.$/, "");
+      return `${shortMonthDay(o.from)} – ${shortMonthDay(o.to)}: ${note.charAt(0).toLowerCase()}${note.slice(1)}`;
+    });
+  return {
+    id: month,
+    label: MONTH.format(new Date(`${first}T00:00:00Z`)),
+    name: MONTH_NAME.format(new Date(`${first}T00:00:00Z`)),
+    prev: month > b.today.slice(0, 7) ? monthAfter(month, -1) : null,
+    next: next <= b.last.slice(0, 7) ? next : null,
+    cells,
+    free: freeDays,
+    notes,
+  };
 }

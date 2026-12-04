@@ -1,0 +1,36 @@
+{%- comment -%}
+The booking panel's second step (from {% load free-times %} with a start,
+passed as times): a summary column (service, day, time, place, price, and
+"Change", back to the first step), then who is coming and "Book this time".
+It posts to server/book.ts, whose answer (fragments/booked.liquid) takes the
+form's place. compact: inside the phone's sheet, the summary shortened.
+{%- endcomment -%}
+{% assign studio = data.studio | first %}{% assign rules = data.booking-rules | first %}{% assign pick = times.pick %}{% assign p = prefix | default: "book" %}
+<form class="{% if compact %}grid gap-5{% else %}grid lg:grid-cols-[17rem_minmax(0,1fr)]{% endif %}" hx-post="/_server/book" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#{{ p }}-problems" hx-disable="find button">
+  <input type="hidden" name="service" value="{{ times.service.id }}">
+  <input type="hidden" name="start" value="{{ pick.value }}">
+  {% unless compact %}
+  <section class="border-b p-5 lg:border-r lg:border-b-0 border-border">
+    {% render 'person', studio: studio %}
+    <h2 class="mt-6 text-[15px] font-semibold">{{ times.service.name }}</h2>
+    <dl class="mt-3 grid gap-3 text-sm">
+      <div class="flex gap-3"><dt class="sr-only">When</dt><svg class="mt-0.5 size-4 shrink-0 text-muted-foreground" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><dd class="tabular-nums">{{ pick.long | split: " at " | first }}<br><span class="text-muted-foreground">{{ pick.time }} – {{ pick.until }}, {{ times.zone }}</span></dd></div>
+      <div class="flex gap-3"><dt class="sr-only">Where</dt><svg class="mt-0.5 size-4 shrink-0 text-muted-foreground" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-7.75a4.5 4.5 0 0 0-9 0C3.5 10.3 8 14.5 8 14.5z"/><circle cx="8" cy="6.75" r="1.6"/></svg><dd>{{ studio.street }}<br><span class="text-muted-foreground">{{ studio.city }}</span></dd></div>
+      {% if times.service.price != "" %}<div class="flex gap-3"><dt class="sr-only">Price</dt><svg class="mt-0.5 size-4 shrink-0 text-muted-foreground" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8.5V3a.5.5 0 0 1 .5-.5h5.5l5 5-6 6z"/><circle cx="5.5" cy="5.5" r="1"/></svg><dd class="tabular-nums">{{ times.service.price }} <span class="text-muted-foreground">· {{ times.service.length }}</span></dd></div>{% endif %}
+    </dl>
+    <a class="btn mt-5 whitespace-nowrap" data-variant="outline" data-size="sm" href="/?service={{ times.service.id }}&day={{ pick.date }}&start={{ pick.value }}">Change</a>
+  </section>
+  {% endunless %}
+  <section class="{% unless compact %}p-5 lg:p-6{% endunless %}">
+    {% unless compact %}
+    <h1 class="text-2xl font-semibold tracking-tight">Your details</h1>
+    <p class="mt-1 text-sm text-muted-foreground">You'll get a private link to move or cancel.</p>
+    {% endunless %}
+    <div class="{% unless compact %}mt-5{% endunless %}">{% render 'booking-fields', data: data, fields: fields, prefix: prefix %}</div>
+    <div class="mt-4" id="{{ p }}-problems" aria-live="polite"></div>
+    <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button type="submit" class="btn whitespace-nowrap" data-size="lg">Book this time</button>
+      {% if compact %}<p class="text-xs text-muted-foreground">{{ rules.policy }}</p>{% endif %}
+    </div>
+  </section>
+</form>

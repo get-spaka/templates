@@ -1,35 +1,32 @@
 :root {
-  --theme-color-primary: oklch(0.5 0.095 238);
-  --theme-color-primary-content: oklch(0.985 0.004 238);
-  --theme-color-secondary: oklch(0.92 0.025 238);
-  --theme-color-secondary-content: oklch(0.26 0.035 240);
-  --theme-color-accent: oklch(0.4 0.08 238);
-  --theme-color-accent-content: oklch(0.985 0.004 238);
-  --theme-color-neutral: oklch(0.26 0.035 240);
-  --theme-color-neutral-content: oklch(0.95 0.008 238);
-  --theme-color-surface: oklch(0.985 0.004 238);
-  --theme-color-surface-alt: oklch(0.955 0.009 238);
-  --theme-color-border: oklch(0.87 0.014 238);
-  --theme-color-text: oklch(0.26 0.035 240);
-  --theme-font-heading: "Barlow Semi Condensed", "Barlow", "Arial Narrow", ui-sans-serif, sans-serif;
-  --theme-font-body: "Barlow", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-  --theme-radius: 0.25rem;
-  --theme-radius-field: 0.25rem;
-  --theme-depth: 0;
-  --theme-size: 0.25rem;
-  --theme-border: 1px;
+  --theme-color-primary: oklch(0.52 0.2 264);
+  --theme-color-primary-content: oklch(0.99 0 0);
+  --theme-color-secondary: oklch(0.965 0.006 265);
+  --theme-color-secondary-content: oklch(0.22 0.02 268);
+  --theme-color-accent: oklch(0.52 0.2 264);
+  --theme-color-accent-content: oklch(0.99 0 0);
+  --theme-color-neutral: oklch(0.22 0.02 268);
+  --theme-color-neutral-content: oklch(0.985 0.003 265);
+  --theme-color-surface: oklch(0.985 0.003 265);
+  --theme-color-surface-alt: oklch(0.965 0.006 265);
+  --theme-color-border: oklch(0.915 0.008 265);
+  --theme-color-text: oklch(0.22 0.02 268);
+  --theme-font-heading: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --theme-font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --theme-radius: 0.5rem;
 }
+
 :root[data-spaka-mode="dark"] {
-  --theme-color-primary: oklch(0.74 0.09 238);
-  --theme-color-primary-content: oklch(0.2 0.02 240);
-  --theme-color-secondary: oklch(0.32 0.04 238);
-  --theme-color-secondary-content: oklch(0.94 0.01 238);
-  --theme-color-accent: oklch(0.82 0.07 238);
-  --theme-color-accent-content: oklch(0.2 0.02 240);
-  --theme-color-neutral: oklch(0.15 0.015 240);
-  --theme-color-neutral-content: oklch(0.92 0.01 238);
-  --theme-color-surface: oklch(0.2 0.02 240);
-  --theme-color-surface-alt: oklch(0.245 0.024 240);
-  --theme-color-border: oklch(0.36 0.025 238);
-  --theme-color-text: oklch(0.94 0.01 238);
+  --theme-color-primary: oklch(0.68 0.16 264);
+  --theme-color-primary-content: oklch(0.16 0.02 268);
+  --theme-color-secondary: oklch(0.205 0.014 268);
+  --theme-color-secondary-content: oklch(0.95 0.006 265);
+  --theme-color-accent: oklch(0.68 0.16 264);
+  --theme-color-accent-content: oklch(0.16 0.02 268);
+  --theme-color-neutral: oklch(0.95 0.006 265);
+  --theme-color-neutral-content: oklch(0.17 0.012 268);
+  --theme-color-surface: oklch(0.17 0.012 268);
+  --theme-color-surface-alt: oklch(0.205 0.014 268);
+  --theme-color-border: oklch(0.3 0.014 268);
+  --theme-color-text: oklch(0.95 0.006 265);
 }

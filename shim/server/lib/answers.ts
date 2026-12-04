@@ -1,12 +1,12 @@
 // What the actions answer, shared: the fields a visitor sent, the sentence for
-// a time that cannot be booked, the day's ruler again for a time taken
+// a time that cannot be booked, the day's times again for a time taken
 // meanwhile, and what the pages and e-mails say of an appointment.
 import { cutoffOf, cutoffWords } from "./appointments.ts";
 import type { About } from "./mail.ts";
 import type { Service, Studio } from "./studio.ts";
 import { clock, longDay, zoned } from "./time.ts";
 import type { Fields } from "./types.ts";
-import { type Bounds, nextFree, planDay, scaleHours, scaleOf, type Taken, when } from "./week.ts";
+import { type Bounds, drawDay, nextFree, planDay, type Taken, when } from "./week.ts";
 
 /** One value of a field sent, trimmed. */
 export const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
@@ -31,8 +31,8 @@ export function timeProblem(
   const at = `${longDay(start.date)} at ${clock(start.minutes)}`;
   if (why === "soon")
     return `${at} is too soon to book online. Call ${studio.first} at ${String(studio.info.phone ?? "")}.`;
-  if (why === "later") return `${longDay(start.date)} isn't open for booking yet. Choose a time on the rulers.`;
-  return `${at} isn't a time ${studio.first} takes this booking. Choose one on the rulers.`;
+  if (why === "later") return `${longDay(start.date)} isn't open for booking yet. Choose another day.`;
+  return `${at} isn't a time ${studio.first} takes this booking. Choose one of the free times.`;
 }
 
 /** A time taken meanwhile, or running into another: that day's ruler again, the visitor's fields kept. */
@@ -47,10 +47,9 @@ export function conflict(o: {
   action: "book" | "move";
   token?: string;
 }) {
-  const day = planDay(o.start.date, o.service, o.studio, o.b, o.taken);
+  const day = drawDay(planDay(o.start.date, o.service, o.studio, o.b, o.taken));
   const at = clock(o.start.minutes);
   const next = day.free ? undefined : nextFree(o.start.date, o.service, o.studio, o.b, o.taken);
-  const scale = scaleOf(o.studio);
   return {
     taken: true,
     message:
@@ -61,11 +60,7 @@ export function conflict(o: {
       ? `These times are still free on ${weekday(o.start.date)}:`
       : `Nothing else is free on ${weekday(o.start.date)} for a ${o.service.name.toLowerCase()}.`,
     day,
-    next: next ? { ...when(next.date, next.minutes, o.b), week: next.date } : null,
-    scale: {
-      quarters: (scale.to - scale.from) / 15,
-      hours: scaleHours(scale),
-    },
+    next: next ? { ...when(next.date, next.minutes, o.b), day: next.date } : null,
     zone: o.studio.rules.zoneName,
     service: { id: o.service.id, name: o.service.name },
     fields: o.sent ?? { name: "", email: "", phone: "", note: "" },

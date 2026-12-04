@@ -10,6 +10,7 @@ season_from: June
 season_to: September
 year_round: false
 pay: [cash, Venmo]
+price: "$10 a bunch"
 address: 61 Sargent Hill Road, Hollis, NH 03049
 map: https://www.openstreetmap.org/?mlat=42.7489&mlon=-71.5712#map=15/42.7489/-71.5712
 latitude: 42.7489

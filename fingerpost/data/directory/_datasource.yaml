@@ -7,9 +7,6 @@ fields:
   - name: line
     label: What it lists, in a line
     kind: text
-  - name: ask
-    label: The question above the search
-    kind: text
   - name: area
     label: The area
     kind: text
@@ -19,9 +16,6 @@ fields:
   - name: keeper_first
     label: Their first name
     kind: text
-  - name: role
-    label: Who they are
-    kind: text
   - name: email
     label: E-mail (where proposals are sent)
     kind: text
@@ -29,12 +23,8 @@ fields:
     label: Time zone (as America/New_York)
     kind: text
   - name: latitude
-    label: The map's center, latitude
+    label: The center (distances are measured from it), latitude
     kind: number
   - name: longitude
-    label: The map's center, longitude
+    label: The center, longitude
     kind: number
-  - name: checking
-    label: How listings are checked
-    kind: markdown
-body: checking

@@ -1,7 +1,7 @@
-{%- comment -%} What a cancellation answers (server/cancel.ts): what was canceled, and the way to book again. {%- endcomment -%}
-<div class="answer" role="status">
-  <p class="answer-mark">Canceled</p>
-  <p class="answer-line"><s class="text-base-content/55">{{ answer.service.name | escape }}, {{ answer.when | escape }}</s></p>
-  <p class="mt-5 max-w-prose">The time is free again{% if answer.mailed %}, and an e-mail says so{% endif %}. Nothing to pay.</p>
-  <p class="mt-6"><a class="btn btn-primary" href="{{ answer.again | escape }}">Book another time</a></p>
+{%- comment -%} What a cancellation answers (server/cancel.ts), in the dialog's place: what was canceled, and the way to book again. {%- endcomment -%}
+<div class="grid gap-3" role="status">
+  <span class="badge" data-variant="secondary">Canceled</span>
+  <p class="text-sm tabular-nums"><s class="text-muted-foreground">{{ answer.service.name | escape }}, {{ answer.when | escape }}</s></p>
+  <p class="text-sm text-muted-foreground">The time is free again{% if answer.mailed %}, and an e-mail says so{% endif %}. Nothing to pay.</p>
+  <p><a class="btn whitespace-nowrap" href="{{ answer.again | escape }}">Book another time</a></p>
 </div>

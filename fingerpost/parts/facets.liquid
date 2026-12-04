@@ -1,25 +1,52 @@
-<div id="facets" class="facets">
+{%- comment -%}
+  The filter chips: when, SNAP/EBT, the most sold things, then More with the rest of what and how.
+  A chip that is on always stays in the bar. Each is a submit button: `toggle` turns it on or off,
+  the hidden fields carry the chips already on.
+{%- endcomment -%}
+{%- capture chip -%}chip btn h-8 shrink-0 gap-1.5 rounded-full px-3 whitespace-nowrap aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90{%- endcapture -%}
+{%- capture off -%}<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>{%- endcapture -%}
+<div id="facets" class="flex min-w-0 flex-1 items-center gap-1.5">
   <input type="hidden" name="what" value="{{ search.on.what }}">
   <input type="hidden" name="how" value="{{ search.on.how }}">
   <input type="hidden" name="when" value="{{ search.on.when }}">
   <input type="hidden" name="snap" value="{{ search.on.snap }}">
-  <div class="chip-groups">
-    {% if search.chips.what.size > 0 %}
-    <fieldset class="chip-group">
-      <legend class="chip-label">What</legend>
-      {% for chip in search.chips.what %}<button type="submit" name="toggle" value="what:{{ chip.value }}" class="chip" aria-pressed="{{ chip.on }}">{{ chip.label }}</button>{% endfor %}
-    </fieldset>
-    {% endif %}
-    {% if search.chips.how.size > 0 %}
-    <fieldset class="chip-group">
-      <legend class="chip-label">How</legend>
-      {% for chip in search.chips.how %}<button type="submit" name="toggle" value="how:{{ chip.value }}" class="chip" aria-pressed="{{ chip.on }}">{{ chip.label }}</button>{% endfor %}
-    </fieldset>
-    {% endif %}
-    <fieldset class="chip-group">
-      <legend class="chip-label">When</legend>
-      {% for chip in search.chips.when %}<button type="submit" name="toggle" value="when:{{ chip.value }}" class="chip" aria-pressed="{{ chip.on }}">{% if chip.value == "now" %}Open now{% else %}Open this weekend{% endif %}</button>{% endfor %}
-      {% if search.chips.snap.any %}<button type="submit" name="toggle" value="snap:1" class="chip chip-snap" aria-pressed="{{ search.chips.snap.on }}">Takes SNAP/EBT</button>{% endif %}
-    </fieldset>
+  <div class="-my-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none]" role="group" aria-label="Filters">
+    {%- for c in search.chips.when %}
+    <button type="submit" name="toggle" value="when:{{ c.value }}" class="{{ chip }}" data-variant="outline" data-size="sm" aria-pressed="{{ c.on }}">{% if c.value == "now" %}<span class="size-1.5 rounded-full bg-success [[aria-pressed=true]_&]:bg-primary-foreground" aria-hidden="true"></span>Open now{% else %}This weekend{% endif %}{% if c.on %}{{ off }}{% endif %}</button>
+    {%- endfor %}
+    {%- if search.chips.snap.any %}
+    <button type="submit" name="toggle" value="snap:1" class="{{ chip }}" data-variant="outline" data-size="sm" aria-pressed="{{ search.chips.snap.on }}">Takes SNAP/EBT{% if search.chips.snap.on %}{{ off }}{% endif %}</button>
+    {%- endif %}
+    <span class="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden="true"></span>
+    {%- for c in search.chips.what %}{% if forloop.index <= 5 or c.on %}
+    <button type="submit" name="toggle" value="what:{{ c.value }}" class="{{ chip }}" data-variant="outline" data-size="sm" aria-pressed="{{ c.on }}">{{ c.label }}{% if c.on %}{{ off }}{% endif %}</button>
+    {%- endif %}{% endfor %}
+    {%- for c in search.chips.how %}{% if c.on %}
+    <button type="submit" name="toggle" value="how:{{ c.value }}" class="{{ chip }}" data-variant="outline" data-size="sm" aria-pressed="true">{{ c.label }}{{ off }}</button>
+    {%- endif %}{% endfor %}
+  </div>
+  <div class="popover shrink-0" id="more-filters">
+    <button type="button" id="more-filters-trigger" aria-expanded="false" aria-controls="more-filters-popover" class="btn h-8 gap-1 rounded-full px-3 whitespace-nowrap" data-variant="outline" data-size="sm">More<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="more-filters-popover" data-popover aria-hidden="true" data-align="end" class="w-72 max-w-[calc(100vw-2rem)] gap-4">
+      {%- assign more = 0 %}{% for c in search.chips.what %}{% if forloop.index > 5 %}{% unless c.on %}{% assign more = more | plus: 1 %}{% endunless %}{% endif %}{% endfor %}
+      {%- if more > 0 %}
+      <section>
+        <h3 class="text-xs font-medium text-muted-foreground">What they sell</h3>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          {%- for c in search.chips.what %}{% if forloop.index > 5 %}{% unless c.on %}
+          <button type="submit" name="toggle" value="what:{{ c.value }}" class="{{ chip }}" data-variant="outline" data-size="sm" aria-pressed="false">{{ c.label }}</button>
+          {%- endunless %}{% endif %}{% endfor %}
+        </div>
+      </section>
+      {%- endif %}
+      <section>
+        <h3 class="text-xs font-medium text-muted-foreground">How you buy</h3>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          {%- for c in search.chips.how %}{% unless c.on %}
+          <button type="submit" name="toggle" value="how:{{ c.value }}" class="{{ chip }}" data-variant="outline" data-size="sm" aria-pressed="false">{{ c.label }}</button>
+          {%- endunless %}{% endfor %}
+        </div>
+      </section>
+    </div>
   </div>
 </div>

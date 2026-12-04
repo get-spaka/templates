@@ -1,0 +1,5 @@
+{%- comment -%} A date as a small calendar tile, its month in the accent. Params: mon ("Dec"), day ("12"), size ("lg" for 44 px, 40 px otherwise). {%- endcomment -%}
+<span class="grid {% if size == 'lg' %}size-11{% else %}size-10{% endif %} shrink-0 place-content-center rounded-md border border-border bg-background text-center leading-none" aria-hidden="true">
+  <span class="text-[0.625rem] font-semibold uppercase tracking-wide text-primary">{{ mon }}</span>
+  <span class="mt-0.5 text-[0.9375rem] font-semibold tabular-nums">{{ day }}</span>
+</span>

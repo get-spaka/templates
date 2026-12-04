@@ -4,6 +4,7 @@
 // open, its waiting list frozen once the day before's hour has passed (18:00
 // by default, the event's `list_closes`), under way, or over.
 
+import type { Stack } from "./people.ts";
 import { addDays, dayLabel, dayOf, dayParts, instantAt, knownZone, readTime, timeLabel, zoned } from "./time.ts";
 import type { DataApi, SqlApi } from "./types.ts";
 
@@ -46,6 +47,8 @@ export type KindState = Kind & {
   state: "open" | "last" | "full" | "closed";
   /** After the session, how many of this kind the organizer marked as came. */
   came?: number;
+  /** The people registered, as initials and first names (server/lib/people.ts). */
+  stack?: Stack;
 };
 
 export type SessionState = ReturnType<typeof describe>;

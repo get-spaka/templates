@@ -141,7 +141,7 @@ function slugify(input) {
 	return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
 }
 const captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {};
-function isObject(data) {
+function isObject$1(data) {
 	return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 const allowsEval = /* @__PURE__*/ cached(() => {
@@ -155,12 +155,12 @@ const allowsEval = /* @__PURE__*/ cached(() => {
 	}
 });
 function isPlainObject(o) {
-	if (isObject(o) === false) return false;
+	if (isObject$1(o) === false) return false;
 	const ctor = o.constructor;
 	if (ctor === void 0) return true;
 	if (typeof ctor !== "function") return true;
 	const prot = ctor.prototype;
-	if (isObject(prot) === false) return false;
+	if (isObject$1(prot) === false) return false;
 	if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) return false;
 	return true;
 }
@@ -1885,7 +1885,7 @@ const $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
 		}
 		return propValues;
 	});
-	const isObject$1 = isObject;
+	const isObject = isObject$1;
 	const catchall = def.catchall;
 	let value;
 	const memo = globalConfig.memoizer;
@@ -1893,7 +1893,7 @@ const $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
 	inst._zod.parse = (payload, ctx) => {
 		value ?? (value = _normalized.value);
 		const input = payload.value;
-		if (!isObject$1(input)) {
+		if (!isObject(input)) {
 			payload.issues.push({
 				expected: "object",
 				code: "invalid_type",
@@ -2023,7 +2023,7 @@ const $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) =>
 		return doc.compile();
 	};
 	let fastpass;
-	const isObject$2 = isObject;
+	const isObject = isObject$1;
 	const jit = !globalConfig.jitless;
 	const fastEnabled = jit && allowsEval.value;
 	const catchall = def.catchall;
@@ -2031,7 +2031,7 @@ const $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) =>
 	inst._zod.parse = (payload, ctx) => {
 		value ?? (value = _normalized.value);
 		const input = payload.value;
-		if (!isObject$2(input)) {
+		if (!isObject(input)) {
 			payload.issues.push({
 				expected: "object",
 				code: "invalid_type",
@@ -13827,9 +13827,16 @@ function standInProxy(base, i) {
 		}
 	});
 }
-/** A test record's file as a stored record: `submitted` and `status` among its fields, the long text below (Q172). */
+/**
+* Where a test record's file says it waits for review (Q172): `status: pending`, or `review: pending` when
+* the datasource has a field of its own named status, a maker's field most often (Q691), which `status` is then.
+*/
+function reviewKey(definition) {
+	return definition?.fields.some((f) => f.name === "status") ? "review" : "status";
+}
+/** A test record's file as a stored record: `submitted` and its review among its fields, the long text below (Q172). */
 function testRecordOf(id, values, body, definition) {
-	const { submitted, status, ...fields } = values;
+	const { submitted, [reviewKey(definition)]: status, ...fields } = values;
 	if (definition.body && body.trim()) fields[definition.body] = body;
 	return {
 		id,
@@ -14303,7 +14310,188 @@ const SURFACE = "var(--theme-color-surface, #ffffff)";
 const STATUS_COLORS = STATUS_TONES.flatMap(({ name, from, by, chroma, hue }) => [[`--color-${name}`, `oklch(from ${SURFACE} calc(${from} - ${by} * l) ${chroma} ${hue})`], [`--color-${name}-content`, `oklch(from var(--color-${name}) clamp(0.2, (${STATUS_TEXT_AT} - l) * 1000, 0.99) 0.02 h)`]]);
 [...THEME_MAP.map(([, theme]) => theme)];
 `${[...THEME_MAP, ...STYLE_MAP].map(([d, t, f]) => `  ${d}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}`;
-`${THEME_MAP.map(([d, t, f]) => `  ${d}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}${DARK_VARIANT}`;
+/**
+* An image the maker zoomed (Q547) is scaled past its frame and cut back to
+* it for the eye, but a page still counts it whole and would scroll sideways
+* to it: what contains it cuts what goes past. In the base layer, so that a
+* class of the template's still has the last word. Not the page's body, whose
+* overflow is the window's: an image right in it is not cut. \`data-spaka-zoomed\`
+* marks the image while the maker is setting it in the preview.
+*/
+const ZOOMED_IMAGE = `@layer base {
+  :where(:not(html, body):has(> img[class*="[transform:scale("], > img[data-spaka-zoomed])) { overflow: clip; }
+}`;
+`${THEME_MAP.map(([d, t, f]) => `  ${d}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}${DARK_VARIANT}${ZOOMED_IMAGE}`;
+/**
+* Basecoat's variables, shadcn/ui's names (ADR 0022), and the theme's that
+* each one follows: the variable, the theme's value, its fallback before
+* theme.css exists. Basecoat's `secondary` and `accent` are neutral grounds
+* (a quiet button, a hovered row), not brand colors, so they follow the
+* surface's alternate as `muted` does: an app has one accent, the primary (Q708).
+*/
+const BASECOAT_MAP = [
+	[
+		"--background",
+		"--theme-color-surface",
+		"#ffffff"
+	],
+	[
+		"--foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--card",
+		"--theme-color-surface",
+		"#ffffff"
+	],
+	[
+		"--card-foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--popover",
+		"--theme-color-surface",
+		"#ffffff"
+	],
+	[
+		"--popover-foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--primary",
+		"--theme-color-primary",
+		"#4f46e5"
+	],
+	[
+		"--primary-foreground",
+		"--theme-color-primary-content",
+		"#ffffff"
+	],
+	[
+		"--secondary",
+		"--theme-color-surface-alt",
+		"#f4f4f5"
+	],
+	[
+		"--secondary-foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--muted",
+		"--theme-color-surface-alt",
+		"#f4f4f5"
+	],
+	[
+		"--accent",
+		"--theme-color-surface-alt",
+		"#f4f4f5"
+	],
+	[
+		"--accent-foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--border",
+		"--theme-color-border",
+		"#e4e4e7"
+	],
+	[
+		"--input",
+		"--theme-color-border",
+		"#e4e4e7"
+	],
+	[
+		"--ring",
+		"--theme-color-primary",
+		"#4f46e5"
+	],
+	[
+		"--sidebar",
+		"--theme-color-surface-alt",
+		"#f4f4f5"
+	],
+	[
+		"--sidebar-foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--sidebar-primary",
+		"--theme-color-primary",
+		"#4f46e5"
+	],
+	[
+		"--sidebar-primary-foreground",
+		"--theme-color-primary-content",
+		"#ffffff"
+	],
+	[
+		"--sidebar-accent",
+		"--theme-color-border",
+		"#e4e4e7"
+	],
+	[
+		"--sidebar-accent-foreground",
+		"--theme-color-text",
+		"#18181b"
+	],
+	[
+		"--sidebar-border",
+		"--theme-color-border",
+		"#e4e4e7"
+	],
+	[
+		"--sidebar-ring",
+		"--theme-color-primary",
+		"#4f46e5"
+	],
+	[
+		"--radius",
+		"--theme-radius",
+		"0.625rem"
+	]
+];
+/** Basecoat's names Tailwind gives utilities to (bg-background, text-muted-foreground…), as Basecoat's own @theme does. */
+const BASECOAT_COLORS = [
+	"background",
+	"foreground",
+	"card",
+	"card-foreground",
+	"popover",
+	"popover-foreground",
+	"primary",
+	"primary-foreground",
+	"secondary",
+	"secondary-foreground",
+	"muted",
+	"muted-foreground",
+	"accent",
+	"accent-foreground",
+	"destructive",
+	"border",
+	"input",
+	"ring",
+	"sidebar",
+	"sidebar-foreground",
+	"sidebar-primary",
+	"sidebar-primary-foreground",
+	"sidebar-accent",
+	"sidebar-accent-foreground",
+	"sidebar-border",
+	"sidebar-ring",
+	"chart-1",
+	"chart-2",
+	"chart-3",
+	"chart-4",
+	"chart-5"
+];
+`${BASECOAT_MAP.map(([b, t, f]) => `  ${b}: var(${t}, ${f});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}`;
+`${BASECOAT_COLORS.map((name) => `  --color-${name}: var(--${name});`).join("\n")}${STATUS_COLORS.map(([d, v]) => `  ${d}: ${v};`).join("\n")}${DARK_VARIANT}${ZOOMED_IMAGE}`;
 /** The dark palette of a site with Light & dark: a second block of theme.css, its colors only (ADR 0017, Q569). */
 const DARK_SELECTOR = `:root[${MODE_ATTRIBUTE}="dark"]`;
 const DARK_BLOCK = new RegExp(`:root\\[${MODE_ATTRIBUTE}=(["']?)dark\\1\\]\\s*\\{([^}]*)\\}`);
@@ -20557,6 +20745,26 @@ function bracketOf(path) {
 		end: m.index + m[0].length
 	} : void 0;
 }
+// packages/runtime/src/site-package.ts
+/** The component kits a website is written in: daisyUI for a website (ADR 0006), Basecoat for an app (ADR 0022). */
+const KITS = ["daisyui", "basecoat"];
+/** The field of a package.json's parsed object; a missing or wrong part reads as its default. */
+function siteFieldOf(manifest) {
+	const field = isObject(manifest) ? manifest.spaka : void 0;
+	const raw = isObject(field) ? field : {};
+	const kit = KITS.includes(raw.kit) ? raw.kit : "daisyui";
+	const plugins = {};
+	if (isObject(raw.plugins)) {
+		for (const [plugin, values] of Object.entries(raw.plugins)) if (isObject(values)) plugins[plugin] = Object.fromEntries(Object.entries(values).filter((entry) => typeof entry[1] === "string"));
+	}
+	return {
+		kit,
+		plugins
+	};
+}
+function isObject(value) {
+	return !!value && typeof value === "object" && !Array.isArray(value);
+}
 // packages/runtime/src/source.ts
 /** A project held in memory, for tests and for runtimes without a disk. */
 function memorySource(files) {
@@ -20578,6 +20786,7 @@ const RECORDS_SCHEMA = `CREATE TABLE IF NOT EXISTS records (
 );
 CREATE INDEX IF NOT EXISTS records_by_time ON records (datasource, submitted);
 `;
+`${JSON.stringify("spaka.clock")}`;
 // packages/runtime/src/hosts/modules.ts
 /** The table where Spaka notes each migration applied. */
 const MIGRATIONS_TABLE = "spaka_migrations";
@@ -21250,8 +21459,11 @@ const PACKAGE_FIELDS = /* @__PURE__ */ new Set([
 	"name",
 	"private",
 	"type",
-	"dependencies"
+	"dependencies",
+	"spaka"
 ]);
+/** The app version that serves a website written with Basecoat (ADR 0022, Q710). */
+const BASECOAT_APP = "0.2.0";
 /** A version written as it is installed: never a range, a tag or a pre-release (Q546). */
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 /** GSAP, whose licence forbids tools competing with Webflow. */
@@ -21298,6 +21510,8 @@ async function checkTemplate(files, { finished = false } = {}) {
 			if (needed && olderVersion(manifest.app ?? "0.0.0", needed)) errors.push(`${path}: the ${kind} field kind needs Spaka ${needed} or later: add "app": "${needed}" to template.json.`);
 		}
 	}
+	errors.push(...kitProblems(files.get("package.json")?.toString("utf8"), manifest.category, manifest.app));
+	if (manifest.category === "app" && kitOfManifest(files.get("package.json")?.toString("utf8")) !== "basecoat") warnings.push("An app is written with Basecoat (Q710): add \"spaka\": { \"kit\": \"basecoat\" } to package.json, and write its pages with Basecoat's components.");
 	const declared = packagesProblems(files, errors);
 	if (declared.size && olderVersion(manifest.app ?? "0.0.0", "0.2.0")) errors.push(`package.json: packages need Spaka ${PACKAGES_APP} or later: add "app": "${PACKAGES_APP}" to template.json.`);
 	const imported = /* @__PURE__ */ new Set();
@@ -21590,6 +21804,36 @@ function silentServer(modules) {
 		}
 	};
 }
+/** The kit a template's package.json names, daisyUI when it names none or does not read. */
+function kitOfManifest(text) {
+	try {
+		return siteFieldOf(text === void 0 ? void 0 : JSON.parse(text)).kit;
+	} catch {
+		return "daisyui";
+	}
+}
+/**
+* What a template's `spaka` field may hold (Q713): its kit alone, since the
+* plugins' settings are a maker's; Basecoat for an app's, and the app
+* version that serves it.
+*/
+function kitProblems(text, category, app) {
+	let field;
+	try {
+		field = text === void 0 ? void 0 : JSON.parse(text).spaka;
+	} catch {
+		return [];
+	}
+	if (field === void 0) return [];
+	if (!field || typeof field !== "object" || Array.isArray(field)) return ["package.json: \"spaka\" is an object, such as { \"kit\": \"basecoat\" }."];
+	const problems = [];
+	for (const key of Object.keys(field)) if (key !== "kit") problems.push(`package.json: "spaka" holds "${key}": a template's says its kit alone; the plugins' settings are the maker's.`);
+	const kit = field.kit;
+	if (kit !== void 0 && !KITS.includes(kit)) problems.push(`package.json: "${String(kit)}" is not a kit: basecoat, or none for daisyUI.`);
+	if (kit === "basecoat" && category !== "app") problems.push("package.json: Basecoat is an app's kit (Q710): a website is written with daisyUI.");
+	if (kit === "basecoat" && olderVersion(app ?? "0.0.0", "0.2.0")) problems.push(`package.json: Basecoat needs Spaka ${BASECOAT_APP} or later: add "app": "${BASECOAT_APP}" to template.json.`);
+	return problems;
+}
 function packagesProblems(files, errors) {
 	const declared = /* @__PURE__ */ new Map();
 	const manifest = files.get("package.json")?.toString("utf8");
@@ -21609,7 +21853,7 @@ function packagesProblems(files, errors) {
 		errors.push("package.json: an object, with its dependencies, is expected.");
 		return declared;
 	}
-	for (const key of Object.keys(json)) if (!PACKAGE_FIELDS.has(key)) errors.push(`package.json: "${key}": a template's package.json holds its dependencies only, with name, private and type.`);
+	for (const key of Object.keys(json)) if (!PACKAGE_FIELDS.has(key)) errors.push(`package.json: "${key}": a template's package.json holds its dependencies only, with name, private, type and its kit.`);
 	const dependencies = json.dependencies ?? {};
 	if (typeof dependencies !== "object" || Array.isArray(dependencies) || dependencies === null) {
 		errors.push("package.json: dependencies is an object, each package's name with its version.");

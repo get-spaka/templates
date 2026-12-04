@@ -1,61 +1,72 @@
-{%- comment -%} The proposal form, posted to server/propose.ts. `entry` is the stand it corrects, when it corrects one. {%- endcomment -%}
+{%- comment -%} The proposal form, in two steps, posted to server/propose.ts. `entry` is the stand it corrects, when it corrects one. {%- endcomment -%}
 {% assign directory = data.directory | first %}
 {% assign whats = "vegetables,fruit,eggs,meat,dairy,maple,honey,flowers" | split: "," %}
 {% assign hows = "farm stand,honor box,CSA,pick your own,market" | split: "," %}
 {% assign days = "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday" | split: "," %}
 {% assign months = "January,February,March,April,May,June,July,August,September,October,November,December" | split: "," %}
 {% assign pays = "cash,card,check,Venmo,SNAP/EBT" | split: "," %}
-<form class="propose-form" hx-post="/_server/propose" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#propose-problems swap:innerHTML">
-  {% if entry %}
+{%- capture pick -%}btn h-8 cursor-pointer rounded-full px-3 whitespace-nowrap has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary/90{%- endcapture -%}
+{%- capture step -%}grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground{%- endcapture -%}
+<form class="grid" hx-post="/_server/propose" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#propose-problems swap:innerHTML">
+  {%- if entry %}
   <input type="hidden" name="corrects" value="{{ entry.id }}">
-  <fieldset class="form-part">
-    <legend class="form-title">What changed?</legend>
-    <textarea name="changed" class="textarea w-full" rows="4" maxlength="2000" required placeholder="They take cards now; closed on Mondays this year…"></textarea>
-    <p class="form-help">Then fix anything below that's wrong. {{ directory.keeper_first }} reads it and changes the listing.</p>
-  </fieldset>
-  {% endif %}
-  <fieldset class="form-part">
-    <legend class="form-title">The stand</legend>
-    <label class="field"><span>Its name</span><input name="name" class="input w-full" required maxlength="120" value="{{ entry.name }}"></label>
-    <div class="grid gap-4 sm:grid-cols-[1fr_2fr]">
-      <label class="field"><span>Town</span><input name="town" class="input w-full" maxlength="80" list="towns" value="{{ entry.town }}"></label>
-      <label class="field"><span>Address</span><input name="address" class="input w-full" maxlength="200" value="{{ entry.address }}"></label>
+  <section class="grid gap-3 border-b border-border px-5 py-5 md:px-7">
+    <div class="field">
+      <label for="changed">What changed?</label>
+      <textarea id="changed" name="changed" rows="3" maxlength="2000" required placeholder="They take cards now; closed on Mondays this year…"></textarea>
+      <p class="text-[0.8125rem] text-muted-foreground">Then fix anything below that's wrong. {{ directory.keeper_first }} reads it and changes the listing.</p>
+    </div>
+  </section>
+  {%- endif %}
+  <section class="grid gap-5 px-5 py-6 md:px-7">
+    <h2 class="flex items-center gap-2.5 text-[0.9375rem] font-semibold"><span class="{{ step }}">1</span>The stand</h2>
+    <div class="field">
+      <label for="name">Its name</label>
+      <input id="name" name="name" type="text" required maxlength="120" value="{{ entry.name }}">
+    </div>
+    <div class="grid gap-5 sm:grid-cols-[1fr_2fr]">
+      <div class="field"><label for="town">Town</label><input id="town" name="town" type="text" maxlength="80" list="towns" value="{{ entry.town }}"></div>
+      <div class="field"><label for="address">Address</label><input id="address" name="address" type="text" maxlength="200" value="{{ entry.address }}"></div>
     </div>
     <datalist id="towns">{% for stand in data.stands %}{% unless seen contains stand.town %}<option value="{{ stand.town }}"></option>{% assign seen = seen | append: stand.town | append: "," %}{% endunless %}{% endfor %}</datalist>
-  </fieldset>
-  <fieldset class="form-part">
-    <legend class="form-title">What it sells</legend>
-    <div class="check-chips">{% for item in whats %}<label class="check-chip"><input type="checkbox" name="what" value="{{ item }}" {% if entry.what contains item %}checked{% endif %}><span>{{ item }}</span></label>{% endfor %}</div>
-    <p class="form-subtitle">How you buy</p>
-    <div class="check-chips">{% for item in hows %}<label class="check-chip"><input type="checkbox" name="how" value="{{ item }}" {% if entry.how contains item %}checked{% endif %}><span>{{ item }}</span></label>{% endfor %}</div>
-  </fieldset>
-  <fieldset class="form-part">
-    <legend class="form-title">When it's open</legend>
-    <div class="check-chips">{% for day in days %}<label class="check-chip"><input type="checkbox" name="days" value="{{ day }}" {% if entry.days contains day %}checked{% endif %}><span>{{ day | slice: 0, 3 }}</span></label>{% endfor %}</div>
-    <div class="grid grid-cols-2 gap-4">
-      <label class="field"><span>Opens at</span><input name="opens" class="input w-full" maxlength="20" placeholder="9:00, or dawn" value="{{ entry.opens }}"></label>
-      <label class="field"><span>Closes at</span><input name="closes" class="input w-full" maxlength="20" placeholder="18:00, or dusk" value="{{ entry.closes }}"></label>
-      <label class="field"><span>Season from</span><select name="season_from" class="select w-full"><option value="">All year</option>{% for month in months %}<option {% if entry.season_from == month and entry.all_year != true %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></label>
-      <label class="field"><span>to</span><select name="season_to" class="select w-full"><option value="">All year</option>{% for month in months %}<option {% if entry.season_to == month and entry.all_year != true %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></label>
+    <fieldset class="grid gap-2">
+      <legend class="mb-2 text-sm font-medium">What it sells</legend>
+      <div class="flex flex-wrap gap-1.5">{% for item in whats %}<label class="{{ pick }}" data-variant="outline" data-size="sm"><input type="checkbox" class="sr-only" name="what" value="{{ item }}" {% if entry.what contains item %}checked{% endif %}>{{ item }}</label>{% endfor %}</div>
+    </fieldset>
+    <fieldset class="grid gap-2">
+      <legend class="mb-2 text-sm font-medium">How you buy</legend>
+      <div class="flex flex-wrap gap-1.5">{% for item in hows %}<label class="{{ pick }}" data-variant="outline" data-size="sm"><input type="checkbox" class="sr-only" name="how" value="{{ item }}" {% if entry.how contains item %}checked{% endif %}>{{ item }}</label>{% endfor %}</div>
+    </fieldset>
+  </section>
+  <section class="grid gap-5 border-t border-border px-5 py-6 md:px-7">
+    <h2 class="flex items-center gap-2.5 text-[0.9375rem] font-semibold"><span class="{{ step }}">2</span>When it's open, and paying</h2>
+    <fieldset class="grid gap-2">
+      <legend class="mb-2 text-sm font-medium">Open days</legend>
+      <div class="flex flex-wrap gap-1.5">{% for day in days %}<label class="{{ pick }}" data-variant="outline" data-size="sm"><input type="checkbox" class="sr-only" name="days" value="{{ day }}" {% if entry.days contains day %}checked{% endif %}><abbr title="{{ day }}" class="no-underline">{{ day | slice: 0, 3 }}</abbr></label>{% endfor %}</div>
+    </fieldset>
+    <div class="grid grid-cols-2 gap-5">
+      <div class="field"><label for="opens">Opens at</label><input id="opens" name="opens" type="text" maxlength="20" placeholder="9:00, or dawn" value="{{ entry.opens }}"></div>
+      <div class="field"><label for="closes">Closes at</label><input id="closes" name="closes" type="text" maxlength="20" placeholder="18:00, or dusk" value="{{ entry.closes }}"></div>
+      <div class="field"><label for="season_from">Season from</label><select id="season_from" name="season_from" class="w-full"><option value="">All year</option>{% for month in months %}<option {% if entry.season_from == month and entry.all_year != true %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="season_to">to</label><select id="season_to" name="season_to" class="w-full"><option value="">All year</option>{% for month in months %}<option {% if entry.season_to == month and entry.all_year != true %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></div>
     </div>
-  </fieldset>
-  <fieldset class="form-part">
-    <legend class="form-title">Paying and asking</legend>
-    <div class="check-chips">{% for item in pays %}<label class="check-chip"><input type="checkbox" name="pay" value="{{ item }}" {% if entry.pay contains item %}checked{% endif %}><span>{{ item }}</span></label>{% endfor %}</div>
-    <div class="grid gap-4 sm:grid-cols-2">
-      <label class="field"><span>Phone</span><input name="phone" type="tel" class="input w-full" maxlength="40" value="{{ entry.phone }}"></label>
-      <label class="field"><span>Website</span><input name="website" class="input w-full" maxlength="200" placeholder="example.com" value="{{ entry.website }}"></label>
+    <fieldset class="grid gap-2">
+      <legend class="mb-2 text-sm font-medium">How to pay</legend>
+      <div class="flex flex-wrap gap-1.5">{% for item in pays %}<label class="{{ pick }}" data-variant="outline" data-size="sm"><input type="checkbox" class="sr-only" name="pay" value="{{ item }}" {% if entry.pay contains item %}checked{% endif %}>{{ item }}</label>{% endfor %}</div>
+    </fieldset>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" maxlength="40" value="{{ entry.phone }}"></div>
+      <div class="field"><label for="website">Website</label><input id="website" name="website" type="text" maxlength="200" placeholder="example.com" value="{{ entry.website }}"></div>
     </div>
-    <label class="field"><span>A few words</span><textarea name="about" class="textarea w-full" rows="4" maxlength="2000" placeholder="What's on the table, how to find it, what to bring.">{{ entry.about | strip_html | strip }}</textarea></label>
-  </fieldset>
-  <fieldset class="form-part">
-    <legend class="form-title">You</legend>
-    <div class="grid gap-4 sm:grid-cols-2">
-      <label class="field"><span>Your name</span><input name="proposer" class="input w-full" maxlength="120" autocomplete="name"></label>
-      <label class="field"><span>Your e-mail</span><input name="email" type="email" class="input w-full" maxlength="200" autocomplete="email"></label>
+    <div class="field"><label for="about">A few words</label><textarea id="about" name="about" rows="3" maxlength="2000" placeholder="What's on the table, how to find it, what to bring.">{{ entry.about | strip_html | strip }}</textarea></div>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="field"><label for="proposer">Your name</label><input id="proposer" name="proposer" type="text" maxlength="120" autocomplete="name"></div>
+      <div class="field"><label for="email">Your e-mail</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email"></div>
     </div>
-    <p class="form-help">Never shown. {{ directory.keeper_first }} writes only if a question comes up.</p>
-  </fieldset>
-  <div id="propose-problems"></div>
-  <button class="btn btn-primary btn-lg self-start">{% if entry %}Send the correction{% else %}Send it to {{ directory.keeper_first }}{% endif %}</button>
+    <p class="-mt-2 text-[0.8125rem] text-muted-foreground">Never shown. {{ directory.keeper_first }} writes only if a question comes up.</p>
+  </section>
+  <div id="propose-problems" class="px-5 empty:hidden md:px-7"></div>
+  <footer class="flex flex-wrap items-center gap-3 border-t border-border px-5 py-4 md:px-7">
+    <button class="btn whitespace-nowrap">{% if entry %}Send the correction{% else %}Send it to {{ directory.keeper_first }}{% endif %}</button>
+  </footer>
 </form>

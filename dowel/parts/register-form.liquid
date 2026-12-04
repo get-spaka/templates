@@ -1,50 +1,56 @@
 {%- comment -%}
-  The registration, posted to server/register.ts: the kinds of place as cards to choose, each with
-  its chairs; a name and an e-mail; the chosen kind's question, note and button, shown by CSS alone
-  ([data-register] in styles/site.css). A full kind's button says "Join the waiting list".
+  The registration, posted to server/register.ts. The kinds of place are a segmented control of links (a muted track, the chosen one raised)
+  (?kind=), so the page works with no script; htmx swaps the form for the chosen kind's (its count, its
+  stack, its question and its button). A full kind says so and its button joins the waiting list.
   Answered with fragments/registered.liquid, its problems shown in #register-problems.
-  Params: session, kinds (the session's kinds), wanted (the kind asked for in ?kind=).
+  Params: session, kinds (the session's kinds), chosen (the kind shown), here (the page's address).
 {%- endcomment -%}
-{%- assign chosen = "" -%}
-{%- for kind in kinds %}{% if kind.id == wanted %}{% assign chosen = kind.id %}{% endif %}{% endfor -%}
-{%- if chosen == "" %}{% for kind in kinds %}{% if chosen == "" and kind.full != true %}{% assign chosen = kind.id %}{% endif %}{% endfor %}{% endif -%}
-{%- if chosen == "" %}{% assign chosen = kinds.first.id %}{% endif -%}
-<form id="register" class="scroll-mt-6 grid gap-6 rounded-box border border-base-300 bg-base-200 p-5 md:p-7" data-register{% if kinds.size == 1 %} data-single{% endif %} hx-post="/_server/register" hx-target="this" hx-swap="outerHTML" hx-status:4xx="target:#register-problems swap:innerHTML" hx-status:5xx="target:#register-problems swap:innerHTML">
+{%- assign url = session.url | default: here -%}
+<form id="register" class="card scroll-mt-4 gap-5 py-5 shadow-sm" hx-post="/_server/register" hx-target="this" hx-swap="outerHTML" hx-status:4xx="target:#register-problems swap:innerHTML" hx-status:5xx="target:#register-problems swap:innerHTML">
   <input type="hidden" name="session" value="{{ session.id }}">
-  <div>
-    <h2 class="text-[2rem]">Register</h2>
-    <p class="mt-1 opacity-80">It's free. {% if session.closes_label %}Registrations close at {{ session.closes_label }}.{% endif %}</p>
-  </div>
-  <fieldset class="grid gap-3">
-    <legend class="label mb-3">Your place</legend>
-    {%- for kind in kinds %}
-    {%- assign total = kind.total | default: kind.places | plus: 0 %}
-    <label class="kind-option">
-      <span class="flex items-start justify-between gap-4">
-        <span class="grid gap-1">
-          <span class="slab text-xl">{{ kind.label }}</span>
-          {% render 'kind-status', kind: kind, session: session %}
-        </span>
-        <input type="radio" name="kind" value="{{ kind.id }}" data-kind-index="{{ forloop.index }}" class="sr-only" required{% if kind.id == chosen %} checked{% endif %}>
-        <span class="kind-tick shrink-0" aria-hidden="true"></span>
-      </span>
-      {% render 'chairs', total: total, taken: kind.taken, waiting: kind.waiting %}
-    </label>
-    {%- endfor %}
-  </fieldset>
-  <div id="register-problems" aria-live="polite"></div>
-  <div class="grid gap-4 sm:grid-cols-2">
-    <label class="grid gap-2"><span class="label">Your name</span><input name="name" class="input w-full" autocomplete="name" required></label>
-    <label class="grid gap-2"><span class="label">Your e-mail</span><input name="email" type="email" class="input w-full" autocomplete="email" required></label>
-  </div>
-  {%- for kind in kinds %}
-  <div class="grid gap-4" data-for-kind="{{ forloop.index }}">
-    {%- if kind.full %}
-    <p class="waitlist-band rounded-[var(--radius-field)] px-4 py-3">This kind is full. Join the waiting list: you'll move up by yourself if a place opens.</p>
+  <input type="hidden" name="kind" value="{{ chosen.id }}">
+  <section class="grid gap-4 px-5">
+    {%- if kinds.size > 1 %}
+    <div class="grid gap-1 rounded-lg bg-muted p-1 sm:grid-cols-2" role="group" aria-label="Your place">
+      {%- for kind in kinds %}
+      {%- assign total = kind.total | default: kind.places | plus: 0 %}
+      {%- assign link = here | append: "?kind=" | append: kind.id %}
+      <a class="btn h-9 justify-between whitespace-nowrap sm:justify-center {% if kind.id == chosen.id %}bg-card font-medium text-foreground shadow-sm hover:bg-card dark:bg-border dark:hover:bg-border{% else %}font-normal text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground{% endif %}" data-variant="ghost" aria-pressed="{% if kind.id == chosen.id %}true{% else %}false{% endif %}" href="{{ link }}#register" hx-get="{{ link }}" hx-select="#register" hx-target="#register" hx-swap="outerHTML" hx-push-url="{{ link }}">
+        <span class="flex items-center gap-2"><span class="size-1.5 shrink-0 rounded-full {% if kind.total == nil %}bg-muted-foreground{% elsif kind.full %}bg-error{% elsif kind.last %}bg-warning{% else %}bg-success{% endif %}" aria-hidden="true"></span>{{ kind.label }}</span>
+        {%- if kind.total != nil %}<span class="text-xs font-normal text-muted-foreground tabular-nums sm:hidden" aria-hidden="true">{% if kind.full %}Full{% else %}{{ kind.left }} left{% endif %}</span>{% endif %}
+        <span class="sr-only">: {{ kind.taken | plus: 0 }} of {{ total }} places taken{% if kind.waiting > 0 %}, {{ kind.waiting }} waiting{% endif %}.</span>
+      </a>
+      {%- endfor %}
+    </div>
     {%- endif %}
-    <label class="grid gap-2"><span class="label">{{ kind.question | default: "Anything we should know?" }}</span><textarea name="answer-{{ kind.id }}" class="textarea w-full" rows="3" placeholder="{{ kind.example }}"></textarea></label>
-    {%- if kind.note != blank %}<p class="text-[0.9375rem] opacity-80">{{ kind.note }}</p>{% endif %}
-    <button class="btn btn-primary btn-lg justify-self-start">{% if kind.full %}Join the waiting list{% else %}Register{% endif %}</button>
-  </div>
-  {%- endfor %}
+    {% render 'stack', kind: chosen, session: session %}
+    {%- if chosen.full %}
+    <div class="alert border-border" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <section>This kind is full. Join the waiting list: you'll move up by yourself if a place opens.</section>
+    </div>
+    {%- endif %}
+  </section>
+  <section class="grid gap-4 border-t border-border px-5 pt-5">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="field">
+        <label for="register-name">Your name</label>
+        <input id="register-name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="register-email">Your e-mail</label>
+        <input id="register-email" name="email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="register-answer">{{ chosen.question | default: "Anything we should know?" }}</label>
+      <textarea id="register-answer" name="answer-{{ chosen.id }}" rows="3" placeholder="{{ chosen.example }}" required></textarea>
+      {%- if chosen.note != blank %}<p class="text-xs text-muted-foreground">{{ chosen.note }}</p>{% endif %}
+    </div>
+    <div id="register-problems" aria-live="polite"></div>
+  </section>
+  <footer class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5">
+    <button class="btn whitespace-nowrap" data-size="lg">{% if chosen.full %}Join the waiting list{% else %}Register{% endif %}</button>
+    <p class="min-w-0 flex-1 basis-56 text-xs text-muted-foreground">{% if chosen.full %}You'll move up by yourself if a place opens{% if session.closes_label %} before {{ session.closes_label }}{% endif %}, and we'll e-mail you.{% else %}It's free. You'll get a code for the door and a link to free your place.{% endif %}</p>
+  </footer>
 </form>

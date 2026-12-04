@@ -1,0 +1,18 @@
+{% load search %}
+<section class="bg-muted">
+  <div class="mx-auto max-w-2xl px-4 py-12 md:py-16">
+    <div class="card gap-0 py-0">
+      <header class="flex items-center gap-3 border-b border-border px-5 py-4">
+        <h2 class="text-[0.9375rem] font-semibold">{{ title | default: "Open around here" }}</h2>
+        <a href="/" class="btn ms-auto whitespace-nowrap" data-variant="outline" data-size="sm">Every stand</a>
+      </header>
+      <div class="-mb-px">
+        {% if search %}
+        {% for stand in search.stands limit: 4 %}{% render 'stand-row', stand: stand %}{% endfor %}
+        {% else %}
+        {% for stand in data.stands limit: 4 %}{% render 'stand-row', stand: stand %}{% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

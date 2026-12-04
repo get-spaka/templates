@@ -1,0 +1,6 @@
+{%- comment -%} A registration's code, large in its field, said at the door. Params: code, label, hint. {%- endcomment -%}
+<div class="grid gap-1.5">
+  <p class="text-xs font-medium text-muted-foreground">{{ label | default: "Your code" }}</p>
+  <output class="flex h-14 items-center rounded-md border border-input bg-muted px-4 text-2xl font-semibold tracking-wider tabular-nums" aria-label="Your code: {{ code | split: '' | join: ' ' }}">{{ code }}</output>
+  {%- if hint != blank %}<p class="text-xs text-muted-foreground">{{ hint }}</p>{% endif %}
+</div>

@@ -3,7 +3,7 @@
 //   {% load search q: params.q, what: params.what, how: params.how, when: params.when, snap: params.snap, toggle: params.toggle, at: params.at %}
 // The stands and the approved proposals, matched by the words typed (in the
 // name, town, what, how and about) and by the chips: within a group any
-// chip, across groups every group. Each with its status now, in the
+// chip, across groups every group; the best match first, then the nearest. Each with its status now, in the
 // directory's zone. Gives the count, the chips with the ones on, the address
 // that opens the same results, and for an empty result what is near: the
 // same with one chip less.
@@ -98,7 +98,7 @@ function find(entries: Entry[], state: State) {
     .sort(
       (a, b) =>
         b.score - a.score ||
-        Number(b.entry.status.open) - Number(a.entry.status.open) ||
+        (a.entry.distance ?? Number.POSITIVE_INFINITY) - (b.entry.distance ?? Number.POSITIVE_INFINITY) ||
         a.entry.name.localeCompare(b.entry.name),
     )
     .map(({ entry }) => entry);
@@ -180,6 +180,7 @@ export async function load(args: Args, { data }: Context) {
     filtered,
     count: found.length,
     total: entries.length,
+    open: found.filter((e) => e.status.open).length,
     stands: found.map(({ hours, ...entry }) => entry),
     chips: {
       what: chipsOf(entries, "what", state.what),

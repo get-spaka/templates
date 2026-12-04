@@ -1,0 +1,97 @@
+{%- comment -%}
+  A session's cover and registration panel, Dowel's first screen (Q711): on the left the cover, a tomato
+  square with the date set large, who runs it and what to leave at home (or the program, on a session's
+  page); on the right the session's title and facts, then the registration (parts/register-form.liquid)
+  or, when it no longer takes one, where it stands. One column on a phone, the cover a short band, and
+  a bar kept at the bottom until the form is reached.
+  Params: session (from {% load places %}, or a record of Sessions when the load answered nothing),
+  wanted (the kind asked for in ?kind=), here (the page's address, for the kinds' links), program
+  (the session's program, shown under the cover), label ("Next session", or false for none).
+{%- endcomment -%}
+{%- assign event = data.event | first -%}
+{%- if session.url -%}
+  {%- assign kinds = session.kinds -%}
+  {%- assign weekday = session.weekday -%}{%- assign month = session.month -%}{%- assign mon = session.mon -%}{%- assign day = session.day -%}
+  {%- assign hours = session.hours -%}{%- assign url = session.url -%}
+{%- else -%}
+  {%- assign kinds = "" | split: "" -%}
+  {%- for id in session.kinds %}{% assign found = data.kinds | where: "id", id | first %}{% if found %}{% assign kinds = kinds | push: found %}{% endif %}{% endfor -%}
+  {%- if kinds.size == 0 %}{% assign kinds = data.kinds %}{% endif -%}
+  {%- assign weekday = session.date | date: "%A" -%}{%- assign month = session.date | date: "%B" -%}{%- assign mon = session.date | date: "%b" -%}{%- assign day = session.date | date: "%e" | strip -%}
+  {%- assign hours = session.starts | append: " to " | append: session.ends -%}{%- assign url = "/sessions/" | append: session.id -%}
+{%- endif -%}
+{%- assign here = here | default: url -%}
+{%- assign chosen = nil -%}
+{%- for kind in kinds %}{% if kind.id == wanted %}{% assign chosen = kind %}{% endif %}{% endfor -%}
+{%- unless chosen %}{% for kind in kinds %}{% unless chosen or kind.full %}{% assign chosen = kind %}{% endunless %}{% endfor %}{% endunless -%}
+{%- unless chosen %}{% assign chosen = kinds.first %}{% endunless -%}
+{%- assign taking = true -%}
+{%- if session.url and session.open == false %}{% assign taking = false %}{% endif -%}
+<div class="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+  <aside class="contents md:grid md:content-start md:gap-5">
+    <div class="order-first flex aspect-[2/1] flex-col justify-between rounded-xl bg-primary p-5 text-primary-foreground sm:aspect-[5/2] md:order-none md:aspect-square md:p-6">
+      <p class="text-sm font-semibold">{{ event.name }}</p>
+      <div>
+        <p class="text-sm font-medium">{{ weekday }}</p>
+        <p class="mt-1 text-[2.5rem] leading-none font-bold tracking-tight tabular-nums">{{ month }} {{ day }}</p>
+        <p class="mt-2 text-sm font-medium tabular-nums">{{ hours }}</p>
+      </div>
+    </div>
+    <div class="order-last grid content-start gap-4 md:order-none">
+      {%- if event.organizer != blank %}
+      {%- assign words = event.organizer | split: " " %}
+      <div class="flex items-center gap-3">
+        <span class="avatar" aria-hidden="true"><span class="text-xs font-semibold">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></span>
+        <p class="text-sm">Run by <span class="font-semibold">{{ event.organizer }}</span>{% if event.organizer_role != blank %}, {{ event.organizer_role | downcase }},{% endif %} with volunteer fixers</p>
+      </div>
+      {%- endif %}
+      {%- if program != blank %}
+      <div class="program text-sm leading-relaxed">{{ program }}</div>
+      {%- elsif event.leave_at_home.size > 0 %}
+      <p class="text-sm text-muted-foreground">Please leave at home: {{ event.leave_at_home | join: ", " }}.</p>
+      {%- endif %}
+    </div>
+  </aside>
+  <section class="grid min-w-0 content-start gap-5" aria-labelledby="session-title">
+    <div class="grid gap-4">
+      <div class="grid gap-1.5">
+        {%- capture eyebrow %}{% if session.past %}Over{% elsif session.today %}Today{% elsif session.tomorrow %}Tomorrow{% elsif label != false %}{{ label | default: "Next session" }}{% endif %}{% endcapture %}
+        {%- if eyebrow != blank %}<p class="text-sm text-muted-foreground">{{ eyebrow }}</p>{% endif %}
+        <h1 id="session-title" class="text-2xl font-semibold tracking-tight text-balance">{% if session.theme != blank %}{{ session.theme }}{% else %}{{ session.title }}{% endif %}</h1>
+      </div>
+      <dl class="grid gap-3">
+        <div>
+          <dt class="sr-only">When</dt>
+          <dd class="flex items-center gap-3">
+            {% render 'date-tile', mon: mon, day: day %}
+            <span class="grid min-w-0">
+              <span class="text-sm font-semibold">{{ weekday }}, {{ month }} {{ day }}</span>
+              <span class="text-[0.8125rem] text-muted-foreground tabular-nums">{{ hours }}{% if session.open %} · registrations close at {{ session.closes_label }}{% endif %}</span>
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="sr-only">Where</dt>
+          <dd class="flex items-center gap-3">
+            <span class="grid size-10 shrink-0 place-items-center rounded-md border border-border bg-background" aria-hidden="true"><svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="grid min-w-0">
+              <span class="text-sm font-semibold">{{ event.host }}</span>
+              <span class="text-[0.8125rem] text-muted-foreground">{{ event.room }} · {{ event.address | split: "," | first }}</span>
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+    {%- if taking and session.url %}
+    <div class="sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-y border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+      <p class="min-w-0 flex-1 truncate text-sm"><span class="font-semibold">{{ session.short_label }}</span> <span class="text-muted-foreground">· {% if chosen.full %}Full · {{ chosen.waiting }} waiting{% elsif chosen.last %}1 place left{% else %}{{ chosen.left }} places left{% endif %}</span></p>
+      <a href="#register" class="btn shrink-0 whitespace-nowrap">{% if chosen.full %}Join the waiting list{% else %}Register{% endif %}</a>
+    </div>
+    {%- endif %}
+    {%- if taking %}
+    {% render 'register-form', session: session, kinds: kinds, chosen: chosen, here: here %}
+    {%- else %}
+    {% render 'session-closed', session: session, kinds: kinds %}
+    {%- endif %}
+  </section>
+</div>
