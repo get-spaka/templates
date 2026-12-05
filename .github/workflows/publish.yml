@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # Nothing installed with pnpm here: no cache of it (package.json names pnpm for Changesets).
+          package-manager-cache: false
       - name: Lint, as Spaka's repository does
         run: npx --yes @biomejs/biome@2.6.6 ci .
       - name: Take up a release

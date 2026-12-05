@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # Nothing installed with pnpm here: no cache of it (package.json names pnpm for Changesets).
+          package-manager-cache: false
       - name: The templates this pull request changes
         run: node scripts/publish.mjs . --changed-since "origin/${{ github.base_ref }}"
   tests:

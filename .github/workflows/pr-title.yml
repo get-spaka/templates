@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # Nothing installed with pnpm here: no cache of it (package.json names pnpm for Changesets).
+          package-manager-cache: false
       - run: printf '%s\n' "$TITLE" | npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --verbose
         env:
           TITLE: ${{ github.event.pull_request.title }}
