@@ -14,19 +14,22 @@ const TUESDAY = "2026-12-08T10:20:00-05:00";
 /** Friday January 8, past 18:00: January 9's waiting list has stopped, the reminders are due. */
 const FRIDAY_EVENING = "2027-01-08T18:20:00-05:00";
 
-type Sent = { status: number; text: string; token?: string; calendar?: string };
+/** A registration's answer, with who sent it: the answer alone never says who (the waiting list's shows the stack of first names). */
+type Sent = { name: string; email: string; status: number; text: string; token?: string; calendar?: string };
 
 /** A registration for January 9, sent by its own visitor. */
 async function register(name: string, kind: "bringing" | "fixing", said = "Lamps and zippers."): Promise<Sent> {
-  const first = name.split(" ")[0]!.toLowerCase();
+  const email = `${name.split(" ")[0]!.toLowerCase()}@example.com`;
   const sent = await site.as(name).send("register", {
     session: "january-9",
     kind,
     name,
-    email: `${first}@example.com`,
+    email,
     [`answer-${kind}`]: said,
   });
   return {
+    name,
+    email,
     status: sent.status,
     text: sent.text,
     token: /\/registration\?t=([\w-]+)/.exec(sent.text)?.[1],
@@ -203,15 +206,14 @@ describe("registering for January 9", () => {
     expect(sent.text).toContain("You canceled this place. Thanks for freeing it.");
     expect(sent.text).toContain("The next person on the waiting list for I can fix things has it now");
     expect(await linkPage(fixers[0]!.token)).toContain("You canceled this place.");
-    expect(await linkPage(waiting[0]!.token)).toMatch(/See you Saturday, (Fay|Gus)\./);
+    expect(await linkPage(waiting[0]!.token)).toContain(`See you Saturday, ${waiting[0]!.name.split(" ")[0]}.`);
     expect(await linkPage(waiting[1]!.token)).toContain("You're 1st on the waiting list.");
     expect(await linkPage(waiting[2]!.token)).toContain("You're 2nd on the waiting list.");
     expect((await site.page("/sessions/january-9")).text).toContain("8 of 8 places taken, 2 waiting.");
   });
 
   test.runIf(inPreview)("the one who moved up is told it's theirs", async () => {
-    const lost = waiting[0]!.text.includes("Fay") ? "fay@example.com" : "gus@example.com";
-    const mails = await mailsTo(lost);
+    const mails = await mailsTo(waiting[0]!.email);
     expect(mails.map((m) => m.subject)).toEqual([
       "You're on the waiting list: Fix-it Saturday, January 9",
       "A place opened up: it's yours, January 9",
@@ -279,9 +281,8 @@ describe("registering for January 9", () => {
         .filter((m) => m.subject === "Tomorrow at 10 am: Fix-it Saturday")
         .flatMap((m) => m.to)
         .sort();
-      const moved = waiting[0]!.text.includes("Fay") ? "fay@example.com" : "gus@example.com";
-      const winner = raceWinner.text.includes("Fay") ? "fay@example.com" : "gus@example.com";
-      expect(reminded).toEqual(["ana@example.com", "dot@example.com", "eli@example.com", moved, winner].sort());
+      const both = [waiting[0]!.email, raceWinner.email];
+      expect(reminded).toEqual(["ana@example.com", "dot@example.com", "eli@example.com", ...both].sort());
       const [toAna] = await mailsTo("ana@example.com").then((m) => m.filter((x) => x.subject.startsWith("Tomorrow")));
       expect(toAna?.text).toContain("Can't come after all? Free your place");
       expect(toAna?.text).toContain(`/registration?t=${ana.token}`);
