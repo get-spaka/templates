@@ -14,7 +14,7 @@ pre-commit:
     biome:
       run: npx --yes @biomejs/biome@2.6.6 check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
-# The message, as Conventional Commits have it: `fix(reel): what changes` (Q756).
+# The message, as Conventional Commits have it: `fix(reel): fit the links on a phone`, a verb in the imperative first (Q756, Q759).
 # commitlint 21.3.0, the version in Spaka's package.json: change them together.
 commit-msg:
   commands:

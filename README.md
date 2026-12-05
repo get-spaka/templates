@@ -21,7 +21,7 @@ node scripts/publish.mjs . --to dist
 
 ## Pull requests
 
-A pull request's title, and each commit, follow Conventional Commits: `fix(reel): what changes` (Q756). `.github/workflows/pr-title.yml` checks the title, which the squash merge makes main's commit; Lefthook's commit-msg hook checks each commit.
+A pull request's title, and each commit, follow Conventional Commits: `fix(reel): fit the links on a phone`, a verb in the imperative right after the colon, never "a", "the" or "fits" (Q756, Q759). `.github/workflows/pr-title.yml` checks the title, which the squash merge makes main's commit; Lefthook's commit-msg hook checks each commit.
 
 Each pull request runs `.github/workflows/check.yml`: every template whose files it changes (its `CHANGELOG.md` aside) has a changeset that names it, or a new `version` not published yet with an entry for it in `CHANGELOG.md`, and passes the checks of a finished template, its packages checked online (Q560, Q758). A template removed leaves the catalogue at the next publish. Locally, with Node 24 or later and nothing installed:
 

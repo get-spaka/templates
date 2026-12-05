@@ -28,6 +28,8 @@ jobs:
           node-version: 24
           # Nothing installed with pnpm here: no cache of it (package.json names pnpm for Changesets).
           package-manager-cache: false
+      - name: Each changeset it adds starts with a verb in the imperative (Q759)
+        run: node scripts/changeset-check.mjs "origin/${{ github.base_ref }}"
       - name: The templates this pull request changes
         run: node scripts/publish.mjs . --changed-since "origin/${{ github.base_ref }}"
   tests:
