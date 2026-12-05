@@ -1,7 +1,8 @@
 # A pull request's title follows Conventional Commits (Q756): a squash merge
 # makes it main's commit, and Lefthook's commit-msg hook does not see it.
 # Checked again when the title is edited. commitlint at the version of
-# Spaka's package.json, as lefthook.yml runs it.
+# Spaka's package.json, as lefthook.yml runs it, with its rule for the verb in
+# the imperative (Q759, scripts/imperative.mjs).
 name: Pull request title
 on:
   pull_request:
@@ -17,7 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: commitlint.config.mjs
+          sparse-checkout: |
+            commitlint.config.mjs
+            scripts/imperative.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v5
