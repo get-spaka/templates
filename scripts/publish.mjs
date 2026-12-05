@@ -20607,7 +20607,7 @@ var Runtime = class {
 	/** Puts the runtime's head into a rendered page. */
 	decorate(html) {
 		const marked = this.options.markPageStyles ? markPageStyles(html) : html;
-		const head = this.options.head?.() ?? "";
+		const head = this.options.head?.(marked) ?? "";
 		return head ? injectHead(marked, head) : marked;
 	}
 	/** A datasource's records as templates see them, its notes added to the render's once. */
@@ -20868,7 +20868,7 @@ function applyMigrations(db, migrations, now = () => /* @__PURE__ */ new Date())
 }
 // apps/desktop/src/shared/system.ts
 /** Whether the app runs on macOS: in the main process from Node, in the interface from its browser. */
-const IS_MAC = typeof process !== "undefined" && typeof process.platform === "string" ? process.platform === "darwin" : !/Windows/.test(globalThis.navigator?.userAgent ?? "");
+const IS_MAC = typeof process !== "undefined" && typeof process.platform === "string" ? process.platform === "darwin" : /Macintosh|Mac OS X/.test(globalThis.navigator?.userAgent ?? "");
 /** The system's own name. */
 const SYSTEM_NAME = IS_MAC ? "macOS" : "Windows";
 /** Where the system shows a folder's files. */
@@ -21238,12 +21238,17 @@ const EOCD = 101010256;
 const CENTRAL = 33639248;
 const LOCAL = 67324752;
 const UTF8 = 2048;
+/** Files whose own format is compressed already: deflating them again takes long and saves next to nothing (Q755). */
+const COMPRESSED = /\.(jpe?g|png|webp|avif|gif|mp4|m4v|mov|webm|mp3|m4a|ogg|opus|woff2?|zip|gz|br)$/i;
 /** A path a template may hold: relative, forward slashes, nothing that climbs out. */
 function safePath(path) {
 	if (!path || path.startsWith("/") || path.includes("\\") || /^[a-z]:/i.test(path)) return false;
 	return path.split("/").every((part) => part !== "" && part !== "." && part !== "..");
 }
-/** A .zip of these files, in path order, deflated, dated 1980-01-01 so that the same files make the same bytes. */
+/**
+* A .zip of these files, in path order, deflated but for those compressed already (Q755), dated 1980-01-01 so that
+* the same files make the same bytes.
+*/
 function writeZip(files) {
 	const locals = [];
 	const centrals = [];
@@ -21252,13 +21257,14 @@ function writeZip(files) {
 		if (!safePath(path)) throw new Error(`Not a path a template may hold: ${path}`);
 		const bytes = files.get(path);
 		const name = Buffer.from(path, "utf8");
-		const packed = deflateRawSync(bytes, { level: 9 });
+		const method = COMPRESSED.test(path) ? 0 : 8;
+		const packed = method === 0 ? bytes : deflateRawSync(bytes, { level: 9 });
 		const crc = crc32(bytes) >>> 0;
 		const head = Buffer.alloc(30);
 		head.writeUInt32LE(LOCAL, 0);
 		head.writeUInt16LE(20, 4);
 		head.writeUInt16LE(UTF8, 6);
-		head.writeUInt16LE(8, 8);
+		head.writeUInt16LE(method, 8);
 		head.writeUInt16LE(0, 10);
 		head.writeUInt16LE(33, 12);
 		head.writeUInt32LE(crc, 14);
@@ -21272,7 +21278,7 @@ function writeZip(files) {
 		entry.writeUInt16LE(20, 4);
 		entry.writeUInt16LE(20, 6);
 		entry.writeUInt16LE(UTF8, 8);
-		entry.writeUInt16LE(8, 10);
+		entry.writeUInt16LE(method, 10);
 		entry.writeUInt16LE(0, 12);
 		entry.writeUInt16LE(33, 14);
 		entry.writeUInt32LE(crc, 16);
