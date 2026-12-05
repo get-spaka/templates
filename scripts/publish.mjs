@@ -21536,7 +21536,7 @@ async function checkTemplate(files, { finished = false } = {}) {
 	errors.push(...kitProblems(files.get("package.json")?.toString("utf8"), manifest.category, manifest.app));
 	if (manifest.category === "app" && kitOfManifest(files.get("package.json")?.toString("utf8")) !== "basecoat") warnings.push("An app is written with Basecoat (Q710): add \"spaka\": { \"kit\": \"basecoat\" } to package.json, and write its pages with Basecoat's components.");
 	const declared = packagesProblems(files, errors);
-	errors.push(...packageVersionProblems(files.get("package.json")?.toString("utf8"), manifest.id, manifest.version));
+	if (finished) errors.push(...packageVersionProblems(files.get("package.json")?.toString("utf8"), manifest.id, manifest.version));
 	if (declared.size && olderVersion(manifest.app ?? "0.0.0", "0.2.0")) errors.push(`package.json: packages need Spaka ${PACKAGES_APP} or later: add "app": "${PACKAGES_APP}" to template.json.`);
 	const imported = /* @__PURE__ */ new Set();
 	for (const path of paths.filter((p) => /^scripts\/.+\.m?js$/.test(p))) {
