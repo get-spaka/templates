@@ -6,7 +6,7 @@
     <div id="topic-{{ topic | downcase | replace: " ", "-" }}" class="scroll-mt-28 grid gap-6 md:grid-cols-[14rem_1fr] md:gap-10">
       <div data-reveal>
         <h2 class="text-[2rem]">{{ topic }}</h2>
-        <p class="mt-2 text-[0.9375rem] text-base-content/60">{{ articles.size }} article{% if articles.size != 1 %}s{% endif %}</p>
+        <p class="mt-2 text-[0.9375rem] text-base-content/70">{{ articles.size }} article{% if articles.size != 1 %}s{% endif %}</p>
       </div>
       <ul class="grid gap-3">
         {% for article in articles %}

@@ -24,7 +24,7 @@
     <div class="prose-aspect prose-lead">{{ record.body }}</div>
     {% if author %}
     <div class="mt-14 flex items-center gap-5 rounded-box bg-base-200 p-5">
-      {% if author.photo %}<img src="{{ author.photo }}" class="aspect-square w-16 rounded-box object-cover">{% else %}{% assign words = author.name | split: " " %}<div class="flex size-16 shrink-0 items-center justify-center rounded-box bg-base-100" aria-hidden="true"><span class="font-heading text-[1.5rem] text-base-content/70">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span></div>{% endif %}
+      {% if author.photo %}<img src="{{ author.photo }}" sizes="64px" class="aspect-square w-16 rounded-box object-cover">{% else %}{% assign words = author.name | split: " " %}<div class="flex size-16 shrink-0 items-center justify-center rounded-box bg-base-100" aria-hidden="true"><span class="font-heading text-[1.5rem] text-base-content/70">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span></div>{% endif %}
       <div>
         <p class="font-heading text-[1.25rem]"><a href="/brokers/{{ author.id }}" class="hover:underline hover:underline-offset-4">{{ author.name }}</a></p>
         <p class="facts mt-0.5 text-base-content/70">{{ author.role }} · <a href="tel:+1{{ author.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' }}" class="hover:underline">{{ author.phone }}</a></p>

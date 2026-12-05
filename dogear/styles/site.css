@@ -106,6 +106,8 @@
 @layer components {
   /* Labels above headings: Brygada in small caps. */
   .label {
+    /* Its section's color, not daisyUI's label at 60 %: a small label reads at 4.5:1. */
+    color: inherit;
     font-family: var(--font-heading);
     font-variant-caps: all-small-caps;
     font-weight: 500;

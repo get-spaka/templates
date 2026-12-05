@@ -2,6 +2,11 @@
 
 Each version of this template, the newest first: what it changes.
 
+## 1.0.2
+
+- perf: the top picture is asked for first (fetchpriority), so the page's largest image arrives sooner.
+- perf: each picture narrower than the screen says its width (sizes), so a phone or a laptop downloads a smaller copy.
+
 ## 1.0.1
 
 - feat: as published in release v17, the first on packages.

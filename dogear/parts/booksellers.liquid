@@ -7,7 +7,7 @@
     <ul class="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-5" data-reveal="stagger">
       {%- for member in data.team %}
       <li>
-        {% if member.photo %}<img src="{{ member.photo }}" class="aspect-[4/5] w-full max-w-[14rem] rounded-box object-cover">{% else %}<span class="initials size-20 rounded-box text-[2.25rem]" aria-hidden="true">{{ member.first_name | slice: 0 }}</span>{% endif %}
+        {% if member.photo %}<img src="{{ member.photo }}" sizes="224px" class="aspect-[4/5] w-full max-w-[14rem] rounded-box object-cover">{% else %}<span class="initials size-20 rounded-box text-[2.25rem]" aria-hidden="true">{{ member.first_name | slice: 0 }}</span>{% endif %}
         <h3 class="mt-4 text-[1.25rem]">{{ member.name }}</h3>
         <p class="mt-0.5 text-[0.9375rem] text-base-content/75">{{ member.role }}</p>
         <p class="mt-3 text-[0.9375rem]"><span class="label text-base-content/75">Reads</span> {{ member.reads }}</p>

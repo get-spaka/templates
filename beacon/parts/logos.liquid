@@ -5,7 +5,7 @@
       {% for logo in data["home-logos"] %}
       {% assign style = forloop.index0 | modulo: 4 %}
       <li class="transition-colors hover:text-base-content">
-        {% if logo.logo %}<img src="{{ logo.logo }}" class="h-7 w-auto opacity-70 grayscale">{% else %}<span class="whitespace-nowrap {% if style == 0 %}text-xl font-semibold tracking-tight{% elsif style == 1 %}font-mono text-base font-medium tracking-[-0.04em] lowercase{% elsif style == 2 %}text-lg font-light tracking-[0.18em] uppercase{% else %}text-xl font-bold tracking-[-0.06em]{% endif %}">{{ logo.name }}</span>{% endif %}
+        {% if logo.logo %}<img src="{{ logo.logo }}" sizes="200px" class="h-7 w-auto opacity-70 grayscale">{% else %}<span class="whitespace-nowrap {% if style == 0 %}text-xl font-semibold tracking-tight{% elsif style == 1 %}font-mono text-base font-medium tracking-[-0.04em] lowercase{% elsif style == 2 %}text-lg font-light tracking-[0.18em] uppercase{% else %}text-xl font-bold tracking-[-0.06em]{% endif %}">{{ logo.name }}</span>{% endif %}
       </li>
       {% endfor %}
     </ul>

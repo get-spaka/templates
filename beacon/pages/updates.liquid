@@ -32,7 +32,7 @@
         {% if update.tag %}<p><span class="rounded-full border px-2.5 py-0.5 font-mono text-[0.625rem] tracking-[0.08em] uppercase {% if update.tag == "New" %}border-primary/60 text-primary{% elsif update.tag == "Fixed" %}border-base-300 text-base-content/70{% else %}border-accent/50 text-accent{% endif %}">{{ update.tag }}</span></p>{% endif %}
         <h2 class="mt-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.1] tracking-tight text-balance"><a href="/updates/{{ update.id }}" class="transition-colors hover:text-primary">{{ update.title }}</a></h2>
         {% if update.summary %}<p class="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-pretty text-base-content/70">{{ update.summary }}</p>{% endif %}
-        {% if update.cover %}<a href="/updates/{{ update.id }}" class="mt-8 block overflow-hidden rounded-box border border-base-300"><img src="{{ update.cover }}" class="aspect-[2/1] w-full object-cover transition-transform duration-700 hover:scale-[1.02]"></a>{% endif %}
+        {% if update.cover %}<a href="/updates/{{ update.id }}" class="mt-8 block overflow-hidden rounded-box border border-base-300"><img src="{{ update.cover }}" sizes="(min-width: 1280px) 800px, (min-width: 768px) 64vw, 100vw" class="aspect-[2/1] w-full object-cover transition-transform duration-700 hover:scale-[1.02]"></a>{% endif %}
         <a href="/updates/{{ update.id }}" class="group mt-6 inline-flex items-center gap-2 text-sm text-base-content/80 hover:text-primary">Read <span class="beacon-arrow" aria-hidden="true">→</span></a>
       </article>
     </li>

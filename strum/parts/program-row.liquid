@@ -21,6 +21,6 @@
     <a href="/programs/{{ program.id }}" class="inline-flex items-center gap-2 font-semibold whitespace-nowrap lg:mt-3">{{ program.name }} {% render 'arrow' %}</a>
   </div>
   {%- if program.cover %}
-  <img src="{{ program.cover }}" class="hidden aspect-square w-full rounded-box object-cover lg:col-span-2 lg:block">
+  <img src="{{ program.cover }}" sizes="(min-width: 1280px) 180px, 14vw" class="hidden aspect-square w-full rounded-box object-cover lg:col-span-2 lg:block">
   {%- endif %}
 </div>

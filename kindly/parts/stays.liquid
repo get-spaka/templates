@@ -10,7 +10,7 @@
     <ul class="mt-14 border-t border-base-content/15">
       {% for stay in data.stays %}
       <li class="grid gap-6 border-b border-base-content/15 py-10 md:grid-cols-[12rem_1fr] lg:grid-cols-[14rem_1fr_17rem] lg:gap-10" data-reveal>
-        {% render 'diecut', src: stay.image, shape: "pebble", class: "aspect-[4/3] w-full max-w-[18rem] md:max-w-none" %}
+        {% render 'diecut', src: stay.image, shape: "pebble", class: "aspect-[4/3] w-full max-w-[18rem] md:max-w-none", sizes: "(min-width: 1024px) 224px, (min-width: 768px) 192px, 288px" %}
         <div>
           <p class="engraved text-base-content/70">{{ stay.kind }} · {{ stay.where }}</p>
           <h3 class="serif mt-2 text-[clamp(1.875rem,2.6vw,2.5rem)] leading-none">{{ stay.name }}</h3>

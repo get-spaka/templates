@@ -23,14 +23,14 @@
     </dl>
     {% if record.summary != blank %}<p class="mt-8 font-heading text-[1.5rem] leading-snug text-balance">{{ record.summary }}</p>{% endif %}
   </header>
-  {% if record.cover %}<div class="mt-10 border border-base-300 p-2.5"><img src="{{ record.cover }}" class="aspect-[16/9] w-full object-cover"></div>{% endif %}
+  {% if record.cover %}<div class="mt-10 border border-base-300 p-2.5"><img src="{{ record.cover }}" sizes="(min-width: 768px) 690px, 100vw" class="aspect-[16/9] w-full object-cover"></div>{% endif %}
   <div class="prose-codicil mt-10" data-reveal>{{ record.body }}</div>
   <p class="mt-12 border-y border-base-300 py-5 text-[0.9375rem] leading-relaxed text-base-content/75"><span class="sc mr-2 text-base-content">Note</span>This is general information, not legal advice. Every situation is different: if this one is yours, talk to us.</p>
   {% if record.author != blank %}
   <div class="mt-10 flex flex-col gap-6 bg-base-200 p-6 sm:flex-row sm:items-center sm:p-8">
     <div class="flex min-w-0 items-center gap-5">
       {% if author.photo %}
-      <img src="{{ author.photo }}" class="aspect-[3/4] w-16 shrink-0 object-cover">
+      <img src="{{ author.photo }}" sizes="64px" class="aspect-[3/4] w-16 shrink-0 object-cover">
       {% else %}
       {% assign words = record.author | split: " " %}
       <span class="flex aspect-[3/4] w-16 shrink-0 items-center justify-center bg-secondary font-heading text-[1.5rem] text-secondary-content" aria-hidden="true">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span>

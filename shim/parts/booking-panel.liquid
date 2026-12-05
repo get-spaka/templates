@@ -21,14 +21,14 @@ and the times' column says to call.
       <nav class="mt-4 hidden flex-col gap-2 lg:flex" aria-label="Services">
         {% for s in data.services %}{% capture u %}{{ base }}service={{ s.id }}{% endcapture %}
         <a class="item{% if s.id == chosen %} border-primary bg-primary/5 ring-1 ring-primary hover:bg-primary/5{% endif %}" data-variant="outline" data-size="sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }}{% if s.id == chosen %} aria-current="true"{% endif %}>
-          <section class="min-w-0"><h3>{{ s.name }}</h3><p class="line-clamp-none text-xs">{{ s.summary }}</p></section>
+          <section class="min-w-0"><h2>{{ s.name }}</h2><p class="line-clamp-none text-xs">{{ s.summary }}</p></section>
           <aside class="flex-col items-end self-start text-right tabular-nums"><strong class="text-sm font-semibold">{{ s.price }}</strong><span class="text-xs text-muted-foreground">{% render 'length', minutes: s.minutes %}</span></aside>
         </a>
         {% endfor %}
       </nav>
       <ul class="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:hidden" aria-label="Services">
         {% for s in data.services %}{% capture u %}{{ base }}service={{ s.id }}{% endcapture %}
-        <li class="shrink-0"><a class="btn rounded-full whitespace-nowrap{% if s.id == chosen %} border-primary bg-primary/10 text-primary hover:bg-primary/10{% endif %}" data-variant="outline" data-size="sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }}{% if s.id == chosen %} aria-current="true"{% endif %}>{{ s.name }}<span class="font-normal opacity-70 tabular-nums">· {% render 'length', minutes: s.minutes %}</span></a></li>
+        <li class="shrink-0"><a class="btn rounded-full whitespace-nowrap{% if s.id == chosen %} border-primary bg-primary/10 text-primary hover:bg-primary/10{% endif %}" data-variant="outline" data-size="sm" href="{{ u }}" hx-get="{{ u }}" {{ hx }}{% if s.id == chosen %} aria-current="true"{% endif %}>{{ s.name }}<span class="font-normal tabular-nums{% unless s.id == chosen %} opacity-70{% endunless %}">· {% render 'length', minutes: s.minutes %}</span></a></li>
         {% endfor %}
       </ul>
     </section>

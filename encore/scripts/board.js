@@ -46,10 +46,16 @@ export function start(root) {
     if (board.matches("[data-board-row]")) rows.unshift(board);
     const cells = [...board.querySelectorAll("[data-flap]")];
     const kept = cells.map((cell) => cell.innerHTML);
-    const labelled = rows.map((row) => [row, row.getAttribute("aria-label")]);
-    // The row is read whole, from its own text.
-    for (const row of rows) row.setAttribute("aria-label", row.textContent.replace(/\s+/g, " ").trim());
-    for (const cell of cells) Splitting({ target: cell, by: "chars" });
+    for (const cell of cells) {
+      // Each cell is read whole, from its own text, its tiles hidden from a screen reader.
+      const text = cell.textContent.replace(/\s+/g, " ").trim();
+      Splitting({ target: cell, by: "chars" });
+      for (const word of cell.querySelectorAll(".word, .whitespace")) word.setAttribute("aria-hidden", "true");
+      const read = document.createElement("span");
+      read.className = "sr-only";
+      read.textContent = text;
+      cell.append(read);
+    }
     board.setAttribute("data-board-on", "");
 
     const timers = [];
@@ -78,10 +84,6 @@ export function start(root) {
         cell.style.removeProperty("--char-total");
         cell.style.removeProperty("--word-total");
       });
-      for (const [row, label] of labelled) {
-        if (label === null) row.removeAttribute("aria-label");
-        else row.setAttribute("aria-label", label);
-      }
     });
   }
 }

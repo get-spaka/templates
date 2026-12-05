@@ -10,17 +10,17 @@
     <form action="/flowers#order" method="get" class="mt-14">
       <div class="shelf" data-pails>
         {% for stem in data.stems %}{% if stem.this_week %}<label class="pail" data-pail data-height="{{ stem.height }}">
-  <input type="checkbox" name="stems" value="{{ stem.name }}" class="sr-only" aria-label="{{ stem.name }}, ${{ stem.price }} a stem">{% endif %}
+  <input type="checkbox" name="stems" value="{{ stem.name }}" class="sr-only" aria-label="{{ stem.name }}, ${{ stem.price }} a stem">
   <span class="pail-figure">
-    <span class="pail-stem">{% if stem.image %}<img src="{{ stem.image }}"></span>
+    <span class="pail-stem">{% if stem.image %}<img src="{{ stem.image }}" sizes="(min-width: 1280px) 220px, (min-width: 1024px) 18vw, (min-width: 640px) 26vw, 40vw">{% else %}<span class="pail-stem-empty" aria-hidden="true"></span>{% endif %}</span>
     <span class="pail-can"><span class="pail-body" aria-hidden="true"></span><span class="pail-handle" aria-hidden="true"></span><span class="pail-rim" aria-hidden="true"></span><span class="pail-plate">${{ stem.price }} a stem</span></span>
   </span>
   <span class="pail-text">
     <span class="pail-name">{{ stem.name }}</span>
     <span class="pail-line">{{ stem.grower }} · {{ stem.distance }} · {{ stem.vase_life }} days in the vase</span>
-    <span class="pail-picked">In your bunch</span>{% endif %}
+    <span class="pail-picked">In your bunch</span>
   </span>
-{% if pick %}</label>{% endif %}{% endfor %}
+</label>{% endif %}{% endfor %}
       </div>
       <div class="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-base-300 pt-8">
         <p class="mono-md flex items-center gap-3" aria-live="polite"><span class="count-badge picked-count"></span><span data-count="none">Pick any you like, or none: we'll choose</span><span data-count="some">picked: we'll build your bunch around them</span></p>

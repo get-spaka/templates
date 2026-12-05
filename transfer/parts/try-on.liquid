@@ -16,7 +16,7 @@
     </div>
     <div class="lg:col-span-8">
       <div class="try-stage" style="--size-in: {{ design.size_in | default: 4 }};{% for p in placements %} --skin-in-{{ forloop.index }}: {{ p.skin_in | default: 10 }}; --cx-{{ forloop.index }}: {{ p.center_x | default: 50 }}; --cy-{{ forloop.index }}: {{ p.center_y | default: 50 }};{% endfor %}">
-        {% for p in placements %}{% if p.image %}<img src="{{ p.image }}" class="try-skin" data-n="{{ forloop.index }}" width="1600" height="1200">{% endif %}{% endfor %}
+        {% for p in placements %}{% if p.image %}<img src="{{ p.image }}" sizes="(min-width: 1440px) 900px, (min-width: 1024px) 67vw, 100vw" class="try-skin" data-n="{{ forloop.index }}" width="1600" height="1200">{% endif %}{% endfor %}
         <div class="try-design" aria-label="{{ design.name }}, {{ design.size }}">
           <figure data-transfer data-stencil="{{ design.outline }}"><img src="{{ design.image }}" class="try-ink" width="400" height="400"></figure>
         </div>

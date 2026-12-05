@@ -9,7 +9,7 @@
       {% assign words = member.name | split: " " %}
       <li class="flex gap-6 border-b border-base-300 py-10 sm:gap-8" data-reveal>
         {% if member.photo %}
-        <img src="{{ member.photo }}" class="aspect-square w-24 shrink-0 object-cover sm:w-32" data-grade>
+        <img src="{{ member.photo }}" sizes="(min-width: 640px) 128px, 96px" class="aspect-square w-24 shrink-0 object-cover sm:w-32" data-grade>
         {% else %}
         <div class="flex aspect-square w-24 shrink-0 items-center justify-center bg-secondary text-secondary-content sm:w-32" aria-hidden="true">
           <span class="display text-4xl sm:text-5xl">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span>

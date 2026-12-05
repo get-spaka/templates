@@ -12,7 +12,7 @@
       {% for item in featured limit: 6 %}
       <li class="group" data-reveal>
         <div class="aspect-[4/5] overflow-hidden rounded-box bg-base-200">
-          {% if item.image %}<img src="{{ item.image }}" class="size-full object-cover transition duration-700 group-hover:scale-105">{% else %}<div class="size-full bg-linear-to-br from-primary/25 to-accent/40"></div>{% endif %}
+          {% if item.image %}<img src="{{ item.image }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 31vw, 50vw" class="size-full object-cover transition duration-700 group-hover:scale-105">{% else %}<div class="size-full bg-linear-to-br from-primary/25 to-accent/40"></div>{% endif %}
         </div>
         <div class="mt-4 flex flex-col gap-1 border-b border-base-300 pb-3 sm:mt-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
           <h3 class="text-lg leading-tight font-extrabold uppercase sm:text-2xl">{{ item.name }}</h3>

@@ -1,6 +1,7 @@
+{%- case place -%}{%- when "hero" -%}{%- assign cover_sizes = "(min-width: 1440px) 360px, (min-width: 1024px) 25vw, (min-width: 640px) 360px, 66vw" -%}{%- when "page" -%}{%- assign cover_sizes = "(min-width: 1440px) 410px, (min-width: 1024px) 29vw, (min-width: 640px) 410px, 75vw" -%}{%- else -%}{%- assign cover_sizes = "(min-width: 1440px) 282px, (min-width: 1024px) 20vw, (min-width: 640px) 30vw, 100vw" -%}{%- endcase -%}{%- if sizes -%}{%- assign cover_sizes = sizes -%}{%- endif -%}
 <span class="sleeve sleeve-{{ place | default: 'list' }}" data-sleeve="{% if place == 'hero' %}hero{% elsif place == 'page' %}scroll{% else %}list{% endif %}" data-rpm="{% if release.type == 'Single' %}45{% else %}33{% endif %}">
   <span class="sleeve-body"{% if flight %} style="view-transition-name: sleeve-{{ release.id }}"{% endif %}>
-    <span class="disc" aria-hidden="true"><span class="disc-face"><span class="disc-label">{% if release.cover %}<img src="{{ release.cover }}" alt="">{% endif %}</span></span></span>
-    {% if release.cover %}<img src="{{ release.cover }}" class="sleeve-cover">{% else %}<span class="sleeve-cover bg-linear-to-br from-primary/30 to-base-200"></span>{% endif %}
+    <span class="disc" aria-hidden="true"><span class="disc-face"><span class="disc-label">{% if release.cover %}<img src="{{ release.cover }}" sizes="(min-width: 640px) 136px, 33vw" alt="">{% endif %}</span></span></span>
+    {% if release.cover %}<img src="{{ release.cover }}"{% if place == 'hero' or place == 'page' %} fetchpriority="high"{% endif %} sizes="{{ cover_sizes }}" class="sleeve-cover">{% else %}<span class="sleeve-cover bg-linear-to-br from-primary/30 to-base-200"></span>{% endif %}
   </span>
 </span>

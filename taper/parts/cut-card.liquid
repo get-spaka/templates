@@ -7,8 +7,8 @@ its name and spec. Parameters: cut (a gallery record), link (false for a card th
 {%- assign first_name = barber.name | split: " " | first -%}
 <article class="group relative" data-hair="{{ cut.category | downcase }}" data-mirror>
   <div class="mirror-frame aspect-[4/5] bg-base-200">
-    {% if cut.image %}<img src="{{ cut.image }}" class="absolute inset-0 h-full w-full object-cover">{% endif %}
-    {% if cut.back %}<img src="{{ cut.back }}" data-back><span class="mirror-rim" aria-hidden="true"></span>{% endif %}
+    {% if cut.image %}<img src="{{ cut.image }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 33vw, 50vw" class="absolute inset-0 h-full w-full object-cover">{% endif %}
+    {% if cut.back %}<img src="{{ cut.back }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 33vw, 50vw" data-back><span class="mirror-rim" aria-hidden="true"></span>{% endif %}
     <span class="board absolute top-3 left-3 rounded-full bg-base-100/90 px-2.5 py-1 text-base-content"><span class="mirror-label-front">Front</span><span class="mirror-label-back">Other side</span></span>
   </div>
   <h3 class="mt-4 text-[1.5rem] leading-tight">{% if link != false %}<a href="/cuts/{{ cut.id }}" class="after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none">{{ cut.title }}</a>{% else %}{{ cut.title }}{% endif %}</h3>

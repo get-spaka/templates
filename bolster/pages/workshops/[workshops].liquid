@@ -20,7 +20,7 @@
   <div class="mx-auto flow-root max-w-[80rem] px-5 pb-20 md:px-8 md:pb-32">
     {% assign wide = false %}{% if record.kind == "retreat" or record.cover == blank %}{% assign wide = true %}{% endif %}
     <div class="grid gap-x-14 lg:grid-cols-12">
-      {% if record.cover %}<img src="{{ record.cover }}" class="relative -mt-20 aspect-[4/3] w-full rounded-box object-cover object-[50%_30%] md:-mt-32 {% if wide %}md:aspect-[2/1] lg:col-span-12{% else %}lg:col-span-7 lg:row-start-1{% endif %}">{% endif %}
+      {% if record.cover %}<img src="{{ record.cover }}" sizes="{% if wide %}(min-width: 1280px) 1216px, 100vw{% else %}(min-width: 1280px) 690px, (min-width: 1024px) 55vw, 100vw{% endif %}" class="relative -mt-20 aspect-[4/3] w-full rounded-box object-cover object-[50%_30%] md:-mt-32 {% if wide %}md:aspect-[2/1] lg:col-span-12{% else %}lg:col-span-7 lg:row-start-1{% endif %}">{% endif %}
       <dl class="mt-8 grid grid-cols-2 gap-x-8 border-b border-base-300 lg:col-span-12 lg:grid-cols-4">
         <div class="py-6"><dt class="eyebrow">When</dt><dd class="mt-1 font-semibold">{% render 'event-date', event: record %}<br>{{ record.time }}</dd></div>
         <div class="py-6"><dt class="eyebrow">Where</dt><dd class="mt-1 font-semibold">{{ record.place }}</dd></div>
@@ -33,7 +33,7 @@
       </div>
     </div>
     {% if record.photos.size > 0 %}
-    <div class="mt-14 grid gap-5 md:grid-cols-2">{% for photo in record.photos %}<img src="{{ photo }}" class="aspect-[3/2] w-full rounded-box object-cover" data-rise>{% endfor %}</div>
+    <div class="mt-14 grid gap-5 md:grid-cols-2">{% for photo in record.photos %}<img src="{{ photo }}" sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw" class="aspect-[3/2] w-full rounded-box object-cover" data-rise>{% endfor %}</div>
     {% endif %}
   </div>
 </section>

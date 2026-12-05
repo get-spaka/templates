@@ -7,7 +7,7 @@
       {% assign count = 0 %}
       {% for project in data.projects %}{% if service.types contains project.type %}{% assign count = count | plus: 1 %}{% endif %}{% endfor %}
       <li class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-6 border-t border-base-content/25 pt-6 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
-        {% render 'opening', src: service.image, class: "aspect-square w-full" %}
+        {% render 'opening', src: service.image, class: "aspect-square w-full", sizes: "(min-width: 640px) 153px, 117px" %}
         <div>
           <div class="flex items-baseline justify-between gap-4">
             <h3 class="font-heading text-[1.875rem] font-bold leading-[0.95] md:text-[2.25rem]">{{ service.name }}</h3>

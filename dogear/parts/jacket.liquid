@@ -7,10 +7,10 @@
 {%- assign j_art = book.art | default: art -%}
 <span class="jacket {{ class }}" data-jacket="{{ j_layout }}" data-tone="{{ j_tone }}" data-format="{{ j_format }}">
   {%- if book.image -%}
-  <img src="{{ book.image }}" class="jacket-photo">
+  <img src="{{ book.image }}" sizes="288px" class="jacket-photo">
   <span class="sr-only">{{ j_title }}, by {{ j_author }}</span>
   {%- else -%}
-  {%- if j_layout == "art" and j_art -%}<img src="{{ j_art }}" class="jacket-art">{%- endif -%}
+  {%- if j_layout == "art" and j_art -%}<img src="{{ j_art }}" sizes="288px" class="jacket-art">{%- endif -%}
   <span class="jacket-face"><span class="jacket-title">{{ j_title }}</span>{% if j_author %}<span class="jacket-author">{{ j_author }}</span>{% endif %}</span>
   {%- endif -%}
 </span>

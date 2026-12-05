@@ -20,7 +20,7 @@
     </div>
     {% if record.cover %}
     <figure class="mt-10 md:mt-14">
-      <div class="aspect-[3/2] rounded-box md:aspect-[16/9]" data-develop><img src="{{ record.cover }}" class="size-full object-cover"></div>
+      <div class="aspect-[3/2] rounded-box md:aspect-[16/9]" data-develop><img src="{{ record.cover }}" sizes="(min-width: 1152px) 1072px, 100vw" class="size-full object-cover"></div>
       {% if record.cover_caption %}<figcaption class="mt-3 text-sm text-pretty text-base-content/75">{{ record.cover_caption }}</figcaption>{% endif %}
     </figure>
     {% endif %}
@@ -71,7 +71,7 @@
       {% assign shown = 0 %}
       {% for post in data.blog %}{% if post.id != record.id and post.topics contains topic and shown < 3 %}{% assign shown = shown | plus: 1 %}
       <a href="/blog/{{ post.id }}" class="group block" data-reveal>
-        {% if post.cover %}<span class="block aspect-[3/2] rounded-box" data-ink><img src="{{ post.cover }}" class="size-full object-cover"></span>{% endif %}
+        {% if post.cover %}<span class="block aspect-[3/2] rounded-box" data-ink><img src="{{ post.cover }}" sizes="(min-width: 1152px) 340px, (min-width: 768px) 33vw, 100vw" class="size-full object-cover"></span>{% endif %}
         <span class="mt-4 block font-sans text-xs font-semibold tracking-[0.08em] uppercase text-secondary lining-nums">{{ post.category }} · No. {{ post.number }}</span>
         <h3 class="mt-2 text-2xl leading-snug font-medium text-balance transition-colors group-hover:text-primary">{{ post.title }}</h3>
         <span class="mt-2 block text-pretty text-base-content/75">{{ post.summary }}</span>

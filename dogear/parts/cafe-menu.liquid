@@ -7,7 +7,7 @@
       <div class="mt-8 grid grid-cols-3 gap-3">
         {%- assign pictured = data.menu | where: "image" -%}
         {%- for item in pictured limit: 3 %}
-        <img src="{{ item.image }}" class="aspect-square w-full rounded-box object-cover">
+        <img src="{{ item.image }}" sizes="(min-width: 1280px) 152px, (min-width: 1024px) 12vw, 33vw" class="aspect-square w-full rounded-box object-cover">
         {%- endfor %}
       </div>
     </div>

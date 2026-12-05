@@ -42,7 +42,7 @@
     {% if block %}
     <div class="lg:col-span-6">
       <p class="eyebrow text-base-content/75">From the block</p>
-      {% if block.image %}<img src="{{ block.image }}" class="mt-4 aspect-[3/2] w-full rounded-box object-cover">{% endif %}
+      {% if block.image %}<img src="{{ block.image }}" sizes="(min-width: 1280px) 580px, (min-width: 1024px) 45vw, 100vw" class="mt-4 aspect-[3/2] w-full rounded-box object-cover">{% endif %}
       <h2 class="mt-5 text-[2rem]"><a href="/estate#{{ block.id }}" class="hover:underline hover:decoration-1 hover:underline-offset-4">{{ block.name }}</a></h2>
       <p class="mono mt-2 text-base-content/75">{{ block.grape }} · planted {{ block.planted }} · {{ block.slope }}</p>
       <p class="body-copy mt-3 max-w-[52ch]">{{ block.text }}</p>

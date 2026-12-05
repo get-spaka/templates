@@ -9,7 +9,7 @@
       {%- for photo in data.gallery %}
       <li>
         {%- if photo.image %}
-        <img src="{{ photo.image }}" class="aspect-square w-full rounded-box object-cover">
+        <img src="{{ photo.image }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, 50vw" class="aspect-square w-full rounded-box object-cover">
         {%- else %}
         <div class="aspect-square w-full rounded-box bg-neutral"></div>
         {%- endif %}

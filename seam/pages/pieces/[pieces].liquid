@@ -13,9 +13,9 @@
 <main class="bg-base-100 text-base-content">
   <article class="mx-auto grid max-w-[90rem] gap-10 px-5 pt-10 pb-12 md:px-8 lg:grid-cols-12 lg:gap-12 lg:pt-14">
     <div class="grid grid-cols-2 gap-3 lg:col-span-7 lg:grid-cols-1 lg:gap-4">
-      {% if record.image %}<img src="{{ record.image }}" class="col-span-2 aspect-[3/4] w-full object-cover lg:col-span-1" data-print>{% endif %}
-      {% if record.flat %}<img src="{{ record.flat }}" class="aspect-[3/4] w-full object-cover lg:aspect-[4/3]" data-print>{% endif %}
-      {% if record.detail %}<img src="{{ record.detail }}" class="aspect-[3/4] w-full object-cover lg:aspect-[4/3]" data-print>{% endif %}
+      {% if record.image %}<img src="{{ record.image }}" sizes="(min-width: 1440px) 790px, (min-width: 1024px) 58vw, 100vw" class="col-span-2 aspect-[3/4] w-full object-cover lg:col-span-1" data-print>{% endif %}
+      {% if record.flat %}<img src="{{ record.flat }}" sizes="(min-width: 1440px) 790px, (min-width: 1024px) 58vw, 50vw" class="aspect-[3/4] w-full object-cover lg:aspect-[4/3]" data-print>{% endif %}
+      {% if record.detail %}<img src="{{ record.detail }}" sizes="(min-width: 1440px) 790px, (min-width: 1024px) 58vw, 50vw" class="aspect-[3/4] w-full object-cover lg:aspect-[4/3]" data-print>{% endif %}
     </div>
     <div class="lg:col-span-5">
       <div class="lg:sticky lg:top-28">
@@ -32,7 +32,7 @@
         <p class="body-text mt-8 text-lg">{{ record.summary }}</p>
         {% if cloth %}
         <div class="mt-8 flex items-center gap-5">
-          {% if cloth.swatch %}<img src="{{ cloth.swatch }}" class="size-24 shrink-0 object-cover" data-pinked="all" data-print aria-hidden="true">{% endif %}
+          {% if cloth.swatch %}<img src="{{ cloth.swatch }}" sizes="96px" class="size-24 shrink-0 object-cover" data-pinked="all" data-print aria-hidden="true">{% endif %}
           <div class="type">
             <p class="font-bold">{{ cloth.name }}</p>
             <p>{{ cloth.origin }}</p>
@@ -73,7 +73,7 @@
       <ul class="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-8 lg:gap-5">
         {%- for look in worn limit: 8 %}{% assign roll = data.collections | where: "id", look.collection | first %}
         <li>
-          <a href="/collections/{{ look.collection }}#look-{{ look.number }}" class="frame relative block" aria-label="Look {{ look.number }}, {{ roll.title }}"><img src="{{ look.image }}" class="frame-print aspect-[3/4] w-full object-cover" data-print></a>
+          <a href="/collections/{{ look.collection }}#look-{{ look.number }}" class="frame relative block" aria-label="Look {{ look.number }}, {{ roll.title }}"><img src="{{ look.image }}" sizes="(min-width: 1440px) 160px, (min-width: 1024px) 13vw, (min-width: 640px) 25vw, 34vw" class="frame-print aspect-[3/4] w-full object-cover" data-print></a>
           <p class="type mt-2 text-neutral-content/70">{{ roll.number }}—{{ look.number }}</p>
         </li>
         {%- endfor %}

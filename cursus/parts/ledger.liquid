@@ -23,7 +23,7 @@
         {%- if item.end != blank -%}{%- assign ey = item.end | date: "%Y" | plus: 0 -%}{%- assign em = item.end | date: "%m" | plus: 0 -%}{%- else -%}{%- assign ey = now_year -%}{%- assign em = now_month -%}{%- endif -%}
         {%- assign span_from = sy | times: 12 | plus: sm -%}{%- assign span_to = ey | times: 12 | plus: em | plus: 1 -%}
         <a href="/resume#{{ item.id }}" class="group grid gap-x-8 gap-y-2 border-b border-base-300 py-5 transition-colors hover:bg-base-200 md:px-3 lg:grid-cols-[11rem_1fr_18rem] lg:items-center">
-          <p class="mono text-base-content/70 lg:[&_.tenure]:block lg:[&_.tenure]:text-base-content/60 lg:[&_.tenure-sep]:hidden">{% render 'when', item: item, tenure: true, now_class: 'font-medium text-accent' %}</p>
+          <p class="mono text-base-content/70 lg:[&_.tenure]:block lg:[&_.tenure]:text-base-content/70 lg:[&_.tenure-sep]:hidden">{% render 'when', item: item, tenure: true, now_class: 'font-medium text-accent' %}</p>
           <div>
             <h3 class="font-body text-[1.0625rem] leading-snug font-semibold">{{ item.role }}{% if item.kind == "contract" %} <span class="mono ml-1 rounded-field border border-base-300 px-1.5 py-0.5 align-[0.1em] text-[0.6875rem] font-normal text-base-content/70">Contract</span>{% elsif item.kind == "volunteer" %} <span class="mono ml-1 rounded-field border border-base-300 px-1.5 py-0.5 align-[0.1em] text-[0.6875rem] font-normal text-base-content/70">Volunteer</span>{% endif %}</h3>
             <p class="text-base-content/75">{{ item.organization }}{% if item.place != blank %}, {{ item.place }}{% endif %}</p>
@@ -35,7 +35,7 @@
       {% endfor %}
       <div class="grid gap-x-8 pt-2 md:px-3 lg:grid-cols-[11rem_1fr_18rem]" aria-hidden="true">
         <div class="hidden lg:col-span-2 lg:block"></div>
-        <div class="mono relative h-8 text-[0.6875rem] text-base-content/60">
+        <div class="mono relative h-8 text-[0.6875rem] text-base-content/70">
           {% for year in (first_year..now_year) %}{% assign gap = year | minus: first_year | modulo: 4 %}{% assign left = now_year | minus: year %}{% if gap == 0 and left > 1 %}<span class="axis-year" style="--at: {{ year | times: 12 | plus: 1 }}">{{ year }}</span>{% endif %}{% endfor %}
           <span class="axis-year" style="--at: {{ axis_to }}; translate: -100% 0">now</span>
         </div>

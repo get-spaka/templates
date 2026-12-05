@@ -18,7 +18,7 @@
     {% if lead %}
     <a href="/news/{{ lead.id }}" class="group mt-14 grid items-center gap-8 lg:mt-20 lg:grid-cols-12 lg:gap-12" data-reveal>
       <div class="overflow-hidden rounded-t-box lg:col-span-6" data-torn="bottom" data-tear="3">
-        {% if lead.cover %}<img src="{{ lead.cover }}" class="aspect-[3/2] w-full object-cover transition-[scale] duration-700 group-hover:scale-[1.03] motion-reduce:transition-none">{% else %}<div class="aspect-[3/2] w-full bg-base-200"></div>{% endif %}
+        {% if lead.cover %}<img src="{{ lead.cover }}" sizes="(min-width: 1280px) 590px, (min-width: 1024px) 50vw, 100vw" class="aspect-[3/2] w-full object-cover transition-[scale] duration-700 group-hover:scale-[1.03] motion-reduce:transition-none">{% else %}<div class="aspect-[3/2] w-full bg-base-200"></div>{% endif %}
       </div>
       <div class="lg:col-span-6">
         <p class="kicker text-base-content/70">{{ lead.kind }} · <span class="tabular-nums">{{ lead.date | date: "%B %-d, %Y" }}</span></p>
@@ -37,7 +37,7 @@
             <h3 class="text-2xl font-bold md:text-3xl"><span class="underline decoration-transparent decoration-[3px] underline-offset-[0.2em] transition-[text-decoration-color] group-hover:decoration-current">{{ post.title }}</span></h3>
             <p class="mt-2 text-base-content/80">{{ post.summary }}</p>
           </div>
-          {% if post.cover %}<div class="hidden overflow-hidden rounded-t-[0.5rem] md:col-span-2 md:block" data-torn="bottom" data-tear="{{ forloop.index | modulo: 3 | plus: 1 }}" style="--tear: 0.5rem; --tear-tile: 8rem"><img src="{{ post.cover }}" class="aspect-[4/3] w-full object-cover"></div>{% endif %}
+          {% if post.cover %}<div class="hidden overflow-hidden rounded-t-[0.5rem] md:col-span-2 md:block" data-torn="bottom" data-tear="{{ forloop.index | modulo: 3 | plus: 1 }}" style="--tear: 0.5rem; --tear-tile: 8rem"><img src="{{ post.cover }}" sizes="(min-width: 1280px) 180px, 17vw" class="aspect-[4/3] w-full object-cover"></div>{% endif %}
         </a>
       </li>
       {% endfor %}

@@ -1,7 +1,7 @@
 {% comment %}A guest: render 'guest-card', guest: …{% endcomment %}
 <article class="flex h-full flex-col overflow-hidden rounded-box border border-base-300 bg-base-200" data-lift>
   <div class="relative">
-    {% if guest.image %}<img src="{{ guest.image }}" class="aspect-[4/3] w-full object-cover" width="800" height="600">{% else %}<div class="aspect-[4/3] w-full bg-gradient-to-br from-secondary/25 to-primary/15"></div>{% endif %}
+    {% if guest.image %}<img src="{{ guest.image }}" sizes="(min-width: 1440px) 560px, (min-width: 1024px) 42vw, 100vw" class="aspect-[4/3] w-full object-cover" width="800" height="600">{% else %}<div class="aspect-[4/3] w-full bg-gradient-to-br from-secondary/25 to-primary/15"></div>{% endif %}
   </div>
   <div class="flex flex-1 flex-col p-5 md:p-6">
     <div class="flex items-start justify-between gap-4">

@@ -11,7 +11,7 @@
     </div>
     {% if lead %}
     <a href="/projects/{{ lead.id }}" class="group block w-[88%] justify-self-end sm:w-[70%] lg:col-span-4 lg:w-full">
-      {% render 'opening', src: lead.cover, class: "aspect-[3/4] w-full", cast: true %}
+      {% render 'opening', src: lead.cover, class: "aspect-[3/4] w-full", cast: true, priority: true, sizes: "(min-width: 1440px) 855px, (min-width: 1024px) 60vw, 100vw" %}
       <p class="spec mt-4 flex flex-wrap gap-x-2 border-t border-base-content/25 pt-3 text-base-content/70"><span class="text-base-content">{{ lead.title }}</span><span aria-hidden="true">·</span><span>{{ lead.place }}, {{ lead.town }}</span><span aria-hidden="true">·</span><span>{{ lead.year }}</span></p>
     </a>
     {% endif %}

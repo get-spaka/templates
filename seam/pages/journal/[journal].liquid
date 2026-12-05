@@ -29,7 +29,7 @@
         {%- for post in data.journal %}{% if post.id != record.id and shown < 3 %}{% assign shown = shown | plus: 1 %}
         <li data-reveal>
           <a href="/journal/{{ post.id }}" class="group block">
-            {% if post.cover %}<img src="{{ post.cover }}" class="aspect-[4/3] w-full object-cover" data-print>{% endif %}
+            {% if post.cover %}<img src="{{ post.cover }}" sizes="(min-width: 1440px) 450px, (min-width: 768px) 33vw, 100vw" class="aspect-[4/3] w-full object-cover" data-print>{% endif %}
             <p class="type mt-4 text-base-content/70">{{ post.category }} · {{ post.date | date: "%B %-d, %Y" }}</p>
             <h3 class="mt-2 text-[1.75rem] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{{ post.title }}</h3>
           </a>

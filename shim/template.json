@@ -1,6 +1,6 @@
 {
   "id": "shim",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "name": "Shim",
   "description": "Appointments with one person: a visitor picks a service, a day and a time in one booking panel, gives their name in its second step, and keeps a private link to move or cancel; a reminder goes out the day before.",
   "category": "app",

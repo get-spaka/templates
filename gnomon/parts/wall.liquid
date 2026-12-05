@@ -13,7 +13,8 @@
       <li>
         <a href="/projects/{{ project.id }}" class="group block">
           {% capture shape %}{% cycle 'aspect-[3/4]', 'aspect-square', 'aspect-square', 'aspect-[16/10]', 'aspect-square' %} w-full{% endcapture %}
-          {% render 'opening', src: project.cover, class: shape, cast: false %}
+          {% assign place = forloop.index0 | modulo: 5 %}{% case place %}{% when 0 %}{% assign sizes = "(min-width: 1440px) 1090px, (min-width: 1024px) 76vw, 100vw" %}{% when 3 %}{% assign sizes = "(min-width: 1440px) 740px, (min-width: 1024px) 52vw, 100vw" %}{% else %}{% assign sizes = "(min-width: 1440px) 470px, (min-width: 1024px) 33vw, 100vw" %}{% endcase %}
+          {% render 'opening', src: project.cover, class: shape, cast: false, sizes: sizes %}
           {% render 'plaque', project: project %}
         </a>
       </li>

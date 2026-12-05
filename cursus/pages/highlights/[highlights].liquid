@@ -19,7 +19,7 @@
         <h1 class="mt-8 text-[clamp(2.25rem,3.5vw+1rem,4rem)] leading-[1.05] tracking-[-0.015em] text-balance">{{ record.title }}</h1>
         <p class="mono mt-5 text-base-content/70">{{ record.role }} · {{ record.organization }} · {{ record.year }}</p>
       </div>
-      {% if record.cover %}<div class="lg:col-span-5"><img src="{{ record.cover }}" class="aspect-[4/3] w-full rounded-box object-cover" data-photo></div>{% endif %}
+      {% if record.cover %}<div class="lg:col-span-5"><img src="{{ record.cover }}" sizes="(min-width: 1152px) 430px, (min-width: 1024px) 40vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover" data-photo></div>{% endif %}
     </div>
   </header>
   <div class="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">

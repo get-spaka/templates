@@ -49,7 +49,7 @@
       {% for member in data.team %}
       <li data-reveal>
         {% if member.photo %}
-        <img src="{{ member.photo }}" class="aspect-[4/5] w-full object-cover">
+        <img src="{{ member.photo }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 33vw, 50vw" class="aspect-[4/5] w-full object-cover">
         {% else %}
         {% assign words = member.name | split: " " %}
         <div class="flex aspect-[4/5] w-full items-center justify-center bg-secondary text-secondary-content" aria-hidden="true"><span class="figure text-5xl md:text-7xl">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>

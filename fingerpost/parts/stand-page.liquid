@@ -6,8 +6,9 @@
   <div class="card mt-3 gap-0 py-0">
     {%- if stand.photos.size > 0 %}
     <div class="grid gap-1 {% if stand.photos.size > 1 %}grid-cols-[2fr_1fr]{% endif %}">
+      {%- if stand.photos.size > 1 %}{% assign photo_sizes = "(min-width: 896px) 575px, 67vw" %}{% else %}{% assign photo_sizes = "(min-width: 896px) 864px, 100vw" %}{% endif %}
       {%- for photo in stand.photos limit: 3 %}
-      <img src="{{ photo }}" class="h-52 w-full object-cover md:h-72{% if forloop.first == false %} max-md:hidden{% endif %}">
+      <img src="{{ photo }}" sizes="{{ photo_sizes }}" class="h-52 w-full object-cover md:h-72{% if forloop.first == false %} max-md:hidden{% endif %}">
       {%- endfor %}
     </div>
     {%- endif %}

@@ -13,8 +13,8 @@
       {% for picture in data.gallery limit: 5 %}
       <li class="{% case forloop.index %}{% when 1 %}lg:col-span-3 lg:row-span-2{% when 2 %}lg:col-span-3{% when 3 %}lg:col-span-3{% when 4 %}lg:col-span-2{% else %}col-span-2 lg:col-span-4{% endcase %}">
         <figure class="flex h-full flex-col">
-          {% case forloop.index %}{% when 1 %}{% assign ratio = "aspect-[3/4] lg:aspect-auto lg:flex-1 lg:min-h-[26rem]" %}{% when 4 %}{% assign ratio = "aspect-square" %}{% when 5 %}{% assign ratio = "aspect-[2/1] lg:aspect-[5/2]" %}{% else %}{% assign ratio = "aspect-[4/3]" %}{% endcase %}
-          {% render 'diecut', src: picture.image, shape: picture.shape, class: ratio %}
+          {% case forloop.index %}{% when 1 %}{% assign ratio = "aspect-[3/4] lg:aspect-auto lg:flex-1 lg:min-h-[26rem]" %}{% assign sizes = "(min-width: 1344px) 870px, (min-width: 1024px) 70vw, 100vw" %}{% when 4 %}{% assign ratio = "aspect-square" %}{% assign sizes = "(min-width: 1344px) 340px, (min-width: 1024px) 25vw, 75vw" %}{% when 5 %}{% assign ratio = "aspect-[2/1] lg:aspect-[5/2]" %}{% assign sizes = "(min-width: 1344px) 480px, (min-width: 1024px) 36vw, 100vw" %}{% else %}{% assign ratio = "aspect-[4/3]" %}{% assign sizes = "(min-width: 1344px) 400px, (min-width: 1024px) 30vw, 56vw" %}{% endcase %}
+          {% render 'diecut', src: picture.image, shape: picture.shape, class: ratio, sizes: sizes %}
           <figcaption class="engraved mt-3 text-[0.625rem] text-secondary-content/80">{{ picture.caption }}</figcaption>
         </figure>
       </li>

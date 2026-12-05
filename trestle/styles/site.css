@@ -241,9 +241,9 @@
   width: calc(var(--ring) / 45 * 92cqi);
   aspect-ratio: 1;
   translate: -50% -50%;
-  border: 1px solid currentColor;
+  /* The ring faint, its minutes read at 4.5:1. */
+  border: 1px solid color-mix(in oklch, currentColor 55%, transparent);
   border-radius: 50%;
-  opacity: 0.55;
 }
 /* Each ring's minutes, on its edge to the south-southeast, where the towns are fewest. */
 .rings-ring > span {

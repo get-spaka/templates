@@ -9,7 +9,7 @@
       <li class="lg:min-w-0 lg:flex-1">
         <article class="flex h-full flex-col rounded-box p-3 md:p-5 {% case member.tone %}{% when 'yellow' %}bg-accent text-accent-content{% when 'bone' %}bg-secondary text-secondary-content{% when 'graphite' %}bg-base-200 text-base-content{% else %}bg-primary text-primary-content{% endcase %}">
           {% if member.photo %}
-          <img src="{{ member.photo }}" class="aspect-[4/5] w-full rounded-box object-cover">
+          <img src="{{ member.photo }}" sizes="(min-width: 1760px) 280px, (min-width: 1024px) 17vw, (min-width: 768px) 33vw, 50vw" class="aspect-[4/5] w-full rounded-box object-cover">
           {% else %}
           {% assign words = member.name | split: " " %}
           <div class="flex aspect-[4/5] w-full items-end rounded-box border-2 border-current p-3 md:p-4" aria-hidden="true">

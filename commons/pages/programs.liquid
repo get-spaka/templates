@@ -23,7 +23,7 @@
       {% for program in data.programs %}
       <article id="{{ program.id }}" class="grid overflow-hidden rounded-box lg:grid-cols-2" data-tone="{{ program.tone }}" data-reveal>
         <div class="overflow-hidden {% cycle '', 'lg:order-2' %}" data-torn="{% cycle 'bottom', 'bottom' %}" data-tear="{{ forloop.index0 | modulo: 3 | plus: 1 }}">
-          {% if program.cover %}<img src="{{ program.cover }}" class="aspect-[4/3] size-full object-cover lg:aspect-auto lg:min-h-[26rem]">{% endif %}
+          {% if program.cover %}<img src="{{ program.cover }}" sizes="(min-width: 1280px) 610px, (min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] size-full object-cover lg:aspect-auto lg:min-h-[26rem]">{% endif %}
         </div>
         <div class="flex flex-col px-6 pt-6 pb-8 md:px-10 md:py-10">
           <h2 class="text-4xl md:text-6xl">{{ program.name }}</h2>

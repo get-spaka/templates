@@ -8,7 +8,7 @@
         <h3 class="font-heading text-[1.75rem] font-bold leading-[1] underline-offset-4 group-hover:underline md:text-[2rem]">{{ note.title }}</h3>
         {% if summaries %}<p class="mt-2 max-w-[40em] leading-relaxed text-base-content/75">{{ note.summary }}</p>{% endif %}
       </div>
-      {% if covers and note.cover %}{% render 'opening', src: note.cover, class: "aspect-[4/3] w-36 hidden md:block" %}{% endif %}
+      {% if covers and note.cover %}{% render 'opening', src: note.cover, class: "aspect-[4/3] w-36 hidden md:block", sizes: "162px" %}{% endif %}
     </a>
   </li>
   {% endfor %}

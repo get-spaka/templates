@@ -39,7 +39,7 @@
   <div class="mx-auto grid max-w-[84rem] gap-12 px-5 pb-16 md:px-8 lg:grid-cols-12">
     <div class="staff-prose text-[1.0625rem] lg:col-span-7">{{ record.body }}</div>
     <aside class="lg:col-span-4 lg:col-start-9">
-      {%- if record.work_photo -%}<img src="{{ record.work_photo }}" class="aspect-[4/5] w-full rounded-box object-cover">{%- endif -%}
+      {%- if record.work_photo -%}<img src="{{ record.work_photo }}" sizes="(min-width: 1344px) 400px, (min-width: 1024px) 30vw, 100vw" class="aspect-[4/5] w-full rounded-box object-cover">{%- endif -%}
     </aside>
   </div>
 
@@ -71,7 +71,7 @@
       {%- assign shown = 0 -%}
       {%- for story in data.stories -%}{%- if story.id != record.id and shown < 2 -%}{%- assign shown = shown | plus: 1 -%}
       <li><a href="/customers/{{ story.id }}" class="group flex gap-5 rounded-box border border-base-300 p-5 hover:border-primary">
-        {%- if story.cover -%}<img src="{{ story.cover }}" class="size-24 shrink-0 rounded-field object-cover">{%- endif -%}
+        {%- if story.cover -%}<img src="{{ story.cover }}" sizes="96px" class="size-24 shrink-0 rounded-field object-cover">{%- endif -%}
         <span><span class="kicker block text-base-content/75">{{ story.business }}</span><span class="mt-2 block font-semibold leading-snug group-hover:text-primary">{{ story.headline }}</span></span>
       </a></li>
       {%- endif -%}{%- endfor -%}

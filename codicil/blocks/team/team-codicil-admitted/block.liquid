@@ -13,7 +13,7 @@
         <a href="/people/{{ member.id }}" class="group block">
           <div class="border border-base-300 p-1.5 sm:p-2">
             {% if member.photo %}
-            <img src="{{ member.photo }}" class="aspect-[3/4] w-full object-cover">
+            <img src="{{ member.photo }}" sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, 50vw" class="aspect-[3/4] w-full object-cover">
             {% else %}
             {% assign words = member.name | split: " " %}
             <div class="flex aspect-[3/4] w-full items-center justify-center bg-secondary text-secondary-content" aria-hidden="true"><span class="font-heading text-[3rem] sm:text-[4.5rem]">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>
@@ -21,7 +21,7 @@
           </div>
           <h3 class="mt-4 text-[1.25rem] leading-tight group-hover:text-primary sm:text-[1.5rem]">{{ member.name }}</h3>
           {% if member.role != blank %}<p class="meta mt-1.5 text-base-content/70">{{ member.role }}</p>{% endif %}
-          {% if member.admitted.size > 0 %}<p class="meta mt-0.5 text-base-content/60">Admitted in {{ member.admitted.first }}</p>{% endif %}
+          {% if member.admitted.size > 0 %}<p class="meta mt-0.5 text-base-content/70">Admitted in {{ member.admitted.first }}</p>{% endif %}
         </a>
       </li>
       {% endunless %}{% endfor %}

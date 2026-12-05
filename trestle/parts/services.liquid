@@ -18,12 +18,12 @@
           {% for service in rows %}
           <li class="border-b border-base-300">
             <a href="/services#{{ service.id }}" class="group grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-5 py-5 transition-colors hover:bg-base-200 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-3 sm:-mx-3">
-              {% if service.image %}<img src="{{ service.image }}" class="aspect-[4/3] w-full object-cover">{% else %}<div class="aspect-[4/3] w-full bg-base-200"></div>{% endif %}
+              {% if service.image %}<img src="{{ service.image }}" sizes="(min-width: 640px) 112px, 88px" class="aspect-[4/3] w-full object-cover">{% else %}<div class="aspect-[4/3] w-full bg-base-200"></div>{% endif %}
               <span>
                 <span class="block text-lg leading-tight">{{ service.name }}</span>
                 <span class="mt-1 block text-sm text-pretty text-base-content/70">{{ service.summary }}</span>
               </span>
-              <svg class="size-5 text-base-content/50 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
+              <svg class="size-5 text-base-content/70 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
             </a>
           </li>
           {% endfor %}

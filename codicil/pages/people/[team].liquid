@@ -18,22 +18,22 @@
     <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-5 sm:grid-cols-[10rem_minmax(0,1fr)] lg:block">
       <div class="border border-base-300 p-1.5 sm:p-2">
         {% if record.photo %}
-        <img src="{{ record.photo }}" class="aspect-[3/4] w-full object-cover">
+        <img src="{{ record.photo }}" sizes="(min-width: 1280px) 370px, (min-width: 1024px) 30vw, (min-width: 640px) 160px, 112px" class="aspect-[3/4] w-full object-cover">
         {% else %}
         <div class="flex aspect-[3/4] w-full items-center justify-center bg-secondary text-secondary-content" aria-hidden="true"><span class="font-heading text-[2.5rem] sm:text-[4rem] lg:text-[6rem]">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>
         {% endif %}
       </div>
       <dl class="min-w-0 border-t border-base-300 text-[0.9375rem] lg:mt-8">
-        {% if record.areas.size > 0 %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/60">Areas</dt><dd class="mt-1">{{ record.areas | join: ", " }}</dd></div>{% endif %}
-        {% if record.admitted.size > 0 %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/60">Admitted</dt><dd class="mt-1"><ul>{% for item in record.admitted %}<li>{{ item }}</li>{% endfor %}</ul></dd></div>{% endif %}
-        {% if record.education.size > 0 %}<div class="hidden border-b border-base-300 py-3 sm:block"><dt class="sc text-base-content/60">Education</dt><dd class="mt-1"><ul class="space-y-1">{% for item in record.education %}<li>{{ item }}</li>{% endfor %}</ul></dd></div>{% endif %}
-        {% if record.languages != blank %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/60">Languages</dt><dd class="mt-1">{{ record.languages }}</dd></div>{% endif %}
-        {% if record.before != blank %}<div class="hidden border-b border-base-300 py-3 sm:block"><dt class="sc text-base-content/60">Before the firm</dt><dd class="mt-1">{{ record.before }}</dd></div>{% endif %}
+        {% if record.areas.size > 0 %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/70">Areas</dt><dd class="mt-1">{{ record.areas | join: ", " }}</dd></div>{% endif %}
+        {% if record.admitted.size > 0 %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/70">Admitted</dt><dd class="mt-1"><ul>{% for item in record.admitted %}<li>{{ item }}</li>{% endfor %}</ul></dd></div>{% endif %}
+        {% if record.education.size > 0 %}<div class="hidden border-b border-base-300 py-3 sm:block"><dt class="sc text-base-content/70">Education</dt><dd class="mt-1"><ul class="space-y-1">{% for item in record.education %}<li>{{ item }}</li>{% endfor %}</ul></dd></div>{% endif %}
+        {% if record.languages != blank %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/70">Languages</dt><dd class="mt-1">{{ record.languages }}</dd></div>{% endif %}
+        {% if record.before != blank %}<div class="hidden border-b border-base-300 py-3 sm:block"><dt class="sc text-base-content/70">Before the firm</dt><dd class="mt-1">{{ record.before }}</dd></div>{% endif %}
       </dl>
     </div>
     <dl class="mt-0 border-b border-base-300 text-[0.9375rem] sm:hidden">
-      {% if record.education.size > 0 %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/60">Education</dt><dd class="mt-1"><ul class="space-y-1">{% for item in record.education %}<li>{{ item }}</li>{% endfor %}</ul></dd></div>{% endif %}
-      {% if record.before != blank %}<div class="py-3"><dt class="sc text-base-content/60">Before the firm</dt><dd class="mt-1">{{ record.before }}</dd></div>{% endif %}
+      {% if record.education.size > 0 %}<div class="border-b border-base-300 py-3"><dt class="sc text-base-content/70">Education</dt><dd class="mt-1"><ul class="space-y-1">{% for item in record.education %}<li>{{ item }}</li>{% endfor %}</ul></dd></div>{% endif %}
+      {% if record.before != blank %}<div class="py-3"><dt class="sc text-base-content/70">Before the firm</dt><dd class="mt-1">{{ record.before }}</dd></div>{% endif %}
     </dl>
   </div>
   <div class="order-2 lg:order-none lg:col-span-8 lg:col-start-5 lg:row-start-2 lg:pt-4">
@@ -69,7 +69,7 @@
 
 <section class="bg-base-200">
   <div class="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
-    <h2 class="sc text-base-content/60">The other partners</h2>
+    <h2 class="sc text-base-content/70">The other partners</h2>
     <ul class="mt-6 grid gap-x-8 border-t border-base-content/15 sm:grid-cols-2 lg:grid-cols-4">
       {% for member in data.team %}{% if member.partner and member.id != record.id %}
       <li class="border-b border-base-content/15"><a href="/people/{{ member.id }}" class="group block py-4"><span class="block font-heading text-[1.375rem] leading-snug group-hover:text-primary">{{ member.name }}</span><span class="meta block text-base-content/70">{{ member.role }}</span></a></li>

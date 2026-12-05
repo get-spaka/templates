@@ -21,7 +21,7 @@
         {%- for work in data.works %}
         <li class="bay-cell" style="--h: {{ work.height }}; --w: {{ work.width }}">
           <a href="/works/{{ work.id }}" class="bay" data-hang>
-            {%- if work.image %}<img src="{{ work.image }}" class="frame" data-vt style="--vt: work-{{ work.id }}" loading="lazy">{% else %}<span class="frame frame-blank" data-vt style="--vt: work-{{ work.id }}" aria-hidden="true"></span>{% endif -%}
+            {%- if work.image %}<img src="{{ work.image }}" sizes="{% if work.width %}{{ work.width | times: 2.05 | ceil }}{% else %}460{% endif %}px" class="frame" data-vt style="--vt: work-{{ work.id }}" loading="lazy">{% else %}<span class="frame frame-blank" data-vt style="--vt: work-{{ work.id }}" aria-hidden="true"></span>{% endif -%}
           </a>
           <p class="plaque" data-hang-label>
             <span class="block muted">Cat. {% if work.number < 10 %}0{% endif %}{{ work.number }}</span>
@@ -35,7 +35,7 @@
         {%- for work in data.works %}
         <li class="check-row">
           <span class="ui lg:font-heading lg:text-3xl lg:leading-none lg:tracking-[-0.04em]">{% if work.number < 10 %}0{% endif %}{{ work.number }}</span>
-          <a href="/works/{{ work.id }}" class="check-thumb-link" tabindex="-1" aria-hidden="true">{% if work.image %}<img src="{{ work.image }}" class="check-thumb" data-vt style="--vt: work-{{ work.id }}" loading="lazy">{% else %}<span class="check-thumb frame-blank block" data-vt style="--vt: work-{{ work.id }}"></span>{% endif %}</a>
+          <a href="/works/{{ work.id }}" class="check-thumb-link" tabindex="-1" aria-hidden="true">{% if work.image %}<img src="{{ work.image }}" sizes="88px" class="check-thumb" data-vt style="--vt: work-{{ work.id }}" loading="lazy">{% else %}<span class="check-thumb frame-blank block" data-vt style="--vt: work-{{ work.id }}"></span>{% endif %}</a>
           <p class="leading-snug lg:col-span-2"><a href="/works/{{ work.id }}" class="ink-link text-lg"><i>{{ work.title }}</i></a>, {{ work.year }}</p>
           <p class="ui">{{ work.medium }}<span class="block">{{ work.height }} × {{ work.width }} cm</span></p>
           <p class="ui muted">{{ work.collection }}</p>

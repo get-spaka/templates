@@ -1,6 +1,6 @@
 {%- comment -%} The door card: a two-sided card on its string. The front says the café is open, the back that it is closed; the script turns it to the side that is true, and a tap turns it over. Pass `string` (the string's length) and `width` if needed. {%- endcomment -%}
 <div class="door-card-hang" style="--string: {{ string | default: '2.75rem' }}; --card-width: {{ width | default: '17rem' }};">
-  <button type="button" class="door-card" data-door-card aria-label="Come in, we're open">
+  <button type="button" class="door-card" data-door-card>
     <span class="door-card-inner" data-door-card-inner>
       <span class="door-face door-front">
         <span class="door-big">Come in, we&rsquo;re open</span>

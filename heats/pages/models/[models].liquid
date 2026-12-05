@@ -54,7 +54,7 @@
     <div>
       <h2 class="title-section">Runs on</h2>
       <div class="mt-8 border border-base-content/50 bg-base-200">
-        {% if record.hardware %}<img src="{{ record.hardware }}" class="aspect-[4/3] w-full object-cover mix-blend-multiply" loading="lazy">{% else %}<img src="/media/dunlin-plate-1.webp" class="aspect-[4/3] w-full object-cover mix-blend-multiply" loading="lazy">{% endif %}
+        {% if record.hardware %}<img src="{{ record.hardware }}" sizes="(min-width: 1344px) 600px, (min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover mix-blend-multiply" loading="lazy">{% else %}<img src="/media/dunlin-plate-1.webp" sizes="(min-width: 1344px) 600px, (min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover mix-blend-multiply" loading="lazy">{% endif %}
         <div class="border-t border-base-content/50 px-5 py-4">
           <p class="title-small">{{ record.runs_on }}</p>
           <dl class="mt-3 flex flex-wrap gap-x-8 gap-y-2">

@@ -26,6 +26,13 @@ export function start(root) {
     if (running.has(heading)) continue;
     const written = heading.innerHTML;
     const rest = Number(getComputedStyle(heading).getPropertyValue("--wdth")) || 100;
+    // The name keeps the height it has at its own width while its letters grow or narrow,
+    // so that what follows it does not move.
+    const keep = () => {
+      heading.style.minHeight = "";
+      heading.style.minHeight = `${heading.getBoundingClientRect().height}px`;
+    };
+    keep();
     const [result] = Splitting({ target: heading, by: "chars" });
     if (!result) continue;
     const chars = result.chars;
@@ -37,6 +44,15 @@ export function start(root) {
     let frame;
     let alive = true;
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const onResize = () => {
+      const now = chars.map((char) => char.style.getPropertyValue("--wdth"));
+      for (const char of chars) char.style.setProperty("--wdth", String(rest));
+      keep();
+      chars.forEach((char, i) => {
+        char.style.setProperty("--wdth", now[i]);
+      });
+    };
+    window.addEventListener("resize", onResize, { passive: true });
 
     const onMove = (event) => {
       pointer = { x: event.clientX, y: event.clientY };
@@ -94,6 +110,8 @@ export function start(root) {
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       stopScroll?.();
+      window.removeEventListener("resize", onResize);
+      heading.style.minHeight = "";
       heading.innerHTML = written;
       heading.classList.remove("splitting");
       for (const name of ["--word-total", "--char-total"]) heading.style.removeProperty(name);

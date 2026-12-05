@@ -1,6 +1,6 @@
 {% comment %}A design on vellum: render 'flash-card', design: …, artists: data.artists{% endcomment %}
 {% assign artist_name = "" %}{% for a in artists %}{% if a.id == design.artist %}{% assign artist_name = a.name %}{% endif %}{% endfor %}
-<a href="/flash/{{ design.id }}" class="flash-card group" data-status="{{ design.status }}" aria-label="No. {% if design.number < 10 %}0{% endif %}{{ design.number }}, {{ design.name }}{% if design.status == 'claimed' %}, claimed{% endif %}">
+<a href="/flash/{{ design.id }}" class="flash-card group" data-status="{{ design.status }}">
   <div class="flex items-baseline justify-between gap-2 px-4 pt-4">
     <span class="gothic text-[1.75rem] leading-none">No. {% if design.number < 10 %}0{% endif %}{{ design.number }}</span>
     {% if design.status == "claimed" %}<span class="caps text-base-content/60">Claimed</span>{% else %}<span class="gothic text-[1.75rem] leading-none text-primary">${{ design.price }}</span>{% endif %}

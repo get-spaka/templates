@@ -12,15 +12,15 @@
       </div>
       <figure class="lg:col-span-5">
         <div class="border border-base-300 bg-base-100 p-2.5">
-          <img src="/media/front-door.jpg" class="aspect-[4/5] w-full object-cover lg:aspect-[3/4]">
+          <img src="/media/front-door.jpg" fetchpriority="high" sizes="(min-width: 1280px) 470px, (min-width: 1024px) 37vw, 100vw" class="aspect-[4/5] w-full object-cover lg:aspect-[3/4]">
         </div>
-        <figcaption class="meta mt-3 text-base-content/60">23 Haverly Street. Ring once; the meeting room is through the garden gate.</figcaption>
+        <figcaption class="meta mt-3 text-base-content/70">23 Haverly Street. Ring once; the meeting room is through the garden gate.</figcaption>
       </figure>
     </div>
     <dl class="mt-14 grid grid-cols-2 border-y border-base-300 lg:mt-20 lg:grid-cols-4">
       {% for fact in data["home-facts"] %}
       <div class="border-base-300 px-0 py-5 odd:pr-4 even:border-l even:pl-4 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0 {% if forloop.index > 2 %}border-t lg:border-t-0{% endif %}">
-        <dt class="sc text-base-content/60">{{ fact.label }}</dt>
+        <dt class="sc text-base-content/70">{{ fact.label }}</dt>
         <dd class="mt-1.5 text-[1.0625rem] leading-snug tabular-nums">{{ fact.value }}</dd>
       </div>
       {% endfor %}

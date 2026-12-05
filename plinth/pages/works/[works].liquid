@@ -23,7 +23,7 @@
       <p class="ui muted"><a href="/exhibition#{{ room.id }}" class="ink-link">Room {{ room.number }}, {{ room.title }}</a> · {{ place }} of {{ in_room.size }}</p>
       <figure class="mt-10 flex justify-center md:mt-14">
         {%- if record.image %}
-        <img src="{{ record.image }}" class="block h-auto max-h-[min(76svh,42rem)] w-auto max-w-full object-contain">
+        <img src="{{ record.image }}" sizes="(min-width: 1072px) {% if record.width and record.height %}{{ record.width | times: 706 | divided_by: record.height | ceil }}{% else %}1060{% endif %}px, 100vw" class="block h-auto max-h-[min(76svh,42rem)] w-auto max-w-full object-contain">
         {%- else %}
         <span class="block w-full max-w-[36rem] bg-base-200" style="aspect-ratio: {{ record.width }} / {{ record.height }}" aria-hidden="true"></span>
         {%- endif %}

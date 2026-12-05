@@ -4,7 +4,7 @@
     <div class="overflow-hidden rounded-box border border-base-300 bg-base-100">
       {% render 'window-band', listing: listing %}
       <div class="aspect-[4/3] bg-base-200" data-door>
-        {% if listing.cover %}<img src="{{ listing.cover }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">{% endif %}
+        {% if listing.cover %}<img src="{{ listing.cover }}" sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">{% endif %}
         {% render 'door', number: listing.number, paint: listing.door %}
       </div>
     </div>

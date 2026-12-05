@@ -9,7 +9,7 @@
         {% for person in data.maintainers %}{% assign odd = forloop.index0 | modulo: 2 %}{% if odd == 0 %}
         <div class="ruler-mark bottom-0" style="--at: {{ person.utc | plus: 8 }}">
           {%- assign words = person.name | split: " " -%}
-{% if person.photo %}<img src="{{ person.photo }}" class="size-12 shrink-0 object-cover">{% else %}<span class="grid size-12 shrink-0 place-items-center border border-base-content/50 bg-base-200 font-heading text-[1.0625rem] font-semibold" aria-hidden="true">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span>{% endif %}
+{% if person.photo %}<img src="{{ person.photo }}" sizes="48px" class="size-12 shrink-0 object-cover">{% else %}<span class="grid size-12 shrink-0 place-items-center border border-base-content/50 bg-base-200 font-heading text-[1.0625rem] font-semibold" aria-hidden="true">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span>{% endif %}
           <h3 class="title-small mt-2.5 whitespace-nowrap">{{ person.name }}</h3>
           <p class="text-[0.9375rem] leading-snug text-base-content/80">{{ person.area }}<br>{{ person.city }} · {{ person.pronouns }}</p>
           <span class="ruler-stem mt-2" aria-hidden="true"></span>
@@ -24,7 +24,7 @@
         <div class="ruler-mark top-0" style="--at: {{ person.utc | plus: 8 }}">
           <span class="ruler-stem mb-2" aria-hidden="true"></span>
           {%- assign words = person.name | split: " " -%}
-{% if person.photo %}<img src="{{ person.photo }}" class="size-12 shrink-0 object-cover">{% else %}<span class="grid size-12 shrink-0 place-items-center border border-base-content/50 bg-base-200 font-heading text-[1.0625rem] font-semibold" aria-hidden="true">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span>{% endif %}
+{% if person.photo %}<img src="{{ person.photo }}" sizes="48px" class="size-12 shrink-0 object-cover">{% else %}<span class="grid size-12 shrink-0 place-items-center border border-base-content/50 bg-base-200 font-heading text-[1.0625rem] font-semibold" aria-hidden="true">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span>{% endif %}
           <h3 class="title-small mt-2.5 whitespace-nowrap">{{ person.name }}</h3>
           <p class="text-[0.9375rem] leading-snug text-base-content/80">{{ person.area }}<br>{{ person.city }} · {{ person.pronouns }}</p>
         </div>
@@ -36,7 +36,7 @@
       <li class="grid grid-cols-[4.5rem_auto_1fr] items-center gap-x-4 border-t border-base-content/35 py-4">
         <span class="mono text-[0.9375rem]">{% if person.utc > 0 %}UTC+{{ person.utc }}{% elsif person.utc < 0 %}UTC−{{ person.utc | abs }}{% else %}UTC{% endif %}</span>
         {%- assign words = person.name | split: " " -%}
-{% if person.photo %}<img src="{{ person.photo }}" class="size-12 shrink-0 object-cover">{% else %}<span class="grid size-12 shrink-0 place-items-center border border-base-content/50 bg-base-200 font-heading text-[1.0625rem] font-semibold" aria-hidden="true">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span>{% endif %}
+{% if person.photo %}<img src="{{ person.photo }}" sizes="48px" class="size-12 shrink-0 object-cover">{% else %}<span class="grid size-12 shrink-0 place-items-center border border-base-content/50 bg-base-200 font-heading text-[1.0625rem] font-semibold" aria-hidden="true">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span>{% endif %}
         <div>
           <h3 class="title-small">{{ person.name }}</h3>
           <p class="text-[0.9375rem] leading-snug text-base-content/80">{{ person.area }}<br>{{ person.city }} · {{ person.pronouns }}</p>

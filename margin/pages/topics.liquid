@@ -20,7 +20,7 @@
       {% for post in data.blog %}{% if post.topics contains topic.title %}{% assign count = count | plus: 1 %}{% endif %}{% endfor %}
       <li data-reveal>
         <a href="/topics/{{ topic.id }}" class="group block">
-          {% if topic.plate %}<span class="block aspect-[3/2] rounded-box" data-ink><img src="{{ topic.plate }}" class="size-full object-cover"></span>{% else %}<span class="block aspect-[3/2] rounded-box bg-base-200" aria-hidden="true"></span>{% endif %}
+          {% if topic.plate %}<span class="block aspect-[3/2] rounded-box" data-ink><img src="{{ topic.plate }}" sizes="(min-width: 1152px) 340px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="size-full object-cover"></span>{% else %}<span class="block aspect-[3/2] rounded-box bg-base-200" aria-hidden="true"></span>{% endif %}
           <span class="mt-5 flex items-baseline justify-between gap-4">
             <h2 class="text-3xl leading-tight tracking-tight transition-colors group-hover:text-primary">{{ topic.title }}</h2>
             <span class="shrink-0 font-sans text-xs font-semibold tracking-[0.08em] uppercase text-base-content/65 lining-nums">{{ count }} {% if count == 1 %}letter{% else %}letters{% endif %}</span>

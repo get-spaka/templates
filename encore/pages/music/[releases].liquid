@@ -102,7 +102,7 @@
 {% if next and next.id != record.id %}
 <section class="border-t border-base-300 bg-base-200 text-base-content">
   <a href="/music/{{ next.id }}" class="group mx-auto grid max-w-[90rem] items-center gap-8 px-4 py-14 md:grid-cols-[14rem_1fr] md:gap-12 md:px-10 md:py-20">
-    <span class="block w-40 md:w-56">{% render 'sleeve', release: next, flight: true %}</span>
+    <span class="block w-40 md:w-56">{% render 'sleeve', release: next, flight: true, sizes: "(min-width: 768px) 148px, 160px" %}</span>
     <span class="block">
       <span class="mono block text-base-content/70">Next record <span aria-hidden="true">→</span></span>
       <span class="sleeve-title display mt-3 block text-[clamp(3rem,7vw,6rem)] leading-[0.9]">{{ next.title }}</span>

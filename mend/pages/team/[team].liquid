@@ -15,7 +15,7 @@
     <a href="/team" class="tag inline-flex items-center gap-2 text-primary hover:underline"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Practitioners</a>
     <div class="mt-6 flex items-start gap-5 sm:gap-8 lg:block">
       {% if record.photo %}
-      <img src="{{ record.photo }}" class="aspect-[4/5] w-2/5 shrink-0 rounded-box object-cover lg:w-full">
+      <img src="{{ record.photo }}" sizes="(min-width: 1280px) 470px, (min-width: 1024px) 37vw, 40vw" class="aspect-[4/5] w-2/5 shrink-0 rounded-box object-cover lg:w-full">
       {% else %}
       {% assign words = record.name | split: " " %}
       <div class="flex aspect-[4/5] w-2/5 shrink-0 items-center justify-center rounded-box bg-secondary text-secondary-content lg:w-full" aria-hidden="true"><span class="font-heading text-5xl sm:text-7xl lg:text-8xl">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>

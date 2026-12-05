@@ -1,7 +1,7 @@
 {%- comment -%} Who is booked: the avatar (the studio's photo, or the person's initials) and one line beside the name. {%- endcomment -%}
 {% assign names = studio.person | split: " " %}
 <div class="flex items-center gap-3">
-  <span class="avatar" data-size="lg">{% if studio.photo %}<img src="{{ studio.photo }}" width="80" height="80">{% else %}<span class="bg-primary/10 font-semibold text-primary">{{ names.first | slice: 0 }}{% if names.size > 1 %}{{ names.last | slice: 0 }}{% endif %}</span>{% endif %}</span>
+  <span class="avatar" data-size="lg">{% if studio.photo %}<img src="{{ studio.photo }}" width="80" height="80" sizes="40px">{% else %}<span class="bg-primary/10 font-semibold text-primary">{{ names.first | slice: 0 }}{% if names.size > 1 %}{{ names.last | slice: 0 }}{% endif %}</span>{% endif %}</span>
   <div class="min-w-0">
     <p class="truncate text-[15px] font-semibold">{{ studio.person }}</p>
     <p class="truncate text-xs text-muted-foreground">{{ studio.place }}</p>

@@ -9,7 +9,7 @@
       {% for item in data["press-photos"] %}
       <li data-reveal>
         <figure>
-          {% if item.image %}<div class="overflow-hidden rounded-box" data-bw><img src="{{ item.image }}" class="aspect-square w-full object-cover"></div>{% else %}<div class="aspect-square w-full rounded-box bg-linear-to-br from-base-300 to-base-200"></div>{% endif %}
+          {% if item.image %}<div class="overflow-hidden rounded-box" data-bw><img src="{{ item.image }}" sizes="(min-width: 1440px) 320px, (min-width: 1024px) 23vw, 50vw" class="aspect-square w-full object-cover"></div>{% else %}<div class="aspect-square w-full rounded-box bg-linear-to-br from-base-300 to-base-200"></div>{% endif %}
           <figcaption class="mt-4">
             <p class="font-semibold">{{ item.caption }}</p>
             {% if item.credit %}<p class="mono mt-1 text-[0.6875rem] text-base-content/60">{{ item.credit }}</p>{% endif %}

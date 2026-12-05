@@ -96,6 +96,8 @@ h4,
   text-wrap: balance;
 }
 .label {
+  /* Its section's color, not daisyUI's label at 60 %: a small label reads at 4.5:1. */
+  color: inherit;
   font-family: var(--font-body);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -168,7 +170,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.75;
+  opacity: 0.85;
 }
 .figures dd {
   margin-top: 0.125rem;

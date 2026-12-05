@@ -14,7 +14,7 @@
           <span class="col-start-2 font-mono text-[0.65rem] tracking-[0.12em] uppercase text-base-content/60 md:col-start-auto md:text-xs">{{ item.category }}</span>
           <span class="hidden font-mono text-xs tracking-[0.12em] uppercase text-base-content/60 md:block">{{ item.location }}</span>
           <span class="hidden font-mono text-xs text-base-content/60 md:block">{{ item.year }}</span>
-          {% if item.cover %}<img src="{{ item.cover }}" class="col-start-3 row-span-2 row-start-1 aspect-[4/3] w-20 object-cover md:col-start-auto md:row-span-1 md:row-start-auto md:w-20 md:justify-self-end" data-thumb style="view-transition-name: project-{{ item.id }}">{% endif %}
+          {% if item.cover %}<img src="{{ item.cover }}" sizes="80px" class="col-start-3 row-span-2 row-start-1 aspect-[4/3] w-20 object-cover md:col-start-auto md:row-span-1 md:row-start-auto md:w-20 md:justify-self-end" data-thumb style="view-transition-name: project-{{ item.id }}">{% endif %}
         </a>
       </li>
       {% endfor %}

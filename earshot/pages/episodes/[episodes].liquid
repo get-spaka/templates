@@ -37,7 +37,7 @@
     </div>
     <div class="lg:col-span-4 lg:justify-self-end" data-reveal>
       {%- if record.cover %}
-      <img src="{{ record.cover }}" class="aspect-square w-full max-w-sm rounded-box object-cover" data-studio>
+      <img src="{{ record.cover }}" sizes="384px" class="aspect-square w-full max-w-sm rounded-box object-cover" data-studio>
       {%- else %}
       <p class="poster tone-number text-[clamp(7rem,20vw,12rem)] leading-[0.8]" data-tone="{{ record.tone }}"><span class="sr-only">Episode </span>{{ record.number }}</p>
       {%- endif %}

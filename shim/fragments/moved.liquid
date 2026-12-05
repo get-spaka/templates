@@ -1,7 +1,7 @@
 {%- comment -%} What a move answers (server/move.ts), in the move's place: moved, the old time struck and the new one, and the same private link; or, for a time taken meanwhile, that day's times again. {%- endcomment -%}
 {% if answer.taken %}{% render 'taken-again', answer: answer, data: data %}{% else %}
 <div role="status">
-  <span class="badge bg-success/15 text-success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Moved</span>
+  <span class="badge badge-done"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Moved</span>
   <p class="mt-3 text-sm text-muted-foreground tabular-nums"><s>{{ answer.was | escape }}</s></p>
   <p class="text-lg font-semibold tracking-tight tabular-nums">{{ answer.when | escape }}</p>
   <p class="mt-1 text-sm text-muted-foreground">{{ answer.person | escape }} has the new time{% if answer.mailed %}, and so does your e-mail{% endif %}. Reload this page to see it at the top.</p>

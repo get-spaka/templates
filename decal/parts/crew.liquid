@@ -9,7 +9,7 @@
       {%- for person in data.team %}
       <li>
         {%- if person.photo %}
-        <img src="{{ person.photo }}" class="size-24 rounded-full border-2 sm:size-32 border-base-content object-cover">
+        <img src="{{ person.photo }}" sizes="(min-width: 640px) 128px, 96px" class="size-24 rounded-full border-2 sm:size-32 border-base-content object-cover">
         {%- else %}
         {%- assign names = person.name | split: " " %}
         <span class="grid size-24 place-items-center rounded-full border-2 border-base-content bg-primary font-heading text-[2rem] sm:size-32 sm:text-[2.5rem] text-primary-content" aria-hidden="true">{{ names.first | slice: 0 }}{{ names.last | slice: 0 }}</span>

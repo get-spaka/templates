@@ -4,7 +4,7 @@
     {% for lesson in data.lessons %}
     <a href="/lessons/{{ lesson.id }}" class="lesson-card group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 {% if forloop.first %}md:col-span-3 md:grid md:grid-cols-[1.3fr_1fr]{% endif %}">
       <div class="relative aspect-[4/3] overflow-hidden {% if forloop.first %}md:aspect-auto md:min-h-[26rem]{% endif %}">
-        <img src="{{ lesson.cover }}" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy">
+        <img src="{{ lesson.cover }}" sizes="{% if forloop.first %}(min-width: 1344px) 725px, (min-width: 768px) 57vw, 100vw{% else %}(min-width: 1344px) 412px, (min-width: 768px) 33vw, 100vw{% endif %}" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="lazy">
       </div>
       <div class="flex flex-1 flex-col p-6 md:p-8">
         <p class="label text-accent">{{ lesson.level }}</p>

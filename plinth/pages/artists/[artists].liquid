@@ -18,7 +18,7 @@
   <section class="mx-auto grid max-w-[84rem] gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
     <figure>
       {%- if record.portrait %}
-      <img src="{{ record.portrait }}" class="block h-auto max-h-[34rem] w-auto max-w-full object-contain">
+      <img src="{{ record.portrait }}" sizes="(min-width: 1024px) 352px, (min-width: 640px) 624px, 100vw" class="block h-auto max-h-[34rem] w-auto max-w-full object-contain">
       {%- if record.portrait_label != blank %}<figcaption class="mt-4 plaque muted">{{ record.portrait_label }}</figcaption>{% endif %}
       {%- else %}
       <div class="flex aspect-[4/5] w-full max-w-[22rem] items-center justify-center bg-base-200" aria-hidden="true"><span class="font-heading text-7xl font-medium tracking-[-0.04em]">{{ record.initials }}</span></div>

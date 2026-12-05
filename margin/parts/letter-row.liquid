@@ -6,6 +6,6 @@
       <span class="mt-1.5 block text-pretty text-base-content/75">{{ post.summary }}</span>
       <span class="mt-3 block font-sans text-xs font-semibold tracking-[0.08em] uppercase text-base-content/65 lining-nums">{{ post.topics | join: " · " }} · {{ post.minutes }} min</span>
     </span>
-    {% if post.cover %}<span class="hidden aspect-[4/3] rounded-box md:block" data-ink><img src="{{ post.cover }}" class="size-full object-cover"></span>{% endif %}
+    {% if post.cover %}<span class="hidden aspect-[4/3] rounded-box md:block" data-ink><img src="{{ post.cover }}" sizes="144px" class="size-full object-cover"></span>{% endif %}
   </a>
 </li>

@@ -14,7 +14,7 @@
       {% for chapter in data.story %}{% if chapter.home %}{% assign n = n | plus: 1 %}{% if n > 3 %}{% break %}{% endif %}
       <li class="postcard relative md:mx-[-0.75rem] {% if n == 2 %}md:mt-14 md:z-[2]{% elsif n == 3 %}md:mt-4{% endif %}" style="--tilt: {% if n == 1 %}-2deg{% elsif n == 2 %}1.5deg{% else %}-1deg{% endif %}" data-reveal>
         <div class="p-4 pb-0">
-          {% render 'diecut', src: chapter.image, shape: chapter.shape, class: "aspect-[4/3] w-full" %}
+          {% render 'diecut', src: chapter.image, shape: chapter.shape, class: "aspect-[4/3] w-full", sizes: "(min-width: 1344px) 480px, (min-width: 768px) 38vw, 100vw" %}
         </div>
         <div class="relative p-6 pt-5">
           {% render 'postmark', place: chapter.place, month: chapter.month, year: chapter.year, class: "absolute -top-12 right-4 bg-base-200/70" %}

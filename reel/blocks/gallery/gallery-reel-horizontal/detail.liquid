@@ -42,10 +42,10 @@
         <div class="h-[3px] rounded-full bg-base-300" data-reel-progress><span></span></div>
       </div>
       <ul class="reel-wide mt-8 w-full" data-reel-track>
-        {% if record.image_1 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_1 }}" class="size-full object-cover"></figure></li>{% endif %}
-        {% if record.image_2 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_2 }}" class="size-full object-cover"></figure></li>{% endif %}
-        {% if record.image_3 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_3 }}" class="size-full object-cover"></figure></li>{% endif %}
-        {% if record.image_4 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_4 }}" class="size-full object-cover"></figure></li>{% endif %}
+        {% if record.image_1 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_1 }}" sizes="(min-width: 1772px) 992px, (min-width: 768px) 56vw, 100vw" class="size-full object-cover"></figure></li>{% endif %}
+        {% if record.image_2 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_2 }}" sizes="(min-width: 1772px) 992px, (min-width: 768px) 56vw, 100vw" class="size-full object-cover"></figure></li>{% endif %}
+        {% if record.image_3 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_3 }}" sizes="(min-width: 1772px) 992px, (min-width: 768px) 56vw, 100vw" class="size-full object-cover"></figure></li>{% endif %}
+        {% if record.image_4 %}<li><figure class="aspect-[3/2] overflow-hidden rounded-box bg-base-200"><img src="{{ record.image_4 }}" sizes="(min-width: 1772px) 992px, (min-width: 768px) 56vw, 100vw" class="size-full object-cover"></figure></li>{% endif %}
       </ul>
     </div>
   </section>

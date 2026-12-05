@@ -35,11 +35,11 @@
   <section class="bg-base-100 text-base-content">
     <div class="mx-auto grid max-w-[80rem] gap-12 px-5 py-16 md:px-8 lg:grid-cols-12 lg:py-24">
       <div class="lg:col-span-6" data-reveal>
-        {% if record.cover %}<div class="overflow-hidden rounded-t-box" data-torn="bottom" data-tear="2"><img src="{{ record.cover }}" class="aspect-[4/5] w-full object-cover"></div>{% endif %}
+        {% if record.cover %}<div class="overflow-hidden rounded-t-box" data-torn="bottom" data-tear="2"><img src="{{ record.cover }}" sizes="(min-width: 1280px) 590px, (min-width: 1024px) 50vw, 100vw" class="aspect-[4/5] w-full object-cover"></div>{% endif %}
       </div>
       <div class="lg:col-span-6">
         <div class="story-text" data-reveal>{{ record.body }}</div>
-        {% if record.image %}<div class="mt-12 overflow-hidden rounded-t-box" data-torn="bottom" data-tear="3" data-reveal><img src="{{ record.image }}" class="aspect-[3/2] w-full object-cover"></div>{% endif %}
+        {% if record.image %}<div class="mt-12 overflow-hidden rounded-t-box" data-torn="bottom" data-tear="3" data-reveal><img src="{{ record.image }}" sizes="(min-width: 1280px) 590px, (min-width: 1024px) 50vw, 100vw" class="aspect-[3/2] w-full object-cover"></div>{% endif %}
       </div>
     </div>
   </section>

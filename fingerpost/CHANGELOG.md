@@ -1,5 +1,9 @@
 # Fingerpost
 
+## 2.0.1
+
+- perf: each picture narrower than the screen says its width (sizes), so a phone or a laptop downloads a smaller copy.
+
 ## 2.0.0
 
 - feat!: redone as a product with Basecoat, on direction A of the proposals (Q711).

@@ -6,7 +6,7 @@
       <li class="grid gap-6 border-t border-base-300 py-10 sm:grid-cols-[9rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[11rem_minmax(0,1fr)_minmax(0,18rem)]" data-reveal>
         <div data-voice="{{ person.voice }}" data-tone="{% cycle 'secondary', 'primary', 'accent' %}" class="w-28 sm:w-36 lg:w-40">
           <div class="ring w-full">
-            {%- if person.photo %}<img src="{{ person.photo }}">{% else %}{% assign clean = person.name | remove: "Dr. " | split: " " %}<span class="poster text-[2.75rem] lg:text-[3.25rem]" aria-hidden="true">{{ clean.first | slice: 0 }}{% if clean.size > 1 %}{{ clean.last | slice: 0 }}{% endif %}</span>{% endif %}
+            {%- if person.photo %}<img src="{{ person.photo }}" sizes="(min-width: 1024px) 160px, (min-width: 640px) 144px, 112px">{% else %}{% assign clean = person.name | remove: "Dr. " | split: " " %}<span class="poster text-[2.75rem] lg:text-[3.25rem]" aria-hidden="true">{{ clean.first | slice: 0 }}{% if clean.size > 1 %}{{ clean.last | slice: 0 }}{% endif %}</span>{% endif %}
           </div>
         </div>
         <div>

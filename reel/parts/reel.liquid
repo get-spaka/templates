@@ -16,7 +16,7 @@
             <span class="narrow text-[5.5rem] leading-[0.78] font-bold md:text-[7rem]">{% if n < 10 %}0{% endif %}{{ n }}</span>
             <span class="meta text-right">{{ item.disciplines | join: " · " }}<br>{{ item.year }}</span>
           </div>
-          <div class="mt-5 aspect-[4/3] overflow-hidden rounded-box bg-base-100">{% if item.cover %}<img src="{{ item.cover }}" class="size-full object-cover">{% endif %}</div>
+          <div class="mt-5 aspect-[4/3] overflow-hidden rounded-box bg-base-100">{% if item.cover %}<img src="{{ item.cover }}" sizes="(min-width: 1600px) 500px, (min-width: 768px) 34vw, 100vw" class="size-full object-cover">{% endif %}</div>
           <h3 class="mt-6 text-[clamp(2rem,3vw,3rem)] leading-[0.85] break-words">{{ item.client }}</h3>
           <p class="mt-3 text-lg leading-snug font-medium text-pretty">{{ item.title }}</p>
         </a>

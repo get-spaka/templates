@@ -5,7 +5,7 @@
     <ul class="mt-12 grid gap-8 md:grid-cols-3">
       {% for coach in data.coaches %}
       <li>
-        <figure class="relative aspect-[4/5] overflow-hidden rounded-box bg-base-200"><img src="{{ coach.photo }}" class="absolute inset-0 size-full object-cover" loading="lazy"></figure>
+        <figure class="relative aspect-[4/5] overflow-hidden rounded-box bg-base-200"><img src="{{ coach.photo }}" sizes="(min-width: 1344px) 405px, (min-width: 768px) 33vw, 100vw" class="absolute inset-0 size-full object-cover" loading="lazy"></figure>
         <h3 class="mt-5 text-[2.25rem] leading-none">{{ coach.name }}</h3>
         <p class="mt-1 font-semibold text-accent">{{ coach.role }} · since {{ coach.since }}</p>
         <p class="mt-3 text-base-content/85">{{ coach.line }}</p>

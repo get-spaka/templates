@@ -11,7 +11,7 @@
       {% for dish in data.menu %}{% if dish.featured %}
       <li class="grid grid-cols-[minmax(0,9.5rem)_1fr] items-center gap-x-5 md:block md:[&:nth-child(3n+2)]:translate-y-14">
         <figure class="plate" data-plate>
-          {% if dish.image %}<img src="{{ dish.image }}" class="object-cover">{% else %}<span class="plate-empty" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 15h22v6.5a9.5 9.5 0 0 1-9.5 9.5h-3A9.5 9.5 0 0 1 8 21.5V15Z" fill="currentColor"/><path d="M30 17.5h1.8a3.7 3.7 0 0 1 0 7.4H29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>{% endif %}
+          {% if dish.image %}<img src="{{ dish.image }}" sizes="(min-width: 1280px) 380px, (min-width: 768px) 33vw, 152px" class="object-cover">{% else %}<span class="plate-empty" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 15h22v6.5a9.5 9.5 0 0 1-9.5 9.5h-3A9.5 9.5 0 0 1 8 21.5V15Z" fill="currentColor"/><path d="M30 17.5h1.8a3.7 3.7 0 0 1 0 7.4H29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>{% endif %}
         </figure>
         <div>
           {% if dish.note != blank %}<p class="typed md:mt-5"><span class="rounded-full bg-primary px-2.5 py-1 text-primary-content">{{ dish.note }}</span></p>{% endif %}

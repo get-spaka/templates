@@ -2,6 +2,11 @@
 
 Each version of this template, the newest first: what it changes.
 
+## 1.1.3
+
+- fix: the dunlin plate keeps its place before it loads (width and height).
+- perf: each picture narrower than the screen says its width (sizes), so a phone or a laptop downloads a smaller copy.
+
 ## 1.1.2
 
 - chore: listed under Product, a product's own site, now that App means the app templates (Q629).

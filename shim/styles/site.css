@@ -111,3 +111,10 @@
 .ruler-hours > [data-align="end"] {
   transform: translateX(-100%);
 }
+
+/* A done badge (Booked, Moved, a free time): the success color as a light ground, its
+   text darkened toward the foreground so that it reads at 4.5:1. */
+.badge-done {
+  background-color: color-mix(in oklab, var(--color-success) 15%, transparent);
+  color: color-mix(in oklab, var(--color-success) 65%, var(--color-foreground));
+}

@@ -28,8 +28,8 @@
     </dl>
     <div class="mt-14 grid gap-x-14 gap-y-12 md:mt-20 lg:grid-cols-12">
       <div class="space-y-5 lg:col-span-6">
-        {% if record.cover %}<img src="{{ record.cover }}" class="aspect-[4/3] w-full rounded-box object-cover" data-rise>{% endif %}
-        {% for photo in record.photos %}<img src="{{ photo }}" class="aspect-[4/3] w-full rounded-box object-cover" data-rise>{% endfor %}
+        {% if record.cover %}<img src="{{ record.cover }}" sizes="(min-width: 1280px) 580px, (min-width: 1024px) 45vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover" data-rise>{% endif %}
+        {% for photo in record.photos %}<img src="{{ photo }}" sizes="(min-width: 1280px) 580px, (min-width: 1024px) 45vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover" data-rise>{% endfor %}
       </div>
       <div class="lg:col-span-6">
         <h2 class="title-section">What you'll do</h2>

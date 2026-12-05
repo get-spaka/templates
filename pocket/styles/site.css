@@ -51,6 +51,11 @@
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
+  /* The chapter numbers in the accent's hue, deep enough to read at 3:1 on the page, and still
+     at 3:1 dimmed to 0.75 in the phone story. */
+  .numeral-ink {
+    color: oklch(from var(--color-accent) 0.55 calc(c * 2) h);
+  }
 
   /* Small labels: chapter kickers, "Most popular" (not daisyUI's .label, a form field's). */
   .kicker {
@@ -246,7 +251,7 @@
   padding: 0.5rem 0.75rem 1.125rem;
   border-top: 1px solid var(--color-base-300);
   background: var(--color-base-100);
-  color: oklch(from var(--color-base-content) l c h / 0.4);
+  color: oklch(from var(--color-base-content) l c h / 0.7);
 }
 .phone-tabs span {
   display: grid;
@@ -431,7 +436,7 @@ li:nth-child(3) > [data-water] {
   }
   /* The chapters not shown dim gently: the number and the title, while the body stays above AA. */
   [data-story-on] .story-text:not([data-active]) :is(h3, .numeral) {
-    opacity: 0.55;
+    opacity: 0.75;
   }
   [data-story-on] .story-text:not([data-active]) .story-body {
     color: oklch(from var(--color-base-content) l c h / 0.62);

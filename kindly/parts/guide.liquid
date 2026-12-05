@@ -15,7 +15,7 @@
           <li class="{% cycle "guide": 'rotate-[-1.5deg]', 'rotate-[1deg]', 'rotate-[-0.5deg]' %}">
             <div class="stamp">
               <div class="stamp-frame">
-                <div class="aspect-[4/3] overflow-hidden" data-print>{% if place.image != blank %}<img src="{{ place.image }}" class="h-full w-full object-cover" loading="lazy">{% else %}<span class="diecut-empty flex h-full w-full" aria-hidden="true"></span>{% endif %}</div>
+                <div class="aspect-[4/3] overflow-hidden" data-print>{% if place.image != blank %}<img src="{{ place.image }}" sizes="(min-width: 1344px) 400px, (min-width: 1024px) 28vw, 50vw" class="h-full w-full object-cover" loading="lazy">{% else %}<span class="diecut-empty flex h-full w-full" aria-hidden="true"></span>{% endif %}</div>
                 <p class="engraved absolute top-3 left-3 rounded-sm bg-base-100/90 px-1.5 py-0.5 text-[0.5625rem]">{{ place.label }}</p>
               </div>
             </div>

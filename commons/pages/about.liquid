@@ -45,7 +45,7 @@
         {% for person in data.team %}{% if person.group == group %}
         <li data-reveal>
           {% if person.photo %}
-          <img src="{{ person.photo }}" class="size-28 rounded-full object-cover">
+          <img src="{{ person.photo }}" sizes="112px" class="size-28 rounded-full object-cover">
           {% else %}
           <span class="grid size-28 place-items-center rounded-full font-heading text-4xl font-extrabold tracking-[-0.03em]" data-tone="{{ person.tone }}" aria-hidden="true">{{ person.initials }}</span>
           {% endif %}
@@ -81,7 +81,7 @@
       <div class="lg:col-span-5" data-reveal>
         <p class="kicker text-base-content/70">Find us</p>
         <h2 class="mt-4 text-5xl md:text-6xl">The shed</h2>
-        <div class="mt-8 overflow-hidden rounded-t-box" data-torn="bottom" data-tear="3"><img src="/media/storefront.jpg" class="aspect-[16/10] w-full object-cover"></div>
+        <div class="mt-8 overflow-hidden rounded-t-box" data-torn="bottom" data-tear="3"><img src="/media/storefront.jpg" sizes="(min-width: 1280px) 480px, (min-width: 1024px) 42vw, 100vw" class="aspect-[16/10] w-full object-cover"></div>
         <address class="mt-8 font-heading text-3xl leading-tight font-bold not-italic">41 Couler Lane<br>Dubuque, Iowa 52001</address>
         <p class="mt-4 text-lg text-base-content/80">The old hardware store with the fridge on the porch, two blocks up from Rhomberg Avenue.</p>
         <a href="https://www.openstreetmap.org/search?query=41%20Couler%20Lane%2C%20Dubuque%2C%20Iowa" class="btn btn-outline mt-6 border-base-content" target="_blank" rel="noopener">Get directions</a>

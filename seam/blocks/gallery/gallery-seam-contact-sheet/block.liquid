@@ -14,7 +14,7 @@
         {%- for look in data.looks limit: 12 %}
         <li>
           <a href="/collections/{{ look.collection }}#look-{{ look.number }}" class="frame relative block" aria-label="Look {{ look.number }}">
-            <img src="{{ look.image }}" class="frame-print aspect-[3/4] w-full object-cover" data-print>
+            <img src="{{ look.image }}" sizes="(min-width: 1440px) 216px, (min-width: 1024px) 17vw, (min-width: 768px) 25vw, 34vw" class="frame-print aspect-[3/4] w-full object-cover" data-print>
             {%- if look.pick %}
             <svg class="frame-mark" viewBox="0 0 128 118" preserveAspectRatio="none" fill="none" aria-hidden="true"><path data-mark-path pathLength="1" d="M20 30 C40 6 100 2 117 33 C130 60 121 99 81 111 C44 120 9 103 8 67 C7 44 22 22 54 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
             {%- endif %}

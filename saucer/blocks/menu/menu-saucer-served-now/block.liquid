@@ -10,7 +10,7 @@
       <div class="menu-panel rounded-box bg-base-100 px-5 py-4 sm:px-8 sm:py-6" role="region" aria-label="Breakfast">
         <ul class="divide-y divide-dashed divide-base-300">
           {% for dish in data.menu %}{% if dish.course == "breakfast" %}<li class="flex gap-4 py-4 sm:gap-5">
-  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" class="object-cover"></span></span>{% endif %}
+  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover"></span></span>{% endif %}
   <div class="min-w-0 flex-1">
     <p class="flex items-baseline gap-3"><span class="dish-name">{{ dish.name }}</span><span class="leader" aria-hidden="true"></span><span class="price dish-name">{{ dish.price }}</span></p>
     {% if dish.description != blank %}<p class="dish-line mt-1 max-w-[52ch] text-base-content/75">{{ dish.description }}</p>{% endif %}
@@ -21,7 +21,7 @@
         <p class="typed mt-8 text-base-content/75">On the side</p>
         <ul class="divide-y divide-dashed divide-base-300">
           {% for dish in data.menu %}{% if dish.course == "sides" %}{% if dish.served_with == "breakfast" or dish.served_with == "both" %}<li class="flex gap-4 py-4 sm:gap-5">
-  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" class="object-cover"></span></span>{% endif %}
+  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover"></span></span>{% endif %}
   <div class="min-w-0 flex-1">
     <p class="flex items-baseline gap-3"><span class="dish-name">{{ dish.name }}</span><span class="leader" aria-hidden="true"></span><span class="price dish-name">{{ dish.price }}</span></p>
     {% if dish.description != blank %}<p class="dish-line mt-1 max-w-[52ch] text-base-content/75">{{ dish.description }}</p>{% endif %}
@@ -36,7 +36,7 @@
       <div class="menu-panel rounded-box bg-base-100 px-5 py-4 sm:px-8 sm:py-6" role="region" aria-label="Lunch">
         <ul class="divide-y divide-dashed divide-base-300">
           {% for dish in data.menu %}{% if dish.course == "lunch" %}<li class="flex gap-4 py-4 sm:gap-5">
-  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" class="object-cover"></span></span>{% endif %}
+  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover"></span></span>{% endif %}
   <div class="min-w-0 flex-1">
     <p class="flex items-baseline gap-3"><span class="dish-name">{{ dish.name }}</span><span class="leader" aria-hidden="true"></span><span class="price dish-name">{{ dish.price }}</span></p>
     {% if dish.description != blank %}<p class="dish-line mt-1 max-w-[52ch] text-base-content/75">{{ dish.description }}</p>{% endif %}
@@ -47,7 +47,7 @@
         <p class="typed mt-8 text-base-content/75">On the side</p>
         <ul class="divide-y divide-dashed divide-base-300">
           {% for dish in data.menu %}{% if dish.course == "sides" %}{% if dish.served_with == "lunch" or dish.served_with == "both" %}<li class="flex gap-4 py-4 sm:gap-5">
-  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" class="object-cover"></span></span>{% endif %}
+  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover"></span></span>{% endif %}
   <div class="min-w-0 flex-1">
     <p class="flex items-baseline gap-3"><span class="dish-name">{{ dish.name }}</span><span class="leader" aria-hidden="true"></span><span class="price dish-name">{{ dish.price }}</span></p>
     {% if dish.description != blank %}<p class="dish-line mt-1 max-w-[52ch] text-base-content/75">{{ dish.description }}</p>{% endif %}
@@ -62,7 +62,7 @@
       <div class="menu-panel rounded-box bg-base-100 px-5 py-4 sm:px-8 sm:py-6" role="region" aria-label="Coffee and drinks">
         <ul class="divide-y divide-dashed divide-base-300">
           {% for dish in data.menu %}{% if dish.course == "drinks" %}<li class="flex gap-4 py-4 sm:gap-5">
-  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" class="object-cover"></span></span>{% endif %}
+  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover"></span></span>{% endif %}
   <div class="min-w-0 flex-1">
     <p class="flex items-baseline gap-3"><span class="dish-name">{{ dish.name }}</span><span class="leader" aria-hidden="true"></span><span class="price dish-name">{{ dish.price }}</span></p>
     {% if dish.description != blank %}<p class="dish-line mt-1 max-w-[52ch] text-base-content/75">{{ dish.description }}</p>{% endif %}
@@ -77,7 +77,7 @@
       <div class="menu-panel rounded-box bg-base-100 px-5 py-4 sm:px-8 sm:py-6" role="region" aria-label="The bakery case">
         <ul class="divide-y divide-dashed divide-base-300">
           {% for dish in data.menu %}{% if dish.course == "pastries" %}<li class="flex gap-4 py-4 sm:gap-5">
-  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" class="object-cover"></span></span>{% endif %}
+  {% if dish.image %}<span class="w-16 shrink-0 sm:w-20"><span class="plate" style="--rim: 7%"><img src="{{ dish.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover"></span></span>{% endif %}
   <div class="min-w-0 flex-1">
     <p class="flex items-baseline gap-3"><span class="dish-name">{{ dish.name }}</span><span class="leader" aria-hidden="true"></span><span class="price dish-name">{{ dish.price }}</span></p>
     {% if dish.description != blank %}<p class="dish-line mt-1 max-w-[52ch] text-base-content/75">{{ dish.description }}</p>{% endif %}

@@ -38,7 +38,7 @@
       <p class="font-mono text-xs tracking-[0.25em] uppercase text-base-content/70">Write to us</p>
       <h2 class="mt-4 text-5xl leading-[0.9] font-extrabold uppercase md:text-6xl">A question? <em>A cake?</em></h2>
       <p class="mt-6 max-w-md text-lg text-pretty text-base-content/80">For a cake, give us three days and the day you want it: we reply with the flavors of the season and the price before we start. For anything else, we answer within a day.</p>
-      <img src="/media/pastry-counter.jpg" class="mt-10 hidden aspect-[4/3] w-full rounded-box object-cover md:block">
+      <img src="/media/pastry-counter.jpg" sizes="(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw" class="mt-10 hidden aspect-[4/3] w-full rounded-box object-cover md:block">
     </div>
     <form hx-post="/_data/contact" hx-target="this" hx-swap="outerHTML" hx-status:422="target:#corner-contact-problems swap:innerHTML" class="flex flex-col gap-2 self-start rounded-box bg-base-100 p-6 md:p-8" data-reveal>
       <fieldset class="fieldset">
