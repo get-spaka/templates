@@ -1,4 +1,6 @@
 {
+  "name": "@spaka-templates/pocket",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "dependencies": {

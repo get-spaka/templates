@@ -1,4 +1,6 @@
 {
+  "name": "@spaka-templates/calends",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "spaka": {

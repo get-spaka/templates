@@ -1,0 +1,7 @@
+# Each template is a package of this workspace, for Changesets alone (Q758):
+# `pnpm install --filter spaka-templates` installs Changesets, never a
+# template's packages, and each template keeps the pnpm-lock.yaml Spaka's
+# pnpm writes for it (pnpm template:install, which ignores this workspace).
+packages:
+  - "*"
+sharedWorkspaceLockfile: false

@@ -21,11 +21,24 @@ node scripts/publish.mjs . --to dist
 
 ## Pull requests
 
-Each pull request runs `.github/workflows/check.yml`: every template whose files it changes (its `CHANGELOG.md` aside) has a new `version` in `template.json`, not published yet, an entry for it in `CHANGELOG.md`, and passes the checks of a finished template, its packages checked online (Q560). A template removed leaves the catalogue at the next publish. Locally, with Node 24 or later and nothing installed:
+A pull request's title, and each commit, follow Conventional Commits: `fix(reel): what changes` (Q756). `.github/workflows/pr-title.yml` checks the title, which the squash merge makes main's commit; Lefthook's commit-msg hook checks each commit.
+
+Each pull request runs `.github/workflows/check.yml`: every template whose files it changes (its `CHANGELOG.md` aside) has a changeset that names it, or a new `version` not published yet with an entry for it in `CHANGELOG.md`, and passes the checks of a finished template, its packages checked online (Q560, Q758). A template removed leaves the catalogue at the next publish. Locally, with Node 24 or later and nothing installed:
 
 ```sh
 node scripts/publish.mjs . --changed-since origin/main
 ```
+
+## Versions
+
+Changesets makes each template's version (Q758). Each template is a package of this repository's pnpm workspace, `@spaka-templates/<id>`, whose `package.json` holds the version that `template.json` repeats. A pull request that changes a template adds a changeset that names it (`.changeset/README.md`):
+
+```sh
+pnpm install --filter spaka-templates   # once: Changesets alone
+pnpm changeset
+```
+
+Each push to main brings the pull request "chore: release templates" up to date (`.github/workflows/version.yml`): each template's next version and its `CHANGELOG.md` entry. Merging it publishes them.
 
 ## Making one
 

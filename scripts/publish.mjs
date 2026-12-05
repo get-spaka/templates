@@ -21310,6 +21310,8 @@ const DESIGN_SKILL = (id) => `.spaka/skills/${id}-design`;
 const GUIDE = "TEMPLATE.md";
 /** Its history, one entry per version (Q560): read by the checks, never in its .zip nor in a website. */
 const CHANGELOG = "CHANGELOG.md";
+/** The name of a template's package in get-spaka/templates, where Changesets makes its versions (Q758). */
+const TEMPLATE_PACKAGE_SCOPE = "@spaka-templates/";
 /** What a template holds at its root; anything else is not copied into a project. */
 const TEMPLATE_ENTRIES = /* @__PURE__ */ new Set([
 	"template.json",
@@ -21474,9 +21476,10 @@ function shotPages(files) {
 // apps/desktop/src/main/templates/check.ts
 /** The app version that knows a site's packages (ADR 0013, Q543). */
 const PACKAGES_APP = "0.2.0";
-/** What a template's package.json holds: its dependencies, and maybe these. */
+/** What a template's package.json holds: its dependencies, and maybe these; in get-spaka/templates, its name and version for Changesets (Q758). */
 const PACKAGE_FIELDS = /* @__PURE__ */ new Set([
 	"name",
+	"version",
 	"private",
 	"type",
 	"dependencies",
@@ -21533,6 +21536,7 @@ async function checkTemplate(files, { finished = false } = {}) {
 	errors.push(...kitProblems(files.get("package.json")?.toString("utf8"), manifest.category, manifest.app));
 	if (manifest.category === "app" && kitOfManifest(files.get("package.json")?.toString("utf8")) !== "basecoat") warnings.push("An app is written with Basecoat (Q710): add \"spaka\": { \"kit\": \"basecoat\" } to package.json, and write its pages with Basecoat's components.");
 	const declared = packagesProblems(files, errors);
+	if (finished) errors.push(...packageVersionProblems(files.get("package.json")?.toString("utf8"), manifest.id, manifest.version));
 	if (declared.size && olderVersion(manifest.app ?? "0.0.0", "0.2.0")) errors.push(`package.json: packages need Spaka ${PACKAGES_APP} or later: add "app": "${PACKAGES_APP}" to template.json.`);
 	const imported = /* @__PURE__ */ new Set();
 	for (const path of paths.filter((p) => /^scripts\/.+\.m?js$/.test(p))) {
@@ -21691,6 +21695,8 @@ const CHANGE_TYPES = [
 ];
 /** `- fix: …`, `- feat(menu): …`, `- refactor!: …`; a line indented under it continues it. */
 const CHANGE_LINE = new RegExp(`^- (${CHANGE_TYPES.join("|")})(\\([a-z0-9-]+\\))?!?: \\S`);
+/** The heading Changesets puts over an entry's lines (Q758). */
+const CHANGES_HEADING = /^### (Major|Minor|Patch) Changes$/;
 /**
 * A template's CHANGELOG.md (Q560, Q561): "## <version>" per version, the
 * newest first, the one template.json says among them; each entry lines of
@@ -21718,7 +21724,9 @@ function changelogProblems(text, version) {
 		if (seen.has(entry.version)) problems.push(`${CHANGELOG}: ${entry.version} has two entries.`);
 		else if (!entry.lines.length) problems.push(`${CHANGELOG}: the entry for ${entry.version} says nothing.`);
 		seen.add(entry.version);
-		for (const [i, line] of entry.lines.entries()) if (!CHANGE_LINE.test(line) && !(i > 0 && /^\s{2,}\S/.test(line))) problems.push(`${CHANGELOG}, ${entry.version}: "${line.trim().slice(0, 60)}" is not a line "- <type>: what changes", the type one of ${CHANGE_TYPES.join(", ")} (Q561).`);
+		const lines = entry.lines.filter((line) => !CHANGES_HEADING.test(line.trim()));
+		if (!lines.length && entry.lines.length) problems.push(`${CHANGELOG}: the entry for ${entry.version} says nothing.`);
+		for (const [i, line] of lines.entries()) if (!CHANGE_LINE.test(line) && !(i > 0 && /^\s{2,}\S/.test(line))) problems.push(`${CHANGELOG}, ${entry.version}: "${line.trim().slice(0, 60)}" is not a line "- <type>: what changes", the type one of ${CHANGE_TYPES.join(", ")} (Q561).`);
 	}
 	if (!seen.has(version)) problems.push(`${CHANGELOG} has no entry for ${version}: ${add}.`);
 	else if (entries[0].version !== version) problems.push(`${CHANGELOG}: the entry for ${version}, the version of template.json, comes first.`);
@@ -21854,6 +21862,25 @@ function kitProblems(text, category, app) {
 	if (kit === "basecoat" && olderVersion(app ?? "0.0.0", "0.2.0")) problems.push(`package.json: Basecoat needs Spaka ${BASECOAT_APP} or later: add "app": "${BASECOAT_APP}" to template.json.`);
 	return problems;
 }
+/**
+* In get-spaka/templates, a template's package.json names it
+* `@spaka-templates/<id>` and holds its version, which Changesets makes and
+* template.json repeats (Q758). Both are optional: a template made elsewhere
+* has neither.
+*/
+function packageVersionProblems(text, id, version) {
+	let json;
+	try {
+		json = text === void 0 ? {} : JSON.parse(text);
+	} catch {
+		return [];
+	}
+	if (!json || typeof json !== "object") return [];
+	const problems = [];
+	if (typeof json.name === "string" && json.name.startsWith("@spaka-templates/") && json.name !== `@spaka-templates/${id}`) problems.push(`package.json: its name is ${TEMPLATE_PACKAGE_SCOPE}${id}, after template.json's id, not ${json.name}.`);
+	if (json.version !== void 0 && json.version !== version) problems.push(`package.json: version ${JSON.stringify(json.version)}, template.json ${version}: the two are the same, as the pull request "chore: release" makes them (Q758).`);
+	return problems;
+}
 function packagesProblems(files, errors) {
 	const declared = /* @__PURE__ */ new Map();
 	const manifest = files.get("package.json")?.toString("utf8");
@@ -21873,7 +21900,7 @@ function packagesProblems(files, errors) {
 		errors.push("package.json: an object, with its dependencies, is expected.");
 		return declared;
 	}
-	for (const key of Object.keys(json)) if (!PACKAGE_FIELDS.has(key)) errors.push(`package.json: "${key}": a template's package.json holds its dependencies only, with name, private, type and its kit.`);
+	for (const key of Object.keys(json)) if (!PACKAGE_FIELDS.has(key)) errors.push(`package.json: "${key}": a template's package.json holds its dependencies only, with name, version, private, type and its kit.`);
 	const dependencies = json.dependencies ?? {};
 	if (typeof dependencies !== "object" || Array.isArray(dependencies) || dependencies === null) {
 		errors.push("package.json: dependencies is an object, each package's name with its version.");
@@ -40149,14 +40176,48 @@ function touchedTemplates(paths) {
 * Why a template a pull request changes cannot be published as it is (Q560):
 * its files changed but not its version, its version went back, or that
 * version is already published. `before` is its version on the base branch,
-* undefined for a new template.
+* undefined for a new template. `changeset`: the pull request adds a changeset
+* naming it, and the pull request "chore: release" gives it its next version
+* (Q758), so its version stays as it is.
 */
-function versionProblems(id, now, before, published) {
-	if (published.templates.some((t) => t.id === id && t.version === now)) return [`${id} ${now} is already published: a published version is never replaced, give it a new version in template.json and an entry in its ${CHANGELOG}.`];
+function versionProblems(id, now, before, published, changeset = false) {
+	if (changeset && before === now) return [];
+	if (published.templates.some((t) => t.id === id && t.version === now)) return [`${id} ${now} is already published: a published version is never replaced. Add a changeset that names it: pnpm changeset (Q758).`];
 	if (before === void 0) return [];
-	if (before === now) return [`${id}'s files changed but its version did not (${now}): give it a new version in template.json and an entry in its ${CHANGELOG}.`];
+	if (before === now) return [`${id}'s files changed but its version did not (${now}): add a changeset that names it, pnpm changeset (Q758).`];
 	if (olderVersion(now, before)) return [`${id}'s version goes back, from ${before} to ${now}.`];
 	return [];
+}
+/**
+* The templates the changesets name (Q758), by their id: a changeset's front
+* matter lists `"@spaka-templates/<id>": patch`, one a line.
+*/
+function changesetTemplates(texts) {
+	const ids = /* @__PURE__ */ new Set();
+	for (const text of texts) {
+		const front = text.match(/^---\r?\n([\s\S]*?)^---/m)?.[1] ?? "";
+		for (const match of front.matchAll(new RegExp(`^\\s*["']?${TEMPLATE_PACKAGE_SCOPE}([a-z0-9-]+)["']?\\s*:`, "gm"))) ids.add(match[1]);
+	}
+	return ids;
+}
+/**
+* Whether a template's package.json changed in nothing but the fields
+* get-spaka/templates gives it for Changesets: its name, version and
+* `private` (Q758). Such a change is not one of the template's files: a
+* website made from it copies neither name nor version. `before` is
+* undefined when it had no package.json.
+*/
+function releaseFieldsAlone(before, now) {
+	const rest = (text) => {
+		if (text === void 0) return {};
+		const { name: _name, version: _version, private: _private, ...others } = JSON.parse(text);
+		return others;
+	};
+	try {
+		return JSON.stringify(rest(before)) === JSON.stringify(rest(now));
+	} catch {
+		return false;
+	}
 }
 /** A template's id and version, from its manifest alone; undefined when it cannot be read. */
 function idOf(dir) {
@@ -40707,8 +40768,9 @@ function report(plan) {
 }
 /**
 * A pull request's check (Q560): the templates whose files change since
-* `since`, each with a new version that is not published yet, checked as a
-* finished template, its packages online.
+* `since`, each with a new version that is not published yet, or a changeset
+* the pull request adds that names it (Q758), checked as a finished template,
+* its packages online.
 */
 async function checkChanged(root, since, online, options) {
 	const git = (...args) => {
@@ -40725,9 +40787,16 @@ async function checkChanged(root, since, online, options) {
 	};
 	const diff = git("diff", "--name-only", `${since}...HEAD`);
 	if (!diff.ok) throw new Error(`git could not compare with ${since}: ${diff.err}`);
+	const named = changesetTemplates(git("diff", "--name-only", "--diff-filter=A", `${since}...HEAD`, "--", ".changeset/").out.split("\n").filter((path) => /^\.changeset\/[^/]+\.md$/.test(path) && existsSync(join(root, path))).map((path) => readFileSync(join(root, path), "utf8")));
 	let failed = false;
 	let templates = 0;
-	for (const id of touchedTemplates(diff.out.split("\n").filter(Boolean))) {
+	const paths = diff.out.split("\n").filter(Boolean).filter((path) => {
+		if (!/^[^/]+\/package\.json$/.test(path)) return true;
+		const before = git("show", `${since}:${path}`);
+		const now = join(root, path);
+		return !releaseFieldsAlone(before.ok ? before.out : void 0, existsSync(now) ? readFileSync(now, "utf8") : void 0);
+	});
+	for (const id of touchedTemplates(paths)) {
 		const dir = join(root, id);
 		const before = git("show", `${since}:${id}/${MANIFEST}`);
 		const beforeVersion = before.ok ? JSON.parse(before.out).version : void 0;
@@ -40741,12 +40810,13 @@ async function checkChanged(root, since, online, options) {
 		templates++;
 		const built = await buildVersion(readTemplateFolder(dir), options);
 		const now = "entry" in built ? built.entry.version : JSON.parse(readFileSync(join(dir, MANIFEST), "utf8")).version;
-		const problems = [...versionProblems(id, now, beforeVersion, online), ..."problems" in built ? built.problems : []];
+		const problems = [...versionProblems(id, now, beforeVersion, online, named.has(id)), ..."problems" in built ? built.problems : []];
 		if (problems.length) {
 			failed = true;
 			console.log(`✗ ${id} ${now}:`);
 			for (const p of problems) console.log(`  ✗ ${p}`);
-		} else console.log(`✓ ${id} ${beforeVersion ? `${beforeVersion} → ` : ""}${now}: ready to publish`);
+		} else if (named.has(id) && beforeVersion === now) console.log(`✓ ${id} ${now}: its changeset gives it its next version at the next release`);
+		else console.log(`✓ ${id} ${beforeVersion ? `${beforeVersion} → ` : ""}${now}: ready to publish`);
 	}
 	if (!templates) console.log(`No template changes since ${since}, their CHANGELOG.md aside.`);
 	return failed ? 1 : 0;

@@ -1,5 +1,6 @@
 # Git hooks (Lefthook): before each commit, the lint the CI runs, with this
-# repository's biome.json. Spaka's `pnpm install` installs them in its
+# repository's biome.json; for each commit's message, Conventional Commits
+# (Q756, commitlint.config.mjs). Spaka's `pnpm install` installs them in its
 # submodule; in a clone of this repository alone, run `npx lefthook install`
 # once. `git commit --no-verify` skips them once.
 # Only what the commands print and what fails.
@@ -13,3 +14,9 @@ pre-commit:
     biome:
       run: npx --yes @biomejs/biome@2.6.6 check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
+# The message, as Conventional Commits have it: `fix(reel): what changes` (Q756).
+# commitlint 21.3.0, the version in Spaka's package.json: change them together.
+commit-msg:
+  commands:
+    commitlint:
+      run: npx --yes -p @commitlint/cli@21.3.0 -p @commitlint/config-conventional@21.3.0 commitlint --edit {1}
