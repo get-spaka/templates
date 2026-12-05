@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "changelog": ["./changelog.mjs", { "repo": "get-spaka/templates" }],
+  "commit": false,
+  "baseBranch": "main",
+  "access": "restricted",
+  "privatePackages": { "version": true, "tag": false },
+  "updateInternalDependencies": "patch",
+  "format": false
+}

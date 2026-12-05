@@ -1,7 +1,7 @@
 # Each pull request: every template whose files it changes (its CHANGELOG.md
-# and tests aside) has a new version, not published yet, with its entry in
-# CHANGELOG.md, and passes the checks of a finished template, its packages
-# checked online (Q560). A published version is never replaced: an app keeps
+# and tests aside) has a changeset that names it (Q758), or a new version, not
+# published yet, with its entry in CHANGELOG.md, and passes the checks of a
+# finished template, its packages checked online (Q560). A published version is never replaced: an app keeps
 # the one it downloaded. Then each app template it changes that has tests
 # passes them (Q666). Nothing is sent; this workflow has no secret.
 #
