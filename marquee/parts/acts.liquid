@@ -10,7 +10,7 @@
       <li data-day="{{ act.day }}">
         <a href="/lineup/{{ act.id }}" class="group flex h-full flex-col overflow-hidden rounded-box border-2 border-base-content bg-base-100 transition-transform hover:-translate-y-1">
           <div class="{% cycle 'duotone', 'duotone-secondary' %} aspect-[4/3] border-b-2 border-base-content">
-            {% if act.image %}<img src="{{ act.image }}" class="size-full object-cover">{% endif %}
+            {% if act.image %}<img src="{{ act.image }}" sizes="(min-width: 1440px) 492px, (min-width: 1024px) 35vw, (min-width: 640px) 56vw, 100vw" class="size-full object-cover">{% endif %}
           </div>
           <div class="flex flex-1 flex-col gap-3 p-5">
             <p class="tag text-xs">{{ act.day | slice: 0, 3 }} {{ day.date | date: "%d" }} · {{ act.start }} · {{ act.stage }}</p>

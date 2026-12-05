@@ -1,6 +1,6 @@
 <a href="{{ video.url }}" target="_blank" rel="noopener" class="video-card group block">
   <span class="relative block overflow-hidden rounded-box bg-base-200" data-bw>
-    {% if video.poster %}<img src="{{ video.poster }}" class="aspect-video w-full object-cover">{% else %}<span class="block aspect-video w-full bg-linear-to-br from-base-300 to-base-200"></span>{% endif %}
+    {% if video.poster %}<img src="{{ video.poster }}" sizes="(min-width: 1440px) 432px, (min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw" class="aspect-video w-full object-cover">{% else %}<span class="block aspect-video w-full bg-linear-to-br from-base-300 to-base-200"></span>{% endif %}
     <span class="absolute inset-x-0 bottom-0 z-[2] flex items-end justify-between gap-3 bg-linear-to-t from-neutral/85 to-transparent p-4 pt-12">
       <span class="mono rounded-field bg-neutral/80 px-3 py-1 text-[0.6875rem] text-neutral-content">{{ video.kind }}</span>
       <span class="mono rounded-field bg-neutral/80 px-3 py-1 text-[0.6875rem] text-neutral-content">{{ video.runtime }}</span>

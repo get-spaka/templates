@@ -15,7 +15,7 @@
     {% if record.date %}<p class="pencil-label"><time datetime="{{ record.date }}">{% render 'date', on: record.date, form: "long-year" %}</time></p>{% endif %}
     <h1 class="title-page mt-3">{{ record.title }}</h1>
     {% if record.summary %}<p class="second-voice mt-5 text-base-content/80">{{ record.summary }}</p>{% endif %}
-    {% if record.cover %}<img src="{{ record.cover }}" class="mt-10 aspect-[16/9] w-full rounded-box object-cover">{% endif %}
+    {% if record.cover %}<img src="{{ record.cover }}" sizes="(min-width: 896px) 832px, 100vw" class="mt-10 aspect-[16/9] w-full rounded-box object-cover">{% endif %}
     <div class="prose-ruled marked-links measure mx-auto mt-12 text-[1.125rem] leading-[1.75]">{{ record.body }}</div>
   </div>
   <div class="mx-auto max-w-[56rem] px-5 pt-24 pb-16 md:px-8">

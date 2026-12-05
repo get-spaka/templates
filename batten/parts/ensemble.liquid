@@ -6,7 +6,7 @@
       {%- for member in data.company %}{% if member.group == "ensemble" %}
       <li id="{{ member.id }}" class="scroll-mt-28">
         {%- if member.photo %}
-        <div class="bw"><img src="{{ member.photo }}" class="aspect-[4/5] w-full object-cover"></div>
+        <div class="bw"><img src="{{ member.photo }}" sizes="(min-width: 1344px) 310px, (min-width: 1024px) 24vw, (min-width: 640px) 33vw, 50vw" class="aspect-[4/5] w-full object-cover"></div>
         {%- else %}
         {%- assign names = member.name | split: " " %}
         <div class="weave grid aspect-[4/5] place-items-center border border-base-300" aria-hidden="true"><span class="title text-[clamp(3.5rem,6vw,5.5rem)] text-base-content/80">{{ names.first | slice: 0 }}{{ names.last | slice: 0 }}</span></div>

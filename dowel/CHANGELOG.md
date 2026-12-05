@@ -1,5 +1,9 @@
 # Dowel
 
+## 2.0.1
+
+- fix: the chosen kind of registration is marked as the current one, not as a pressed button.
+
 ## 2.0.0
 
 - feat!: redone in Basecoat as an event page (Q711): the session's cover beside its registration panel, a segmented control for the kinds of place, the form and the next sessions as rows.

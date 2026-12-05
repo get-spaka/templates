@@ -8,7 +8,7 @@
       {% for room in data["private-rooms"] %}
       <li class="grid items-center gap-10 md:grid-cols-12 md:gap-12">
         <div class="aspect-[4/3] overflow-hidden md:col-span-7 {% cycle '', 'md:order-2 md:col-start-6' %}" data-curtain data-grade>
-          {% if room.image %}<img src="{{ room.image }}" class="size-full object-cover">{% else %}<div class="size-full bg-linear-to-br from-secondary/50 to-neutral"></div>{% endif %}
+          {% if room.image %}<img src="{{ room.image }}" sizes="(min-width: 1440px) 780px, (min-width: 768px) 58vw, 100vw" class="size-full object-cover">{% else %}<div class="size-full bg-linear-to-br from-secondary/50 to-neutral"></div>{% endif %}
         </div>
         <div class="md:col-span-5 {% cycle 'md:col-start-8', 'md:order-1 md:col-start-1 md:row-start-1' %}" data-reveal>
           <h3 class="text-4xl md:text-5xl">{{ room.name }}</h3>

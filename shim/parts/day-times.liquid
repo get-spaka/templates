@@ -10,7 +10,7 @@ points to the next free time.
 {% if day and day.times.size > 0 %}
 <div class="flex items-center justify-between gap-3">
   <h2 class="text-[15px] font-semibold tabular-nums">{{ day.short }}</h2>
-  <span class="badge whitespace-nowrap bg-success/15 text-success">{{ day.times.size }} free</span>
+  <span class="badge whitespace-nowrap badge-done">{{ day.times.size }} free</span>
 </div>
 {% render 'day-ruler', day: day, pick: times.pick %}
 <ul class="mt-3 grid grid-cols-3 gap-1.5" aria-label="Free times on {{ day.long }}">

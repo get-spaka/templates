@@ -6,7 +6,7 @@
       <li class="grid gap-6 py-10 lg:grid-cols-12">
         <div class="lg:col-span-4">
           <h3 class="title text-[clamp(2.5rem,3vw+1.25rem,4rem)]">{{ program.name }}</h3>
-          {%- if program.image %}<div class="bw mt-6"><img src="{{ program.image }}" class="aspect-[3/2] w-full object-cover"></div>{% endif %}
+          {%- if program.image %}<div class="bw mt-6"><img src="{{ program.image }}" sizes="(min-width: 1344px) 410px, (min-width: 1024px) 31vw, 100vw" class="aspect-[3/2] w-full object-cover"></div>{% endif %}
         </div>
         <dl class="figures divide-y divide-base-300 self-start border-y border-base-300 text-[1rem] lg:col-span-3">
           {%- if program.who != blank %}<div class="py-2.5"><dt class="label">For</dt><dd>{{ program.who }}</dd></div>{% endif %}

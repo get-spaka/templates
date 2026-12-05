@@ -1,3 +1,8 @@
+## 2.0.1
+
+- fix: the booking panel's steps follow the page's heading in order (h2), and the chosen service's length and the confirmations read at a contrast of 4.5:1.
+- perf: each picture narrower than the screen says its width (sizes), so a phone or a laptop downloads a smaller copy.
+
 ## 2.0.0
 
 - feat!: redone as an app written with Basecoat (Q711): one booking panel on the first screen, in three columns on a quiet ground, the person and the services, the month, and the chosen day's free times; the details are its second step, and a phone gets chips, a strip of days, a bar kept at the bottom and a sheet. The numbered index and the week of rulers are gone.

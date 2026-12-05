@@ -28,10 +28,10 @@
   <div class="mx-auto mt-14 max-w-[96rem] space-y-4 px-5 md:mt-20 md:space-y-6 md:px-10">
     {% if record.cover %}<figure class="overflow-hidden" data-uncover><img src="{{ record.cover }}" class="mx-auto block h-auto max-h-[88vh] w-auto max-w-full" style="view-transition-name: project-{{ record.id }}"></figure>{% endif %}
     <div class="grid items-start gap-4 md:grid-cols-2 md:gap-6">
-      {% if record.image_2 %}<figure class="overflow-hidden" data-uncover><img src="{{ record.image_2 }}" class="h-auto w-full"></figure>{% endif %}
-      {% if record.image_3 %}<figure class="overflow-hidden md:mt-24" data-uncover><img src="{{ record.image_3 }}" class="h-auto w-full"></figure>{% endif %}
+      {% if record.image_2 %}<figure class="overflow-hidden" data-uncover><img src="{{ record.image_2 }}" sizes="(min-width: 1536px) 720px, (min-width: 768px) 50vw, 100vw" class="h-auto w-full"></figure>{% endif %}
+      {% if record.image_3 %}<figure class="overflow-hidden md:mt-24" data-uncover><img src="{{ record.image_3 }}" sizes="(min-width: 1536px) 720px, (min-width: 768px) 50vw, 100vw" class="h-auto w-full"></figure>{% endif %}
     </div>
-    {% if record.image_4 %}<figure class="overflow-hidden md:mx-auto md:w-2/3" data-uncover><img src="{{ record.image_4 }}" class="h-auto w-full"></figure>{% endif %}
+    {% if record.image_4 %}<figure class="overflow-hidden md:mx-auto md:w-2/3" data-uncover><img src="{{ record.image_4 }}" sizes="(min-width: 1536px) 980px, (min-width: 768px) 67vw, 100vw" class="h-auto w-full"></figure>{% endif %}
     {% if record.image_5 %}<figure class="overflow-hidden" data-uncover><img src="{{ record.image_5 }}" class="mx-auto block h-auto max-h-[88vh] w-auto max-w-full"></figure>{% endif %}
   </div>
   {% assign next = nil %}
@@ -42,7 +42,7 @@
   <a href="/work/{{ next.id }}" class="group grid items-end gap-6 border-t border-base-content pt-6 md:grid-cols-12" data-reveal>
     <span class="font-mono text-[0.7rem] tracking-[0.12em] uppercase text-base-content/60 md:col-span-3">Next project</span>
     <span class="text-4xl leading-[0.95] font-light tracking-tighter transition-colors group-hover:text-primary md:col-span-6 md:text-7xl">{{ next.title }} <span aria-hidden="true">→</span></span>
-    {% if next.cover %}<img src="{{ next.cover }}" class="aspect-[4/3] w-40 object-cover md:col-span-3 md:w-full" style="view-transition-name: project-{{ next.id }}">{% endif %}
+    {% if next.cover %}<img src="{{ next.cover }}" sizes="(min-width: 1536px) 350px, (min-width: 768px) 25vw, 160px" class="aspect-[4/3] w-40 object-cover md:col-span-3 md:w-full" style="view-transition-name: project-{{ next.id }}">{% endif %}
   </a>
   </div>
   {% endif %}

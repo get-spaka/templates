@@ -16,7 +16,7 @@
             <a href="/timetable" class="tag mt-auto inline-flex items-center gap-2 pt-6 text-lg underline decoration-2 underline-offset-4 hover:no-underline">{{ day.title }}'s timetable <span aria-hidden="true">→</span></a>
           </div>
           <div class="{% if k == 0 %}duotone-secondary{% else %}duotone{% endif %} min-h-64 border-t-2 border-base-content md:border-t-0 md:border-l-2">
-            {% if day.image %}<img src="{{ day.image }}" class="absolute inset-0 size-full object-cover">{% endif %}
+            {% if day.image %}<img src="{{ day.image }}" sizes="(min-width: 1152px) 680px, (min-width: 768px) 70vw, 100vw" class="absolute inset-0 size-full object-cover">{% endif %}
           </div>
         </article>
       </li>

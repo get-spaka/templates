@@ -8,7 +8,7 @@
     <div class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5" data-reveal="stagger">
       {% for item in data["estate-gallery"] %}
       <figure class="{% if forloop.index == 1 %}col-span-2 row-span-2{% elsif forloop.index > 3 %}col-span-2{% endif %}">
-        <img src="{{ item.image }}" class="{% if forloop.index > 3 %}aspect-[2/1]{% else %}aspect-square{% endif %} w-full rounded-box object-cover">
+        <img src="{{ item.image }}" sizes="{% if forloop.index == 1 or forloop.index > 3 %}(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw{% else %}(min-width: 1280px) 290px, (min-width: 768px) 25vw, 50vw{% endif %}" class="{% if forloop.index > 3 %}aspect-[2/1]{% else %}aspect-square{% endif %} w-full rounded-box object-cover">
         <figcaption class="mt-2 text-[0.9375rem]"><span class="font-semibold">{{ item.title }}.</span> <span class="text-base-content/75">{{ item.caption }}</span></figcaption>
       </figure>
       {% endfor %}

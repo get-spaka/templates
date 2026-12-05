@@ -15,7 +15,7 @@
             </div>
           </div>
           <h2 class="serif mt-6 text-[clamp(2.25rem,3.2vw,3rem)] leading-none" data-reveal>{% case day %}{% when "friday" %}Welcome{% when "saturday" %}The wedding{% when "sunday" %}Goodbyes{% endcase %}</h2>
-          {% if photo %}{% case day %}{% when "friday" %}{% assign shape = "scallop" %}{% when "saturday" %}{% assign shape = "arch" %}{% else %}{% assign shape = "wave" %}{% endcase %}{% render 'diecut', src: photo.image, shape: shape, class: "mt-8 aspect-[4/3] w-full max-w-[26rem] lg:aspect-[4/5]" %}{% endif %}
+          {% if photo %}{% case day %}{% when "friday" %}{% assign shape = "scallop" %}{% when "saturday" %}{% assign shape = "arch" %}{% else %}{% assign shape = "wave" %}{% endcase %}{% render 'diecut', src: photo.image, shape: shape, class: "mt-8 aspect-[4/3] w-full max-w-[26rem] lg:aspect-[4/5]", sizes: "(min-width: 1344px) 750px, (min-width: 1024px) 56vw, 100vw" %}{% endif %}
         </div>
       </header>
       <ol class="border-t border-base-300 lg:col-span-8">

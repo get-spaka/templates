@@ -15,7 +15,7 @@
       <a href="/help" class="inline-flex items-center gap-2 text-[0.9375rem] font-semibold text-base-content/70 hover:text-primary"><span aria-hidden="true">←</span> Help center</a>
       <p class="mt-8 flex flex-wrap items-center gap-3" data-reveal>
         {% if record.topic %}<a href="/help#topic-{{ record.topic | downcase | replace: " ", "-" }}" class="kicker rounded-full bg-base-100/85 px-3.5 py-1.5 text-primary">{{ record.topic }}</a>{% endif %}
-        {% if record.updated %}<span class="text-[0.9375rem] text-base-content/65">Updated <time datetime="{{ record.updated }}">{{ record.updated | date: "%B %-d, %Y" }}</time></span>{% endif %}
+        {% if record.updated %}<span class="text-[0.9375rem] text-base-content/70">Updated <time datetime="{{ record.updated }}">{{ record.updated | date: "%B %-d, %Y" }}</time></span>{% endif %}
       </p>
       <h1 class="mt-5 text-[clamp(2.75rem,6vw,4.75rem)] text-balance" data-reveal>{{ record.title }}</h1>
       {% if record.summary %}<p class="mt-5 text-xl leading-relaxed text-pretty text-base-content/75" data-reveal>{{ record.summary }}</p>{% endif %}

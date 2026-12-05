@@ -2,7 +2,7 @@
 {%- if pick -%}<label class="pail" data-pail data-height="{{ stem.height }}">{%- else -%}<div class="pail" data-pail data-height="{{ stem.height }}">{%- endif %}
   {% if pick %}<input type="checkbox" name="stems" value="{{ stem.name }}" class="sr-only" aria-label="{{ stem.name }}, ${{ stem.price }} a stem">{% endif %}
   <span class="pail-figure">
-    <span class="pail-stem">{% if stem.image %}<img src="{{ stem.image }}">{% else %}<span class="pail-stem-empty" aria-hidden="true"></span>{% endif %}</span>
+    <span class="pail-stem">{% if stem.image %}<img src="{{ stem.image }}" sizes="(min-width: 1280px) 220px, (min-width: 1024px) 18vw, (min-width: 640px) 26vw, 40vw">{% else %}<span class="pail-stem-empty" aria-hidden="true"></span>{% endif %}</span>
     <span class="pail-can"><span class="pail-body" aria-hidden="true"></span><span class="pail-handle" aria-hidden="true"></span><span class="pail-rim" aria-hidden="true"></span><span class="pail-plate">${{ stem.price }} a stem</span></span>
   </span>
   <span class="pail-text">

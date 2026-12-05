@@ -9,7 +9,7 @@
     {% if featured %}
     <figure class="mt-14 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
       <div class="overflow-hidden rounded-t-box lg:col-span-5" data-torn="bottom" data-tear="2" data-reveal>
-        {% if featured.photo %}<img src="{{ featured.photo }}" class="aspect-[4/5] w-full object-cover">{% else %}<div class="aspect-[4/5] w-full bg-secondary"></div>{% endif %}
+        {% if featured.photo %}<img src="{{ featured.photo }}" sizes="(min-width: 1280px) 480px, (min-width: 1024px) 42vw, 100vw" class="aspect-[4/5] w-full object-cover">{% else %}<div class="aspect-[4/5] w-full bg-secondary"></div>{% endif %}
       </div>
       <div class="lg:col-span-7" data-reveal>
         <span class="quote-mark text-[9rem]" aria-hidden="true">“</span>
@@ -22,7 +22,7 @@
       {% assign shown = 0 %}
       {% for story in data.stories %}{% if story.id != featured.id and shown < 2 %}{% assign shown = shown | plus: 1 %}
       <figure class="flex flex-col gap-6 rounded-box bg-base-200 p-6 sm:flex-row sm:items-start md:p-8" data-reveal>
-        {% if story.photo %}<div class="w-32 shrink-0 overflow-hidden rounded-t-[0.5rem] sm:w-36" data-torn="bottom" data-tear="{{ shown | plus: 1 }}"><img src="{{ story.photo }}" class="aspect-square w-full object-cover"></div>{% endif %}
+        {% if story.photo %}<div class="w-32 shrink-0 overflow-hidden rounded-t-[0.5rem] sm:w-36" data-torn="bottom" data-tear="{{ shown | plus: 1 }}"><img src="{{ story.photo }}" sizes="(min-width: 640px) 144px, 128px" class="aspect-square w-full object-cover"></div>{% endif %}
         <div>
           <span class="quote-mark text-7xl" aria-hidden="true">“</span>
           <blockquote class="text-xl leading-snug font-semibold">{{ story.quote }}</blockquote>

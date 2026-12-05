@@ -14,10 +14,6 @@
 import { animate, inView } from "motion";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const within = (root, selector) =>
-  root === document
-    ? [...document.querySelectorAll(selector)]
-    : [root, ...root.querySelectorAll(selector)].filter((el) => el.matches(selector));
 
 const WEEK = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const OPEN = new Set(["breakfast", "lunch", "coffee"]);
@@ -113,10 +109,10 @@ function fill(slots) {
 
 const cards = new Map();
 
-/** Says which side the card shows, for screen readers. */
+/** Says which side the card shows, for screen readers: the side shown is read, the other hidden. */
 function label(card, back) {
-  const face = card.querySelector(back ? ".door-back .door-big" : ".door-front .door-big");
-  if (face) card.setAttribute("aria-label", face.textContent.trim());
+  card.querySelector(".door-front")?.toggleAttribute("aria-hidden", back);
+  card.querySelector(".door-back")?.toggleAttribute("aria-hidden", !back);
   card.setAttribute("aria-pressed", back ? "true" : "false");
 }
 
@@ -166,8 +162,9 @@ function setUpCard(card, open) {
     state.animation?.stop();
     const inner = card.querySelector("[data-door-card-inner]");
     if (inner) inner.style.transform = "";
+    // As written: the front read, the back hidden.
+    label(card, false);
     card.removeAttribute("aria-pressed");
-    card.setAttribute("aria-label", card.dataset.label || "");
   };
 }
 
@@ -209,9 +206,7 @@ function update() {
   for (const card of document.querySelectorAll("[data-door-card]")) setUpCard(card, OPEN.has(state.now));
 }
 
-export function start(root) {
-  for (const card of within(root, "[data-door-card]"))
-    if (!card.dataset.label) card.dataset.label = card.getAttribute("aria-label") || "";
+export function start() {
   update();
   document.addEventListener("change", onMenuChange);
   clearInterval(timer);

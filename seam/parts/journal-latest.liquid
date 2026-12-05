@@ -11,7 +11,7 @@
       {%- assign latest = data.journal | first %}
       <article class="lg:col-span-7" data-reveal>
         <a href="/journal/{{ latest.id }}" class="group block">
-          {% if latest.cover %}<figure data-pleat class="aspect-[4/3] bg-neutral"><img src="{{ latest.cover }}" class="size-full object-cover" data-print></figure>{% endif %}
+          {% if latest.cover %}<figure data-pleat class="aspect-[4/3] bg-neutral"><img src="{{ latest.cover }}" sizes="(min-width: 1440px) 790px, (min-width: 1024px) 58vw, 100vw" class="size-full object-cover" data-print></figure>{% endif %}
           <p class="type mt-5 text-base-content/70">{{ latest.category }} · {{ latest.date | date: "%B %-d, %Y" }}</p>
           <h3 class="mt-2 text-[clamp(2rem,3.4vw,3rem)] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{{ latest.title }}</h3>
           <p class="body-text mt-3 max-w-xl">{{ latest.summary }}</p>

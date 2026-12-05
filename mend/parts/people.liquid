@@ -13,7 +13,7 @@
       {% for member in data.team %}
       <a href="/team/{{ member.id }}" class="group block">
         {% if member.photo %}
-        <img src="{{ member.photo }}" class="aspect-[4/5] w-full rounded-box object-cover">
+        <img src="{{ member.photo }}" sizes="(min-width: 1280px) 290px, (min-width: 1024px) 25vw, 50vw" class="aspect-[4/5] w-full rounded-box object-cover">
         {% else %}
         {% assign words = member.name | split: " " %}
         <div class="flex aspect-[4/5] w-full items-center justify-center rounded-box bg-secondary text-secondary-content" aria-hidden="true">

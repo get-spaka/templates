@@ -1,5 +1,9 @@
 # Bunting
 
+## 1.0.1
+
+- fix: each row's take button is named by its visible word first.
+
 ## 1.0.0
 
 - feat: the first version: a sign-up sheet for a neighborhood event, drawn as an event page (Q719): the event beside one panel of shifts, things to bring and set-up, each row with a meter, its count and the first names in it.

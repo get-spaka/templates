@@ -7,7 +7,7 @@
     <ul class="mt-14 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
       {% for person in data.party %}
       <li data-reveal>
-        {% if person.photo != blank %}{% render 'diecut', src: person.photo, shape: "arch", class: "aspect-[3/4] w-full" %}{% else %}
+        {% if person.photo != blank %}{% render 'diecut', src: person.photo, shape: "arch", class: "aspect-[3/4] w-full", sizes: "(min-width: 1344px) 300px, (min-width: 1024px) 23vw, (min-width: 640px) 33vw, 50vw" %}{% else %}
         <div class="liner diecut-arch grid aspect-[3/4] w-full place-items-center" aria-hidden="true"><span class="serif relative rounded-full bg-secondary px-4 py-2 text-[clamp(2.25rem,4vw,3.25rem)] leading-none text-secondary-content">{% assign words = person.name | split: " " %}{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span></div>{% endif %}
         <h3 class="serif mt-5 text-[1.5rem] leading-tight">{{ person.name }}</h3>
         <p class="engraved mt-2 text-[0.6875rem] text-base-content/75">{{ person.role }}</p>

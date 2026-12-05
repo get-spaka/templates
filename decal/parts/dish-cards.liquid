@@ -9,7 +9,7 @@
       {%- assign shown = 0 -%}
       {%- for dish in data.menu -%}{%- if dish.image and shown < limit -%}{%- assign shown = shown | plus: 1 %}
       <li>
-        <img src="{{ dish.image }}" class="aspect-square w-full rounded-box object-cover">
+        <img src="{{ dish.image }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" class="aspect-square w-full rounded-box object-cover">
         <div class="mt-4 flex items-baseline justify-between gap-4">
           <h3 class="text-[1.5rem]">{{ dish.name }}</h3>
           <span class="mono whitespace-nowrap">{{ dish.price }}</span>

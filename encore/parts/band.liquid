@@ -2,7 +2,7 @@
   <div class="mx-auto grid max-w-[90rem] gap-12 px-4 py-16 md:px-10 md:py-24 lg:grid-cols-12 lg:gap-14">
     <div class="lg:col-span-7" data-reveal>
       <figure class="overflow-hidden rounded-box" data-bw>
-        <img src="/media/band-on-stage.jpg" class="aspect-[4/3] w-full object-cover">
+        <img src="/media/band-on-stage.jpg" sizes="(min-width: 1440px) 770px, (min-width: 1024px) 54vw, 100vw" class="aspect-[4/3] w-full object-cover">
       </figure>
     </div>
     <div class="lg:col-span-5 lg:pt-4">
@@ -16,7 +16,7 @@
       <ul class="mt-10 border-t border-base-300" aria-label="The band">
         {% for member in data.team %}
         <li class="flex items-center justify-between gap-4 border-b border-base-300 py-3" data-reveal>
-          <span class="flex min-w-0 items-center gap-4">{% if member.photo %}<span class="size-12 shrink-0 overflow-hidden rounded-box" data-bw><img src="{{ member.photo }}" class="size-full object-cover"></span>{% endif %}<span class="display text-[1.75rem] leading-none">{{ member.name }}</span></span>
+          <span class="flex min-w-0 items-center gap-4">{% if member.photo %}<span class="size-12 shrink-0 overflow-hidden rounded-box" data-bw><img src="{{ member.photo }}" sizes="48px" class="size-full object-cover"></span>{% endif %}<span class="display text-[1.75rem] leading-none">{{ member.name }}</span></span>
           <span class="mono text-right text-[0.75rem] text-base-content/70">{{ member.role }}</span>
         </li>
         {% endfor %}

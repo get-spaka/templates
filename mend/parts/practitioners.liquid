@@ -6,7 +6,7 @@
       <article class="grid gap-8 border-b border-base-300 py-12 md:grid-cols-12 md:gap-12 md:py-16" data-reveal>
         <a href="/team/{{ member.id }}" class="block w-[45%] max-w-56 md:col-span-4 md:w-full md:max-w-none lg:col-span-3">
           {% if member.photo %}
-          <img src="{{ member.photo }}" class="aspect-[4/5] w-full max-w-sm rounded-box object-cover">
+          <img src="{{ member.photo }}" sizes="(min-width: 1280px) 270px, (min-width: 1024px) 22vw, (min-width: 768px) 30vw, 224px" class="aspect-[4/5] w-full max-w-sm rounded-box object-cover">
           {% else %}
           {% assign words = member.name | split: " " %}
           <div class="flex aspect-[4/5] w-full max-w-sm items-center justify-center rounded-box bg-secondary text-secondary-content" aria-hidden="true"><span class="font-heading text-5xl md:text-6xl">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>

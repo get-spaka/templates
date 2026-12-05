@@ -24,7 +24,7 @@
 </section>
 <section class="bg-base-100 text-base-content">
   <div class="mx-auto flow-root max-w-[80rem] px-5 pb-20 md:px-8 md:pb-28">
-    {% if record.cover %}<img src="{{ record.cover }}" class="relative -mt-20 aspect-[4/3] w-full rounded-box object-cover object-[50%_60%] md:-mt-32 md:aspect-[21/9]">{% endif %}
+    {% if record.cover %}<img src="{{ record.cover }}" sizes="(min-width: 1280px) 1216px, 100vw" class="relative -mt-20 aspect-[4/3] w-full rounded-box object-cover object-[50%_60%] md:-mt-32 md:aspect-[21/9]">{% endif %}
     <div class="mt-14 grid gap-x-14 gap-y-14 md:mt-20 lg:grid-cols-12">
       <div class="lg:col-span-5" data-reveal>
         <p class="max-w-[32ch] text-[1.375rem] leading-snug font-medium">{{ record.summary }}</p>
@@ -54,7 +54,7 @@
     <h2 class="title-section mt-20 md:mt-28" data-reveal>From past years</h2>
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {% for photo in record.photos %}
-      <img src="{{ photo }}" class="aspect-[4/3] w-full rounded-box object-cover">
+      <img src="{{ photo }}" sizes="(min-width: 1280px) 390px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover">
       {% endfor %}
     </div>
     {% endif %}

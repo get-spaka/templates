@@ -39,7 +39,7 @@
         {%- for step in data.making %}
         <li class="grid items-center gap-8 border-t border-base-300 py-12 md:grid-cols-12 md:gap-10" data-reveal>
           <div class="md:col-span-3">{% render 'pattern-piece', shape: step.pattern, class: "block h-52 w-auto" %}</div>
-          {% if step.image %}<img src="{{ step.image }}" class="aspect-[4/3] w-full object-cover md:col-span-4" data-print>{% endif %}
+          {% if step.image %}<img src="{{ step.image }}" sizes="(min-width: 1440px) 440px, (min-width: 768px) 33vw, 100vw" class="aspect-[4/3] w-full object-cover md:col-span-4" data-print>{% endif %}
           <div class="md:col-span-4 md:col-start-9">
             <p class="type text-base-content/70">{{ step.step }}</p>
             <h3 class="mt-2 text-[2.25rem]">{{ step.title }}</h3>
@@ -63,7 +63,7 @@
         {%- for cloth in data.fabrics %}
         <li data-reveal>
           <div class="bg-base-200 p-4 pb-5">
-            {% if cloth.swatch %}<img src="{{ cloth.swatch }}" class="aspect-square w-full object-cover" data-pinked="all" data-print>{% endif %}
+            {% if cloth.swatch %}<img src="{{ cloth.swatch }}" sizes="(min-width: 1440px) 230px, (min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" class="aspect-square w-full object-cover" data-pinked="all" data-print>{% endif %}
             <p class="type mt-4 font-bold">{{ cloth.name }}</p>
             <p class="type">{{ cloth.origin }}</p>
             <p class="type text-base-content/70">{{ cloth.weight }}</p>
@@ -83,7 +83,7 @@
       <ul class="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
         {%- for person in data.team %}
         <li data-reveal>
-          {% if person.photo %}<img src="{{ person.photo }}" class="aspect-[3/4] w-full object-cover" data-print>
+          {% if person.photo %}<img src="{{ person.photo }}" sizes="(min-width: 1440px) 330px, (min-width: 1024px) 25vw, 50vw" class="aspect-[3/4] w-full object-cover" data-print>
           {% else %}<div class="flex aspect-[4/3] w-full items-center justify-center bg-base-200" aria-hidden="true"><span class="font-heading text-[clamp(3.5rem,8vw,6rem)] leading-none text-primary">{% assign words = person.name | split: " " %}{% for w in words %}{{ w | slice: 0 }}{% endfor %}</span></div>{% endif %}
           <h3 class="mt-4 text-[1.75rem]">{{ person.name }}</h3>
           <p class="type mt-1 text-base-content/70">{{ person.role }}</p>
@@ -95,7 +95,7 @@
   </section>
   <section class="pattern-paper bg-secondary text-secondary-content">
     <div class="mx-auto grid max-w-[90rem] items-center gap-12 px-5 py-20 md:px-8 lg:grid-cols-12 lg:py-28">
-      <img src="/media/mending.jpg" class="aspect-[4/3] w-full object-cover lg:col-span-6" data-print>
+      <img src="/media/mending.jpg" sizes="(min-width: 1440px) 670px, (min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full object-cover lg:col-span-6" data-print>
       <div class="lg:col-span-5 lg:col-start-8" data-reveal>
         <p class="type">Mended for life</p>
         <h2 class="heading mt-3">We mend what we make</h2>

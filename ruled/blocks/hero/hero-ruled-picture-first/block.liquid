@@ -3,7 +3,7 @@
 {%- assign full = false -%}
 {%- if cohort.status == "full" or cohort.places_left == 0 %}{% assign full = true %}{% endif -%}
 <section class="bg-base-100 text-base-content">
-  <img src="/media/desk.jpg" class="aspect-[4/3] w-full object-cover object-[50%_100%] md:aspect-[21/9] md:max-h-[56svh]">
+  <img src="/media/desk.jpg" fetchpriority="high" class="aspect-[4/3] w-full object-cover object-[50%_100%] md:aspect-[21/9] md:max-h-[56svh]">
   <div class="mx-auto max-w-[80rem] px-5 md:px-8">
     <p class="pencil-label pt-3 font-normal">Hollis&rsquo;s desk on North Street, Burlington, in January light</p>
     <p class="pencil-label mt-8 md:mt-9">A live course in the personal essay · {{ cohort.name }}</p>

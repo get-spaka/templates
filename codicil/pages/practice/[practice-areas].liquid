@@ -23,7 +23,7 @@
       </div>
       {% if record.image %}
       <figure class="lg:col-span-5">
-        <div class="border border-base-300 p-2.5"><img src="{{ record.image }}" class="aspect-[4/3] w-full object-cover"></div>
+        <div class="border border-base-300 p-2.5"><img src="{{ record.image }}" sizes="(min-width: 1280px) 470px, (min-width: 1024px) 37vw, 100vw" class="aspect-[4/3] w-full object-cover"></div>
       </figure>
       {% endif %}
     </div>
@@ -33,12 +33,12 @@
 <section class="border-t border-base-300">
   <div class="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:px-8 md:py-20 lg:grid-cols-12 lg:gap-16">
     <div class="lg:col-span-7" data-reveal>
-      <h2 class="sc text-base-content/60">We handle</h2>
+      <h2 class="sc text-base-content/70">We handle</h2>
       <ul class="mt-4 grid gap-x-8 border-t border-base-300 sm:grid-cols-2">
         {% for item in record.handles %}<li class="flex gap-3 border-b border-base-300 py-3 text-[1.0625rem] leading-snug"><span class="mt-[0.55em] size-1.5 shrink-0 bg-accent" aria-hidden="true"></span>{{ item }}</li>{% endfor %}
       </ul>
       {% if record.situations.size > 0 %}
-      <h2 class="sc mt-12 text-base-content/60">When to call us</h2>
+      <h2 class="sc mt-12 text-base-content/70">When to call us</h2>
       <ul class="mt-4 space-y-3">
         {% for line in record.situations %}<li class="font-heading text-[1.375rem] leading-snug italic">“{{ line }}”</li>{% endfor %}
       </ul>
@@ -46,10 +46,10 @@
     </div>
     <aside class="lg:col-span-5" data-reveal>
       <div class="border border-base-300 bg-base-200 p-7 md:p-8">
-        <h2 class="sc text-base-content/60">Who leads it</h2>
+        <h2 class="sc text-base-content/70">Who leads it</h2>
         <div class="mt-5 flex items-start gap-5">
           {% if leader.photo %}
-          <img src="{{ leader.photo }}" class="aspect-[3/4] w-24 shrink-0 object-cover">
+          <img src="{{ leader.photo }}" sizes="96px" class="aspect-[3/4] w-24 shrink-0 object-cover">
           {% else %}
           {% assign words = record.lead | split: " " %}
           <span class="flex aspect-[3/4] w-24 shrink-0 items-center justify-center bg-secondary font-heading text-[2rem] text-secondary-content" aria-hidden="true">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span>
@@ -88,7 +88,7 @@
         <div class="fee-row">
           <span class="text-[1.125rem] leading-snug">{{ fee.name }}</span>
           <span class="leader" aria-hidden="true"></span>
-          <span class="fee font-heading text-[1.375rem]">{% if fee.kind == "from" %}<span class="meta mr-1 text-base-content/60">from</span>{% endif %}{{ fee.fee }}</span>
+          <span class="fee font-heading text-[1.375rem]">{% if fee.kind == "from" %}<span class="meta mr-1 text-base-content/70">from</span>{% endif %}{{ fee.fee }}</span>
         </div>
         {% if fee.note != blank %}<p class="meta mt-1.5 max-w-[56ch] text-[0.875rem] font-normal text-base-content/70">{{ fee.note }}</p>{% endif %}
       </li>
@@ -117,7 +117,7 @@
       <a href="/consultation?area={{ record.id }}" class="btn btn-primary btn-lg h-auto min-h-14 py-3 text-balance">Request a consultation about {{ record.name | downcase }}</a>
     </div>
     <nav aria-label="Other areas" class="mt-12">
-      <h2 class="sc text-base-content/60">Other areas</h2>
+      <h2 class="sc text-base-content/70">Other areas</h2>
       <ul class="mt-4 flex flex-wrap gap-2">
         {% for area in data["practice-areas"] %}{% if area.id != record.id %}
         <li><a href="/practice/{{ area.id }}" class="chip sc text-[0.9375rem] hover:border-primary">{% if area.short != blank %}{{ area.short }}{% else %}{{ area.name }}{% endif %}</a></li>

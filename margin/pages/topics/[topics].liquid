@@ -19,7 +19,7 @@
         <p class="mt-5 text-xl leading-snug text-pretty text-base-content/75 md:text-2xl" data-reveal>{{ record.summary }}</p>
         <div class="mt-5 max-w-xl text-pretty text-base-content/80 [&_p+p]:mt-3" data-text data-reveal>{{ record.text }}</div>
       </div>
-      {% if record.plate %}<div class="aspect-[3/2] rounded-box md:col-span-6" data-develop data-reveal><img src="{{ record.plate }}" class="size-full object-cover"></div>{% endif %}
+      {% if record.plate %}<div class="aspect-[3/2] rounded-box md:col-span-6" data-develop data-reveal><img src="{{ record.plate }}" sizes="(min-width: 1152px) 520px, (min-width: 768px) 50vw, 100vw" class="size-full object-cover"></div>{% endif %}
     </div>
   </div>
 </section>

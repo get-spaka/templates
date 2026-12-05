@@ -17,7 +17,7 @@
       <p class="mono-md mt-5">{{ record.date | date: "%B %Y" }} · {{ record.venue }}</p>
     </div>
     <div class="mx-auto mt-10 max-w-[80rem] px-5 md:px-8">
-      {% if record.cover %}<img src="{{ record.cover }}" class="aspect-[16/9] w-full rounded-box object-cover">{% else %}<div class="aspect-[16/9] w-full rounded-box bg-gradient-to-br from-secondary to-primary/40"></div>{% endif %}
+      {% if record.cover %}<img src="{{ record.cover }}" sizes="(min-width: 1280px) 1216px, 100vw" class="aspect-[16/9] w-full rounded-box object-cover">{% else %}<div class="aspect-[16/9] w-full rounded-box bg-gradient-to-br from-secondary to-primary/40"></div>{% endif %}
     </div>
   </header>
   <div class="bg-base-100 text-base-content">
@@ -39,7 +39,7 @@
   <section class="bg-base-100 text-base-content">
     <div class="mx-auto max-w-[80rem] px-5 pb-20 md:px-8 md:pb-28">
       <div class="columns-1 gap-5 sm:columns-2 [&>*]:mb-5" data-reveal="stagger">
-        {% for photo in record.photos %}<img src="{{ photo }}" class="w-full break-inside-avoid rounded-box object-cover">{% endfor %}
+        {% for photo in record.photos %}<img src="{{ photo }}" sizes="(min-width: 1280px) 600px, (min-width: 640px) 50vw, 100vw" class="w-full break-inside-avoid rounded-box object-cover">{% endfor %}
       </div>
     </div>
   </section>
@@ -55,7 +55,7 @@
       {% assign shown = 0 %}
       {% for other in data.weddings %}{% if other.id != record.id and shown < 2 %}{% assign shown = shown | plus: 1 %}
       <li><a href="/weddings/{{ other.id }}" class="group flex items-center gap-5">
-        {% if other.cover %}<img src="{{ other.cover }}" class="aspect-square w-24 flex-none rounded-box object-cover">{% endif %}
+        {% if other.cover %}<img src="{{ other.cover }}" sizes="96px" class="aspect-square w-24 flex-none rounded-box object-cover">{% endif %}
         <span><span class="block font-heading text-[1.5rem] group-hover:underline">{{ other.title }}</span><span class="mono block">{{ other.venue }} · {{ other.date | date: "%B" }}</span></span>
       </a></li>
       {% endif %}{% endfor %}

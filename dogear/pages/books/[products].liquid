@@ -42,7 +42,7 @@
     <div class="mt-20 grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <div class="flex items-center gap-4">
-          {%- if bookseller.photo %}<img src="{{ bookseller.photo }}" class="size-14 rounded-box object-cover">{% else %}<span class="initials size-14 rounded-box text-[1.5rem]" aria-hidden="true">{% if record.picked_by %}{{ record.picked_by | slice: 0 }}{% else %}H{% endif %}</span>{% endif %}
+          {%- if bookseller.photo %}<img src="{{ bookseller.photo }}" sizes="56px" class="size-14 rounded-box object-cover">{% else %}<span class="initials size-14 rounded-box text-[1.5rem]" aria-hidden="true">{% if record.picked_by %}{{ record.picked_by | slice: 0 }}{% else %}H{% endif %}</span>{% endif %}
           <h2 class="text-[clamp(1.75rem,1.5vw+1.25rem,2.25rem)]">{% if record.picked_by %}{{ record.picked_by }}{% else %}We{% endif %} on this book</h2>
         </div>
         {%- if bookseller %}<p class="mt-4 text-base-content/75"><span class="label">Reads mostly</span> {{ bookseller.reads }}. <a href="/books#{{ bookseller.first_name | downcase }}" class="text-link whitespace-nowrap">See {{ bookseller.first_name }}'s picks</a></p>{% endif %}

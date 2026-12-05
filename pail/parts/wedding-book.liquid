@@ -8,7 +8,7 @@
       {% for wedding in data.weddings %}
       <li class="grid items-center gap-8 md:grid-cols-12 md:gap-10" data-reveal>
         <a href="/weddings/{{ wedding.id }}" class="block overflow-hidden rounded-box md:col-span-6 {% cycle '', 'md:order-2 md:col-start-7' %}">
-          {% if wedding.cover %}<img src="{{ wedding.cover }}" class="aspect-[4/5] w-full object-cover">{% else %}<div class="aspect-[4/5] w-full bg-gradient-to-b from-secondary to-primary/40"></div>{% endif %}
+          {% if wedding.cover %}<img src="{{ wedding.cover }}" sizes="(min-width: 1280px) 590px, (min-width: 768px) 50vw, 100vw" class="aspect-[4/5] w-full object-cover">{% else %}<div class="aspect-[4/5] w-full bg-gradient-to-b from-secondary to-primary/40"></div>{% endif %}
         </a>
         <div class="md:col-span-5 {% cycle 'md:col-start-8', 'md:col-start-1 md:row-start-1' %}">
           <p class="mono text-base-content/75">{{ wedding.venue }} · {{ wedding.date | date: "%B" }} · {{ wedding.service | capitalize }}</p>

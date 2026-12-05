@@ -36,7 +36,7 @@
     <div class="mx-auto max-w-[84rem] px-5 py-20 md:px-8 md:py-24">
       <p class="ui muted">It starts from</p>
       <div class="mt-10 grid items-end gap-10 md:grid-cols-[minmax(0,1fr)_16rem]">
-        <a href="/works/{{ work.id }}" class="block md:justify-self-end">{% if work.image %}<img src="{{ work.image }}" class="block h-auto max-h-[min(70svh,34rem)] w-auto max-w-full">{% endif %}</a>
+        <a href="/works/{{ work.id }}" class="block md:justify-self-end">{% if work.image %}<img src="{{ work.image }}" sizes="(min-width: 768px) {% if work.width and work.height %}{{ work.width | times: 572 | divided_by: work.height | ceil }}{% else %}860{% endif %}px, 100vw" class="block h-auto max-h-[min(70svh,34rem)] w-auto max-w-full">{% endif %}</a>
         {% render 'plaque', work: work, artist: artist, full: true, number: true %}
       </div>
     </div>

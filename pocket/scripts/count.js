@@ -27,6 +27,14 @@ export function start(root) {
       const text = commas ? Number(fixed).toLocaleString("en-US", { minimumFractionDigits: decimals }) : fixed;
       el.textContent = before + text + after;
     };
+    // The figure keeps the width of the number written while it counts, so the line around it
+    // neither narrows nor wraps again.
+    const kept = { display: el.style.display, minWidth: el.style.minWidth, textAlign: el.style.textAlign };
+    if (getComputedStyle(el).display === "inline") {
+      el.style.display = "inline-block";
+      el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+      el.style.textAlign = "end";
+    }
     show(0);
     let animation;
     const stopView = inView(
@@ -45,6 +53,7 @@ export function start(root) {
       stopView();
       animation?.stop();
       el.textContent = written;
+      Object.assign(el.style, kept);
     });
   }
 }

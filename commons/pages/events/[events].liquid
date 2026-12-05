@@ -17,7 +17,7 @@
           <h1 class="page-title mt-5">{{ record.title }}</h1>
           <p class="mt-6 text-xl md:text-2xl">{{ record.summary }}</p>
         </div>
-        {% if record.cover %}<div class="mt-10 overflow-hidden rounded-t-box" data-torn="bottom" data-tear="2" data-reveal><img src="{{ record.cover }}" class="aspect-[3/2] w-full object-cover"></div>{% endif %}
+        {% if record.cover %}<div class="mt-10 overflow-hidden rounded-t-box" data-torn="bottom" data-tear="2" data-reveal><img src="{{ record.cover }}" sizes="(min-width: 1280px) 700px, (min-width: 1024px) 58vw, 100vw" class="aspect-[3/2] w-full object-cover"></div>{% endif %}
         <div class="story-text mt-10" data-reveal>{{ record.body }}</div>
       </div>
       <aside class="lg:col-span-5">

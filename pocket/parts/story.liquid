@@ -15,7 +15,7 @@
       {% for chapter in data["home-chapters"] %}
       <li id="chapter-{{ forloop.index }}" class="scroll-mt-28 lg:grid lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-10">
         <div class="story-text max-w-lg {% assign side = forloop.index | modulo: 2 %}{% if side == 0 %}lg:order-2 lg:justify-self-end{% endif %}" data-chapter>
-          <p class="flex items-baseline gap-4"><span class="numeral text-[clamp(3.25rem,6vw,5.5rem)] text-accent">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>{% if chapter.kicker %}<span class="kicker text-base-content/70">{{ chapter.kicker }}</span>{% endif %}</p>
+          <p class="flex items-baseline gap-4"><span class="numeral numeral-ink text-[clamp(3.25rem,6vw,5.5rem)]">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>{% if chapter.kicker %}<span class="kicker text-base-content/70">{{ chapter.kicker }}</span>{% endif %}</p>
           <h3 class="mt-4 text-[clamp(2rem,3.6vw,3rem)] text-balance">{{ chapter.title }}</h3>
           {% if chapter.text %}<p class="story-body mt-5 text-lg leading-relaxed text-pretty text-base-content/75">{{ chapter.text }}</p>{% endif %}
         </div>

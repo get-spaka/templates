@@ -4,7 +4,7 @@
     <li class="flex {% cycle 'lg:justify-start', 'lg:justify-end' %}">
       <article class="postcard grid w-full max-w-[62rem] sm:grid-cols-[5fr_6fr]" style="--tilt: {% cycle '-1.5deg', '2deg', '-2deg', '1.5deg' %}" data-reveal>
         <div class="p-4 sm:p-5 sm:pr-0">
-          {% render 'diecut', src: chapter.image, shape: chapter.shape, class: "aspect-[4/3] w-full sm:aspect-auto sm:h-full sm:min-h-[20rem]" %}
+          {% render 'diecut', src: chapter.image, shape: chapter.shape, class: "aspect-[4/3] w-full sm:aspect-auto sm:h-full sm:min-h-[20rem]", sizes: "(min-width: 1088px) 600px, (min-width: 640px) 60vw, 100vw" %}
         </div>
         <div class="postcard-back grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-8">
           <div class="sm:border-r sm:border-base-300 sm:pr-6">

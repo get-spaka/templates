@@ -51,15 +51,15 @@
     {% if total > 1 %}
     <div class="strip mt-3 pb-3">
       {% for photo in record.photos %}
-      <img src="{{ photo }}" class="aspect-[4/3] w-full rounded-box object-cover">
+      <img src="{{ photo }}" sizes="(min-width: 600px) 420px, 78vw" class="aspect-[4/3] w-full rounded-box object-cover">
       {% endfor %}
     </div>
     <details class="group mt-2">
       <summary class="more cursor-pointer">See all {{ total }} photos<svg class="size-4 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
       <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {% if record.cover %}<img src="{{ record.cover }}" class="aspect-[4/3] w-full rounded-box object-cover">{% endif %}
+        {% if record.cover %}<img src="{{ record.cover }}" sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover">{% endif %}
         {% for photo in record.photos %}
-        <img src="{{ photo }}" class="aspect-[4/3] w-full rounded-box object-cover">
+        <img src="{{ photo }}" sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover">
         {% endfor %}
       </div>
     </details>
@@ -84,7 +84,7 @@
         {% if record.tour != blank %}<a href="{{ record.tour }}" class="btn btn-outline mt-8 whitespace-nowrap">Take the 3D tour</a>{% endif %}
       </div>
       <div class="rounded-box border border-base-300 bg-base-100 p-4 md:p-6 lg:col-span-8">
-        <img src="{{ record.plan }}" class="max-h-[40rem] w-full object-contain">
+        <img src="{{ record.plan }}" sizes="(min-width: 1280px) 750px, (min-width: 1024px) 67vw, 100vw" class="max-h-[40rem] w-full object-contain">
       </div>
     </div>
   </section>
@@ -108,7 +108,7 @@
       <div class="lg:col-span-4">
         {% if broker %}
         <div class="flex gap-5 lg:flex-col">
-          {% if broker.photo %}<img src="{{ broker.photo }}" class="aspect-[3/4] w-28 rounded-box object-cover lg:w-40">{% else %}{% assign words = broker.name | split: " " %}<div class="flex aspect-[3/4] w-28 shrink-0 items-center justify-center rounded-box bg-base-200 lg:w-40" aria-hidden="true"><span class="font-heading text-[2.5rem] font-light text-base-content/70">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span></div>{% endif %}
+          {% if broker.photo %}<img src="{{ broker.photo }}" sizes="(min-width: 1024px) 160px, 112px" class="aspect-[3/4] w-28 rounded-box object-cover lg:w-40">{% else %}{% assign words = broker.name | split: " " %}<div class="flex aspect-[3/4] w-28 shrink-0 items-center justify-center rounded-box bg-base-200 lg:w-40" aria-hidden="true"><span class="font-heading text-[2.5rem] font-light text-base-content/70">{{ words.first | slice: 0 }}{{ words.last | slice: 0 }}</span></div>{% endif %}
           <div>
             <p class="eyebrow text-base-content/70">Listing broker</p>
             <p class="mt-2 font-heading text-[1.5rem] leading-tight"><a href="/brokers/{{ broker.id }}" class="hover:underline hover:underline-offset-4">{{ broker.name }}</a></p>

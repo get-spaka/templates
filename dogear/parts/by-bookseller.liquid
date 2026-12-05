@@ -9,7 +9,7 @@
       {%- for member in data.team %}
       {%- assign theirs = data.products | where: "picked_by", member.first_name %}
       <li id="{{ member.first_name | downcase }}" class="grid scroll-mt-24 gap-6 border-b border-base-300 py-8 md:grid-cols-[4.5rem_minmax(0,1fr)_auto] md:items-center md:gap-8">
-        {% if member.photo %}<img src="{{ member.photo }}" class="size-[4.5rem] rounded-box object-cover">{% else %}<span class="initials size-[4.5rem] rounded-box text-[1.75rem]" aria-hidden="true">{{ member.first_name | slice: 0 }}</span>{% endif %}
+        {% if member.photo %}<img src="{{ member.photo }}" sizes="72px" class="size-[4.5rem] rounded-box object-cover">{% else %}<span class="initials size-[4.5rem] rounded-box text-[1.75rem]" aria-hidden="true">{{ member.first_name | slice: 0 }}</span>{% endif %}
         <div class="min-w-0">
           <h3 class="text-[1.375rem]">{{ member.name }}</h3>
           <p class="mt-1 text-base-content/80"><span class="label">Reads mostly</span> {{ member.reads }}</p>

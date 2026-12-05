@@ -33,7 +33,7 @@
             {% if mark %}
             <figure class="w-28 rounded-box bg-base-200 p-2 md:w-32" data-transfer data-stencil="{{ mark.outline }}"><img src="{{ mark.image }}" class="aspect-square w-full object-contain" width="400" height="400"></figure>
             {% elsif artist.portrait %}
-            <img src="{{ artist.portrait }}" class="aspect-square w-28 rounded-box object-cover md:w-32" width="400" height="400">
+            <img src="{{ artist.portrait }}" sizes="(min-width: 768px) 128px, 112px" class="aspect-square w-28 rounded-box object-cover md:w-32" width="400" height="400">
             {% endif %}
           </div>
         </a>

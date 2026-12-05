@@ -36,7 +36,7 @@
       {% for program in data.programs %}
       <li id="{{ program.id }}" data-tone="{{ program.tone }}" class="grid scroll-mt-24 gap-8 md:grid-cols-12 md:items-center lg:gap-12">
         <div class="md:col-span-6 {% cycle 'order': '', 'md:order-2' %}" data-reveal>
-          {% if program.image %}<img src="{{ program.image }}" data-grade class="volume-{% cycle 'v': '1', '2', '3', '4', '2' %} aspect-[4/3] w-full object-cover">{% else %}<div class="volume-1 aspect-[4/3] w-full bg-base-200"></div>{% endif %}
+          {% if program.image %}<img src="{{ program.image }}" sizes="(min-width: 1280px) 555px, (min-width: 768px) 45vw, 100vw" data-grade class="volume-{% cycle 'v': '1', '2', '3', '4', '2' %} aspect-[4/3] w-full object-cover">{% else %}<div class="volume-1 aspect-[4/3] w-full bg-base-200"></div>{% endif %}
         </div>
         <div class="md:col-span-6 lg:col-span-5 {% cycle 'start': 'lg:col-start-8', '' %}" data-reveal>
           <span class="hold" data-shape="{% cycle 'shape': '3', '1', '4', '2', '1' %}" style="--hold-size: 2.75rem; --turn: 20" aria-hidden="true"></span>

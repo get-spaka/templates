@@ -16,8 +16,8 @@
       <p class="body-text max-w-md text-lg lg:col-span-4 lg:col-start-9">Two a year, numbered, each photographed on the streets around the studio. What we make keeps being made long after its season.</p>
     </div>
     <div class="mt-16 grid grid-cols-2 gap-2 sm:gap-3">
-      {% if current.cover %}<figure data-pleat class="aspect-[2/3] bg-neutral"><img src="{{ current.cover }}" class="size-full object-cover" data-print></figure>{% endif %}
-      {% if current.cover_2 %}<figure data-pleat class="aspect-[2/3] bg-neutral"><img src="{{ current.cover_2 }}" class="size-full object-cover" data-print></figure>{% endif %}
+      {% if current.cover %}<figure data-pleat class="aspect-[2/3] bg-neutral"><img src="{{ current.cover }}" sizes="(min-width: 1440px) 690px, 50vw" class="size-full object-cover" data-print></figure>{% endif %}
+      {% if current.cover_2 %}<figure data-pleat class="aspect-[2/3] bg-neutral"><img src="{{ current.cover_2 }}" sizes="(min-width: 1440px) 690px, 50vw" class="size-full object-cover" data-print></figure>{% endif %}
     </div>
     <div class="mt-10 grid gap-8 lg:grid-cols-12" data-reveal>
       <div class="lg:col-span-6">
@@ -44,7 +44,7 @@
             <span class="type text-base-content/70">{{ item.number }}</span>
             <span class="font-heading text-[clamp(2rem,4vw,3.25rem)] leading-none group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{{ item.title }}</span>
             <span class="type col-start-2 row-start-2 text-base-content/70 sm:col-start-3 sm:row-start-1">{{ item.season }} · {{ count.size }} looks</span>
-            {% if item.cover %}<img src="{{ item.cover }}" class="col-start-3 row-span-2 row-start-1 aspect-[3/4] w-full object-cover sm:col-start-4 sm:row-span-1" data-print>{% endif %}
+            {% if item.cover %}<img src="{{ item.cover }}" sizes="(min-width: 640px) 96px, 72px" class="col-start-3 row-span-2 row-start-1 aspect-[3/4] w-full object-cover sm:col-start-4 sm:row-span-1" data-print>{% endif %}
           </a>
         </li>
         {%- endfor %}

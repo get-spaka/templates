@@ -8,7 +8,7 @@
     <div class="mt-12 grid gap-px border border-base-300 bg-base-300 md:grid-cols-2" data-reveal="stagger">
       {%- for production in data.productions %}{% if production.in_rep_with != blank %}
       <article class="flex flex-col bg-base-100" data-opens="{{ production.opens }}" data-closes="{{ production.closes }}">
-        {%- if production.cloth %}<img src="{{ production.cloth }}" class="bw aspect-[16/9] w-full object-cover">{% endif %}
+        {%- if production.cloth %}<img src="{{ production.cloth }}" sizes="(min-width: 1344px) 632px, (min-width: 768px) 50vw, 100vw" class="bw aspect-[16/9] w-full object-cover">{% endif %}
         <div class="flex flex-1 flex-col p-6 md:p-8">
           <p class="flex flex-wrap gap-2"><span class="run-tag" data-tag="now">On now</span><span class="run-tag" data-tag="next">Next</span><span class="run-tag" data-tag="later">On sale</span><span class="run-tag" data-tag="closed">Closed</span></p>
           <h3 class="title mt-3 text-[clamp(3rem,4vw+1.5rem,5rem)]">{{ production.title }}</h3>

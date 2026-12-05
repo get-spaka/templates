@@ -14,7 +14,7 @@
       <li class="border-b border-base-300">
         <a href="/treatments/{{ item.id }}" class="group grid items-center gap-5 py-6 sm:grid-cols-[10rem_1fr] md:grid-cols-[13rem_1fr_auto] md:gap-10">
           {% if item.image %}
-          <img src="{{ item.image }}" class="aspect-[4/3] w-full rounded-[calc(var(--radius-box)*0.66)] object-cover">
+          <img src="{{ item.image }}" sizes="(min-width: 768px) 208px, (min-width: 640px) 160px, 100vw" class="aspect-[4/3] w-full rounded-[calc(var(--radius-box)*0.66)] object-cover">
           {% else %}
           <div class="aspect-[4/3] w-full rounded-[calc(var(--radius-box)*0.66)] bg-secondary" aria-hidden="true"></div>
           {% endif %}

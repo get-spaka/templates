@@ -3,10 +3,10 @@
   <div class="mx-auto max-w-[84rem] px-5 py-20 md:px-8 md:py-28">
     <p class="kicker text-primary">What it does all week</p>
     <h2 class="heading-section mt-3 max-w-[24ch]">Four jobs a manager does every week, each in one place.</h2>
-    <div role="tablist" class="job-tabs tabs tabs-box mt-10 w-full">
+    <div class="job-tabs tabs tabs-box mt-10 w-full">
       {%- for job in data.jobs -%}
       <input type="radio" name="covered-jobs" class="tab" aria-label="{{ job.tab }}" {% if forloop.first %}checked{% endif %}>
-      <div role="tabpanel" class="tab-content w-full">
+      <div class="tab-content w-full">
         <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div class="lg:col-span-8" data-panel-piece>{% render 'job-panel', job: job %}</div>
           <div class="lg:col-span-4 lg:pt-2">

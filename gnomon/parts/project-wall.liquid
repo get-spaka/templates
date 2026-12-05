@@ -17,7 +17,8 @@
       <li class="{% if forloop.index <= 2 %}md:col-span-3{% else %}md:col-span-2{% endif %}" data-n="{{ kinds | strip }}">
         <a href="/projects/{{ project.id }}" class="group block">
           {% case project.opening %}{% when "tall" %}{% assign shape = "aspect-[4/5] w-full" %}{% when "wide" %}{% assign shape = "aspect-[4/3] w-full" %}{% else %}{% assign shape = "aspect-square w-full" %}{% endcase %}
-          {% render 'opening', src: project.cover, class: shape %}
+          {% if forloop.index <= 2 %}{% case project.opening %}{% when "tall" %}{% assign sizes = "(min-width: 1440px) 1245px, (min-width: 768px) 94vw, 100vw" %}{% when "wide" %}{% assign sizes = "(min-width: 1440px) 745px, (min-width: 768px) 56vw, 100vw" %}{% else %}{% assign sizes = "(min-width: 1440px) 1000px, (min-width: 768px) 75vw, 100vw" %}{% endcase %}{% else %}{% case project.opening %}{% when "tall" %}{% assign sizes = "(min-width: 1440px) 810px, (min-width: 768px) 62vw, 100vw" %}{% when "wide" %}{% assign sizes = "(min-width: 1440px) 485px, (min-width: 768px) 37vw, 100vw" %}{% else %}{% assign sizes = "(min-width: 1440px) 650px, (min-width: 768px) 50vw, 100vw" %}{% endcase %}{% endif %}
+          {% render 'opening', src: project.cover, class: shape, sizes: sizes %}
           {% render 'plaque', project: project, thesis: true %}
         </a>
       </li>

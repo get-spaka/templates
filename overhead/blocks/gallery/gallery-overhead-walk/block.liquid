@@ -15,7 +15,7 @@
         {%- for item in data.gallery %}
         <li id="block-walk-{{ forloop.index }}" class="walk-slide">
           <figure>
-            {% if item.image %}<img src="{{ item.image }}" class="aspect-[4/3] w-full rounded-box object-cover" draggable="false">{% else %}<div class="aspect-[4/3] w-full rounded-box bg-secondary"></div>{% endif %}
+            {% if item.image %}<img src="{{ item.image }}" sizes="(min-width: 1344px) 500px, (min-width: 1024px) 40vw, (min-width: 640px) 52vw, 86vw" class="aspect-[4/3] w-full rounded-box object-cover" draggable="false">{% else %}<div class="aspect-[4/3] w-full rounded-box bg-secondary"></div>{% endif %}
             <figcaption class="mt-4 leading-snug"><span class="heading block text-[1.375rem] font-medium">{{ item.room }}</span><span class="body-copy mt-1 block">{{ item.caption }}</span></figcaption>
           </figure>
         </li>

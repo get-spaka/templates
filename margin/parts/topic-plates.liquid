@@ -11,7 +11,7 @@
       {% for topic in data.topics %}
       <li data-reveal>
         <a href="/topics/{{ topic.id }}" class="group grid grid-cols-[6.5rem_1fr] items-center gap-5 lg:block">
-          {% if topic.plate %}<span class="block aspect-[4/5] rounded-box" data-ink><img src="{{ topic.plate }}" class="size-full object-cover"></span>{% else %}<span class="block aspect-[4/5] rounded-box bg-base-200" aria-hidden="true"></span>{% endif %}
+          {% if topic.plate %}<span class="block aspect-[4/5] rounded-box" data-ink><img src="{{ topic.plate }}" sizes="(min-width: 1152px) 200px, (min-width: 1024px) 18vw, 104px" class="size-full object-cover"></span>{% else %}<span class="block aspect-[4/5] rounded-box bg-base-200" aria-hidden="true"></span>{% endif %}
           <span class="block lg:mt-4">
             <h3 class="text-xl leading-tight font-medium transition-colors group-hover:text-primary md:text-2xl">{{ topic.title }}</h3>
             <span class="mt-1.5 block text-[0.9375rem] leading-snug text-pretty text-base-content/75">{{ topic.summary }}</span>

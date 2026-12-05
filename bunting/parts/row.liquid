@@ -44,7 +44,7 @@
       {%- elsif opened %}
       <a class="btn whitespace-nowrap" data-variant="ghost" data-size="sm" href="{{ base }}take=none#row-{{ row.id }}" hx-get="{{ base }}take=none" hx-select="#sheet" hx-target="#sheet" hx-swap="outerHTML">Cancel</a>
       {%- else %}
-      <a class="btn whitespace-nowrap" data-variant="outline" data-size="sm" href="{{ base }}take={{ row.id }}#row-{{ row.id }}" hx-get="{{ base }}take={{ row.id }}" hx-select="#sheet" hx-target="#sheet" hx-swap="outerHTML" aria-label="Take a spot: {{ row.label }}{% if row.time != blank %}, {{ row.time }}{% endif %}">Take it</a>
+      <a class="btn whitespace-nowrap" data-variant="outline" data-size="sm" href="{{ base }}take={{ row.id }}#row-{{ row.id }}" hx-get="{{ base }}take={{ row.id }}" hx-select="#sheet" hx-target="#sheet" hx-swap="outerHTML" aria-label="Take it: {{ row.label }}{% if row.time != blank %}, {{ row.time }}{% endif %}">Take it</a>
       {%- endif %}
     </div>
   </div>

@@ -12,7 +12,7 @@
       <li>
         {% render 'string' %}
         <div class="strung-row grid grid-cols-[6.5rem_1fr] gap-x-5 gap-y-3 py-6 sm:grid-cols-[9rem_1fr_auto] sm:items-center md:gap-x-8 lg:grid-cols-[11rem_1fr_12rem_auto]">
-          {% if rental.image %}<img src="{{ rental.image }}" class="aspect-square w-full rounded-box object-cover">{% endif %}
+          {% if rental.image %}<img src="{{ rental.image }}" sizes="(min-width: 1024px) 176px, (min-width: 640px) 144px, 104px" class="aspect-square w-full rounded-box object-cover">{% endif %}
           <div class="min-w-0">
             <h3 class="title-small">{{ rental.name }}</h3>
             <p class="mt-1.5 font-medium">{{ rental.sizes }} · {{ rental.ages }}</p>

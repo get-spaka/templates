@@ -93,7 +93,7 @@
     {%- if record.photos_note != blank %}<p class="body-copy mt-4">{{ record.photos_note }}</p>{% endif %}
     <ul class="bw mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3" data-reveal="stagger">
       {%- for photo in record.photos %}
-      <li class="mb-4 break-inside-avoid"><img src="{{ photo }}" class="w-full"></li>
+      <li class="mb-4 break-inside-avoid"><img src="{{ photo }}" sizes="(min-width: 1344px) 420px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="w-full"></li>
       {%- endfor %}
     </ul>
   </div>

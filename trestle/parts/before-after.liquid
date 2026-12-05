@@ -6,11 +6,11 @@
     <figure data-scribe {% if shown.same_view %}data-same-view{% endif %} data-scribe-label="Move the line to compare the {{ shown.title }} before and after" class="lg:col-span-8">
       <div data-scribe-frame class="grid gap-4 sm:grid-cols-2">
         <figure data-scribe-before>
-          {% if shown.before %}<img data-before src="{{ shown.before }}" class="aspect-[4/3] w-full object-cover">{% else %}<div class="aspect-[4/3] w-full bg-neutral-content/10"></div>{% endif %}
+          {% if shown.before %}<img data-before src="{{ shown.before }}" sizes="{% if shown.same_view %}(min-width: 1280px) 800px, (min-width: 1024px) 67vw, 100vw{% else %}(min-width: 1280px) 390px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw{% endif %}" class="aspect-[4/3] w-full object-cover">{% else %}<div class="aspect-[4/3] w-full bg-neutral-content/10"></div>{% endif %}
           <figcaption class="mono mt-3 text-neutral-content/70">Before</figcaption>
         </figure>
         <figure data-scribe-after>
-          {% if shown.after %}<img src="{{ shown.after }}" class="aspect-[4/3] w-full object-cover">{% else %}<div class="aspect-[4/3] w-full bg-neutral-content/10"></div>{% endif %}
+          {% if shown.after %}<img src="{{ shown.after }}" sizes="{% if shown.same_view %}(min-width: 1280px) 800px, (min-width: 1024px) 67vw, 100vw{% else %}(min-width: 1280px) 390px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw{% endif %}" class="aspect-[4/3] w-full object-cover">{% else %}<div class="aspect-[4/3] w-full bg-neutral-content/10"></div>{% endif %}
           <figcaption class="mono mt-3 text-neutral-content/70">After</figcaption>
         </figure>
       </div>

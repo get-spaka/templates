@@ -49,7 +49,7 @@
             <span class="room-mark" aria-hidden="true"></span>
           </summary>
           <div class="pr-3 pb-6 pl-3">
-            {% if zone.image %}<img src="{{ zone.image }}" class="mb-4 aspect-[3/2] w-full rounded-box object-cover" loading="lazy">{% endif %}
+            {% if zone.image %}<img src="{{ zone.image }}" sizes="(min-width: 1344px) 385px, (min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw" class="mb-4 aspect-[3/2] w-full rounded-box object-cover" loading="lazy">{% endif %}
             <ul class="space-y-1.5">{% for item in zone.includes %}<li class="body-copy leading-snug">{{ item }}</li>{% endfor %}</ul>
             {% if zone.state_note %}<p class="mono mt-3 text-[0.875rem]">{{ zone.state_note }}</p>{% endif %}
           </div>

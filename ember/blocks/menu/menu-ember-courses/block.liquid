@@ -33,7 +33,7 @@
       <div class="md:col-span-5">
         {% if pictured %}
         <figure class="md:sticky md:top-28">
-          <div class="aspect-[4/5] overflow-hidden" data-grade><img src="{{ pictured.image }}" class="size-full object-cover"></div>
+          <div class="aspect-[4/5] overflow-hidden" data-grade><img src="{{ pictured.image }}" sizes="(min-width: 1440px) 540px, (min-width: 768px) 40vw, 100vw" class="size-full object-cover"></div>
           <figcaption class="tag mt-4 text-base-content/70">{{ pictured.name }}</figcaption>
         </figure>
         {% endif %}

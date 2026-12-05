@@ -1,6 +1,6 @@
 {
   "id": "dowel",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "name": "Dowel",
   "description": "Registrations for an event with a waiting list: the session's cover beside its registration panel, the people registered stacked as initials beside the places left, a code and a private link for each, and a waiting list that moves up by itself.",
   "category": "app",

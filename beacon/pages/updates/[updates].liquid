@@ -23,7 +23,7 @@
   </div>
   {% if record.cover %}
   <div class="mx-auto mt-12 max-w-5xl px-5 md:mt-16 md:px-8" data-reveal>
-    <img src="{{ record.cover }}" class="aspect-[16/9] w-full rounded-box border border-base-300 object-cover">
+    <img src="{{ record.cover }}" sizes="(min-width: 1024px) 960px, 100vw" class="aspect-[16/9] w-full rounded-box border border-base-300 object-cover">
   </div>
   {% endif %}
   <div class="beacon-prose mx-auto mt-12 max-w-3xl px-5 text-[1.0625rem] leading-relaxed text-pretty text-base-content/80 md:mt-16 md:px-8" data-reveal>{{ record.body }}</div>

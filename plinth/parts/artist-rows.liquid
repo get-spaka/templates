@@ -6,7 +6,7 @@
     <a href="/artists/{{ artist.id }}" class="group grid gap-x-8 gap-y-3 border-t border-base-300 py-8 {% if portraits %}md:grid-cols-[6rem_minmax(0,1.4fr)_minmax(0,1fr)_auto]{% else %}md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]{% endif %} md:items-center md:py-10">
       {%- if portraits %}
       {%- if artist.portrait %}
-      <img src="{{ artist.portrait }}" class="h-28 w-24 object-cover object-top">
+      <img src="{{ artist.portrait }}" sizes="96px" class="h-28 w-24 object-cover object-top">
       {%- else %}
       <span class="flex h-28 w-24 items-center justify-center bg-base-200 font-heading text-2xl font-medium tracking-[-0.02em]" aria-hidden="true">{{ artist.initials }}</span>
       {%- endif %}

@@ -38,7 +38,7 @@
       <div class="bay" data-hang>
       {%- endif %}
         {%- if work.image %}
-        <img src="{{ work.image }}" class="frame" data-vt style="--vt: work-{{ work.id }}" loading="lazy">
+        <img src="{{ work.image }}" sizes="{% if work.width %}{{ work.width | times: 2.05 | ceil }}{% else %}460{% endif %}px" class="frame" data-vt style="--vt: work-{{ work.id }}" loading="lazy">
         {%- else %}
         <span class="frame frame-blank" data-vt style="--vt: work-{{ work.id }}" aria-hidden="true"></span>
         {%- endif %}
@@ -54,7 +54,7 @@
     <li class="check-row" data-keys="{{ work.room }}">
       <span class="ui lg:font-heading lg:text-3xl lg:leading-none lg:tracking-[-0.04em]">{% if work.number < 10 %}0{% endif %}{{ work.number }}</span>
       <a href="/works/{{ work.id }}" class="check-thumb-link" tabindex="-1" aria-hidden="true">
-        {%- if work.image %}<img src="{{ work.image }}" class="check-thumb" data-vt style="--vt: work-{{ work.id }}" loading="lazy">{% else %}<span class="check-thumb frame-blank block" data-vt style="--vt: work-{{ work.id }}"></span>{% endif -%}
+        {%- if work.image %}<img src="{{ work.image }}" sizes="88px" class="check-thumb" data-vt style="--vt: work-{{ work.id }}" loading="lazy">{% else %}<span class="check-thumb frame-blank block" data-vt style="--vt: work-{{ work.id }}"></span>{% endif -%}
       </a>
       <p class="ui-lg"><span class="font-semibold">{{ artist.name }}</span><span class="block ui muted">{{ artist.country }}, {{ artist.born }}–{{ artist.died }}</span></p>
       <p class="leading-snug"><a href="/works/{{ work.id }}" class="ink-link text-lg"><i>{{ work.title }}</i></a>, {{ work.year }}</p>

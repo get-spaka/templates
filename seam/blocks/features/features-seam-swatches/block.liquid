@@ -11,7 +11,7 @@
       {%- for cloth in data.fabrics %}
       <li data-reveal>
         <div class="bg-base-200 p-4 pb-5">
-          {% if cloth.swatch %}<img src="{{ cloth.swatch }}" class="aspect-square w-full object-cover" data-pinked="all" data-print>{% else %}<div class="aspect-square w-full bg-linear-to-br from-primary/20 to-secondary/40" data-pinked="all"></div>{% endif %}
+          {% if cloth.swatch %}<img src="{{ cloth.swatch }}" sizes="(min-width: 1440px) 230px, (min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" class="aspect-square w-full object-cover" data-pinked="all" data-print>{% else %}<div class="aspect-square w-full bg-linear-to-br from-primary/20 to-secondary/40" data-pinked="all"></div>{% endif %}
           <p class="type mt-4 font-bold">{{ cloth.name }}</p>
           <p class="type">{{ cloth.origin }}</p>
           <p class="type text-base-content/70">{{ cloth.weight }}</p>

@@ -14,8 +14,8 @@
         <article class="piece-card relative">
           <a href="/pieces/{{ piece.id }}" class="block">
             <div class="relative aspect-[3/4] overflow-hidden bg-base-200">
-              {% if piece.image %}<img src="{{ piece.image }}" class="absolute inset-0 size-full object-cover" data-print>{% endif %}
-              {% if piece.detail %}<img src="{{ piece.detail }}" class="piece-detail absolute inset-0 size-full object-cover" data-print aria-hidden="true">{% endif %}
+              {% if piece.image %}<img src="{{ piece.image }}" sizes="(min-width: 1440px) 450px, (min-width: 1024px) 33vw, 50vw" class="absolute inset-0 size-full object-cover" data-print>{% endif %}
+              {% if piece.detail %}<img src="{{ piece.detail }}" sizes="(min-width: 1440px) 450px, (min-width: 1024px) 33vw, 50vw" class="piece-detail absolute inset-0 size-full object-cover" data-print aria-hidden="true">{% endif %}
             </div>
             <span class="tag absolute top-2 right-2 sm:top-4 sm:right-3 md:right-5" style="--tilt: {% if turn == 0 %}3deg{% else %}-4deg{% endif %}">
               <span class="tag-card">

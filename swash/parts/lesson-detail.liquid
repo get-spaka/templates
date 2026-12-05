@@ -1,7 +1,7 @@
 {%- comment -%} A lesson's own page below its title: its picture, what you learn, the facts, the story, and its next times. {%- endcomment -%}
 <section class="bg-base-100 text-base-content">
   <div class="mx-auto grid max-w-[84rem] gap-12 px-5 py-16 md:grid-cols-[1.1fr_1fr] md:px-8 md:py-24">
-    <figure class="relative min-h-[22rem] overflow-hidden rounded-box md:min-h-[32rem]"><img src="{{ lesson.cover }}" class="absolute inset-0 size-full object-cover"></figure>
+    <figure class="relative min-h-[22rem] overflow-hidden rounded-box md:min-h-[32rem]"><img src="{{ lesson.cover }}" sizes="(min-width: 1344px) 645px, (min-width: 768px) 53vw, 100vw" class="absolute inset-0 size-full object-cover"></figure>
     <div>
       <dl class="grid grid-cols-2 gap-5 border-b border-base-300 pb-8">
         <div><dt class="label">How long</dt><dd class="mt-1 text-[1.125rem]">{{ lesson.length }}</dd></div>

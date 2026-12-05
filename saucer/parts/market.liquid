@@ -10,7 +10,7 @@
     <ul class="lg:col-span-7 lg:col-start-6" data-reveal="stagger">
       {% for supplier in data.suppliers %}
       <li class="grid grid-cols-[4rem_1fr] items-center gap-5 border-t border-base-300 py-5 last:border-b sm:grid-cols-[5rem_1fr]">
-        <span class="plate" style="--rim: 7%">{% if supplier.image %}<img src="{{ supplier.image }}" class="object-cover">{% else %}<span class="plate-empty" aria-hidden="true"></span>{% endif %}</span>
+        <span class="plate" style="--rim: 7%">{% if supplier.image %}<img src="{{ supplier.image }}" sizes="(min-width: 640px) 80px, 64px" class="object-cover">{% else %}<span class="plate-empty" aria-hidden="true"></span>{% endif %}</span>
         <div>
           <p class="dish-name"><span>{{ supplier.what }}</span> · <span>{{ supplier.name }}</span></p>
           <p class="typed mt-1 text-base-content/75"><span>{{ supplier.where }}</span>{% if supplier.distance != blank %} · <span>{{ supplier.distance }}</span>{% endif %}</p>

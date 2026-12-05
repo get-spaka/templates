@@ -21,7 +21,7 @@
     {% for member in data.team %}
     <li class="grid gap-6 border-t border-base-300 py-10 sm:grid-cols-[10rem_1fr] md:grid-cols-[12rem_1fr_16rem] md:gap-10">
       <a href="/brokers/{{ member.id }}" class="block w-32 sm:w-auto">
-        {% if member.photo %}<img src="{{ member.photo }}" class="aspect-[3/4] w-full rounded-box object-cover">{% else %}{% assign words = member.name | split: " " %}<div class="flex aspect-[3/4] w-full items-center justify-center rounded-box bg-base-200" aria-hidden="true"><span class="font-heading text-[3rem] font-light text-base-content/70">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>{% endif %}
+        {% if member.photo %}<img src="{{ member.photo }}" sizes="(min-width: 768px) 192px, (min-width: 640px) 160px, 128px" class="aspect-[3/4] w-full rounded-box object-cover">{% else %}{% assign words = member.name | split: " " %}<div class="flex aspect-[3/4] w-full items-center justify-center rounded-box bg-base-200" aria-hidden="true"><span class="font-heading text-[3rem] font-light text-base-content/70">{{ words.first | slice: 0 }}{% if words.size > 1 %}{{ words.last | slice: 0 }}{% endif %}</span></div>{% endif %}
       </a>
       <div>
         <h2 class="text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-tight"><a href="/brokers/{{ member.id }}" class="hover:underline hover:underline-offset-4">{{ member.name }}</a></h2>
@@ -40,7 +40,7 @@
 </section>
 <section id="office" class="bg-base-200 text-base-content">
   <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:gap-16">
-    <div class="lg:col-span-6" data-reveal><img src="/media/office.jpg" class="aspect-[4/3] w-full rounded-box object-cover"></div>
+    <div class="lg:col-span-6" data-reveal><img src="/media/office.jpg" sizes="(min-width: 1280px) 580px, (min-width: 1024px) 50vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover"></div>
     <div class="lg:col-span-6" data-reveal>
       <p class="eyebrow text-base-content/70">The office</p>
       <h2 class="mt-4 text-[clamp(1.875rem,2.5vw+1rem,3.25rem)] leading-[1.06] tracking-[-0.015em] text-balance">A brick storefront on Tidewater Lane</h2>

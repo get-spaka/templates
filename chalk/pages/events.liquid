@@ -31,7 +31,7 @@
     </div>
     <a href="/events/{{ next.id }}" class="group mt-8 grid gap-8 rounded-box bg-base-100 p-5 sm:p-6 md:grid-cols-12 md:items-center lg:gap-10 lg:p-8" data-reveal>
       <div class="md:col-span-6">
-        {% if next.cover %}<img src="{{ next.cover }}" data-grade class="volume-1 aspect-[4/3] w-full object-cover">{% else %}<div class="volume-1 aspect-[4/3] w-full bg-base-200"></div>{% endif %}
+        {% if next.cover %}<img src="{{ next.cover }}" sizes="(min-width: 1280px) 525px, (min-width: 768px) 41vw, 100vw" data-grade class="volume-1 aspect-[4/3] w-full object-cover">{% else %}<div class="volume-1 aspect-[4/3] w-full bg-base-200"></div>{% endif %}
       </div>
       <div class="md:col-span-6">
         <div class="flex items-center gap-5">
@@ -62,7 +62,7 @@
       {% case event.kind %}{% when "comp" %}{% assign tone = "error" %}{% when "trip" %}{% assign tone = "success" %}{% when "night" %}{% assign tone = "primary" %}{% when "film" %}{% assign tone = "info" %}{% else %}{% assign tone = "warning" %}{% endcase %}
       <li data-reveal>
         <a href="/events/{{ event.id }}" class="group flex h-full flex-col rounded-box border-2 border-base-300 bg-base-100 p-5">
-          {% if event.cover %}<img src="{{ event.cover }}" data-grade class="volume-{% cycle '2', '4', '3' %} aspect-[4/3] w-full object-cover">{% else %}<div class="volume-2 aspect-[4/3] w-full bg-base-200"></div>{% endif %}
+          {% if event.cover %}<img src="{{ event.cover }}" sizes="(min-width: 1280px) 325px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" data-grade class="volume-{% cycle '2', '4', '3' %} aspect-[4/3] w-full object-cover">{% else %}<div class="volume-2 aspect-[4/3] w-full bg-base-200"></div>{% endif %}
           <div class="mt-6 flex items-center gap-4">
             <span class="hold" data-tone="{{ tone }}" data-shape="{% cycle 'shape': '1', '2', '4' %}" style="--hold-size: 3.5rem; --turn: 15"><span class="numeral text-xl">{{ event.date | date: "%-d" }}</span></span>
             <p class="mono text-base-content/75">{{ event.date | date: "%a %b %-d" }}<br>{{ event.time }}</p>

@@ -12,7 +12,7 @@
       {% for item in data.evening %}
       <li class="grid gap-6" data-evening-moment>
         <p class="evening-own-time display text-7xl leading-none text-primary md:text-4xl" data-evening-time>{{ item.time }}</p>
-        {% if item.image %}<div class="aspect-[4/3] overflow-hidden" data-drift data-grade><img src="{{ item.image }}" class="size-full object-cover"></div>{% endif %}
+        {% if item.image %}<div class="aspect-[4/3] overflow-hidden" data-drift data-grade><img src="{{ item.image }}" sizes="(min-width: 1440px) 700px, (min-width: 768px) 54vw, 100vw" class="size-full object-cover"></div>{% endif %}
         <div class="max-w-lg">
           <h3 class="text-3xl md:text-4xl">{{ item.title }}</h3>
           <p class="prose-ember mt-4">{{ item.text }}</p>

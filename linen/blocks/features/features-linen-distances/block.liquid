@@ -19,7 +19,7 @@
           {% if place.line != blank %}<p class="mt-2 max-w-xl text-base-content/80">{{ place.line }}</p>{% endif %}
         </div>
         <div class="aspect-[4/3] overflow-hidden rounded-box bg-base-200" data-sun>
-          {% if place.photo %}<img src="{{ place.photo }}" class="size-full object-cover">{% endif %}
+          {% if place.photo %}<img src="{{ place.photo }}" sizes="(min-width: 768px) 176px, (min-width: 640px) 144px, 96px" class="size-full object-cover">{% endif %}
         </div>
       </li>
       {% endfor %}

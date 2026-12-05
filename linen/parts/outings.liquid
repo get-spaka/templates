@@ -11,7 +11,7 @@
       {% for outing in data.outings %}
       <li data-settle>
         <div class="aspect-[4/3] overflow-hidden rounded-box bg-base-300 sm:aspect-[3/4]" data-sun>
-          {% if outing.photo %}<img src="{{ outing.photo }}" class="size-full object-cover">{% endif %}
+          {% if outing.photo %}<img src="{{ outing.photo }}" sizes="(min-width: 1440px) 330px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" class="size-full object-cover">{% endif %}
         </div>
         <h3 class="mt-5 text-2xl text-balance">{{ outing.name }}</h3>
         {% if outing.line != blank %}<p class="mt-2 text-base-content/80">{{ outing.line }}</p>{% endif %}

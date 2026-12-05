@@ -6,7 +6,7 @@
       <p class="body-copy mt-7 max-w-[54ch] text-[1.1875rem]">{{ intro }}</p>
     </div>
     {%- if image %}
-    <div class="lg:col-span-5"><img src="{{ image }}" class="aspect-[4/3] w-full rounded-box object-cover"></div>
+    <div class="lg:col-span-5"><img src="{{ image }}" sizes="(min-width: 1440px) 550px, (min-width: 1024px) 38vw, 100vw" class="aspect-[4/3] w-full rounded-box object-cover"></div>
     {%- endif %}
   </div>
 </section>

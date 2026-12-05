@@ -9,7 +9,7 @@
       {% for member in data.team %}
       <article data-settle>
         {% if member.photo %}
-        <img src="{{ member.photo }}" class="aspect-[4/5] w-full rounded-t-[999px] rounded-b-box object-cover" data-sun>
+        <img src="{{ member.photo }}" sizes="(min-width: 1152px) 250px, (min-width: 1024px) 25vw, 50vw" class="aspect-[4/5] w-full rounded-t-[999px] rounded-b-box object-cover" data-sun>
         {% else %}
         {% assign words = member.name | split: " " %}
         <div class="dyed flex aspect-[4/5] w-full items-center justify-center rounded-t-[999px] rounded-b-box outline outline-1 outline-offset-[-0.6rem] outline-dashed outline-current/40" data-tint="{{ member.tint | default: 'primary' }}">
