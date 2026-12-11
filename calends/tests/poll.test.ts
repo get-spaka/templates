@@ -264,15 +264,22 @@ describe("what a visitor types", () => {
     expect(sent.status).toBe(200);
     const token = /\/answer\?t=([\w-]+)/.exec(sent.text)?.[1];
     expect(token).toBeTruthy();
-    for (const html of [
-      sent.text,
-      (await site.page("/?date=2027-01-14")).text,
-      (await site.page(`/answer?t=${token}`)).text,
-    ]) {
+    const scripted = await site.as("scripted").send("answer", {
+      poll: "january-meeting",
+      name: "Script",
+      url: "javascript:alert(1)//",
+      ...Object.fromEntries(DATES.map((d) => [field(d), "yes"])),
+    });
+    expect(scripted.status).toBe(200);
+    const panel = await site.page("/?date=2027-01-14");
+    const mine = await site.page(`/answer?t=${token}`);
+    expect([panel.status, mine.status]).toEqual([200, 200]);
+    for (const html of [sent.text, scripted.text, panel.text, mine.text]) {
       expect(html).not.toContain("<img src=x");
       expect(html).not.toContain("<b>Thursdays</b>");
       expect(html).not.toContain('a"b@');
       expect(html).not.toContain("elsewhere.example");
+      expect(html).not.toContain("javascript:");
     }
     expect((await site.page("/?date=2027-01-14")).text).toContain("&lt;b&gt;Thursdays&lt;/b&gt;");
   });
