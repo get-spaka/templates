@@ -221,13 +221,16 @@ describe("what a visitor types", () => {
     });
     expect(sent.status).toBe(200);
     expect(sent.text).not.toContain("<img src=x");
+    expect(sent.text).toContain("&lt;img src=x onerror=alert(1)&gt;");
   });
 
   test("the words searched show as text in the finder and the results", async () => {
     const q = encodeURIComponent('zzz"><img src=x onerror=alert(1)>');
     for (const address of [`/?q=${q}`, `/fragments/directory?q=${q}`]) {
       const got = await site.page(address);
+      expect(got.status).toBe(200);
       expect(got.text).not.toContain("<img src=x");
+      expect(got.text).toContain("&lt;img src=x onerror=alert(1)&gt;");
     }
   });
 });

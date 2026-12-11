@@ -391,5 +391,7 @@ export async function writeMarks(sql: SqlApi, answer: number, marks: Record<stri
 
 /** The page an answer was sent from, when it is one of this site's: its links lead back there. */
 export function ownPage(url: string): string | undefined {
-  return /^\/(?![/\\])/.test(url) ? url : undefined;
+  // No space or control character either: a browser drops some, which could make "/\t/x" another site's.
+  const plain = [...url].every((c) => c.charCodeAt(0) > 32 && c.charCodeAt(0) !== 127);
+  return plain && /^\/(?![/\\])/.test(url) ? url : undefined;
 }
