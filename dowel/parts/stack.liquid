@@ -14,7 +14,7 @@
     <div class="avatar-group -space-x-1" aria-hidden="true">
       {%- for face in stack.faces %}
       {%- if face.you %}{% assign tint = "bg-primary text-primary-foreground" %}{% elsif forloop.first %}{% assign tint = "bg-primary/15 text-primary" %}{% else %}{% assign tint = "bg-border text-foreground" %}{% endif %}
-      <span class="avatar ring-2 ring-card"><span class="text-[0.6875rem] font-semibold tracking-tight {{ tint }}">{{ face.initials }}</span></span>
+      <span class="avatar ring-2 ring-card"><span class="text-[0.6875rem] font-semibold tracking-tight {{ tint }}">{{ face.initials | escape }}</span></span>
       {%- endfor %}
       {%- if stack.more > 0 %}<span data-count class="bg-border text-[0.6875rem] font-semibold tracking-tight text-foreground tabular-nums ring-2 ring-card">+{{ stack.more }}</span>{% endif %}
     </div>

@@ -60,7 +60,8 @@ export async function action(fields: Record<string, string | string[]>, context:
   }
   const origin = context.request ? new URL(context.request.url).origin : undefined;
   const link = await linkFor(context.sql, email, origin, now);
-  const after = await snapshot(context, now, { id: added.id, name });
+  // The sheet shows the other names as the records give them, escaped for the page: this one too.
+  const after = await snapshot(context, now, { id: added.id, name: escapeText(name) });
   const fresh = after.rows.find((r) => r.id === row.id) ?? row;
   const url = address(origin, link.token);
   const person = { name, email, note };
@@ -77,4 +78,9 @@ export async function action(fields: Record<string, string | string[]>, context:
     link: link.fresh ? url : "",
     mailed,
   };
+}
+
+/** Text written into the page as text: "<b>" shows as "<b>". */
+function escapeText(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }

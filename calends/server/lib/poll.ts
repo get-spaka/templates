@@ -388,3 +388,8 @@ export async function writeMarks(sql: SqlApi, answer: number, marks: Record<stri
     ...entries.flatMap(([option, value]) => [answer, option, value]),
   );
 }
+
+/** The page an answer was sent from, when it is one of this site's: its links lead back there. */
+export function ownPage(url: string): string | undefined {
+  return /^\/(?![/\\])/.test(url) ? url : undefined;
+}

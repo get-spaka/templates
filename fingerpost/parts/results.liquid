@@ -1,4 +1,4 @@
-<div id="results" data-reorder data-address="{{ search.address }}" data-q="{{ search.q }}" data-field="q">
+<div id="results" data-reorder data-address="{{ search.address }}" data-q="{{ search.q | escape }}" data-field="q">
   {%- if search %}
   {%- if search.count > 0 %}
   {% for stand in search.stands %}{% render 'stand-row', stand: stand %}{% endfor %}
@@ -8,7 +8,7 @@
       <figure class="grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></figure>
       <h2 class="text-[0.9375rem] font-semibold">No stand matches all of that.</h2>
       {%- if search.near %}
-      <p class="text-sm text-muted-foreground">{{ search.near.count }} {% if search.near.count == 1 %}stand does{% else %}stands do{% endif %} without {% case search.near.group %}{% when "when" %}“{% if search.near.value == "now" %}Open now{% else %}This weekend{% endif %}”{% when "snap" %}“Takes SNAP/EBT”{% else %}“{{ search.near.label }}”{% endcase %}.</p>
+      <p class="text-sm text-muted-foreground">{{ search.near.count }} {% if search.near.count == 1 %}stand does{% else %}stands do{% endif %} without {% case search.near.group %}{% when "when" %}“{% if search.near.value == "now" %}Open now{% else %}This weekend{% endif %}”{% when "snap" %}“Takes SNAP/EBT”{% when "q" %}“{{ search.near.label | escape }}”{% else %}“{{ search.near.label }}”{% endcase %}.</p>
       {%- endif %}
     </header>
     <section>

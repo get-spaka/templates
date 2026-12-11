@@ -248,3 +248,31 @@ describe("the limit", () => {
     expect((await answer("Nell", ["yes", "no", "no", "no", "no"])).status).toBe(200);
   });
 });
+
+describe("what a visitor types", () => {
+  test("shows as text, on the answer and to every later visitor", async () => {
+    await site.clock(OPEN);
+    const marked = "<img src=x onerror=alert(1)>";
+    const sent = await site.as("marked").send("answer", {
+      poll: "january-meeting",
+      name: marked,
+      note: "<b>Thursdays</b>",
+      email: 'a"b@example.com',
+      url: "javascript:alert(1)//",
+      ...Object.fromEntries(DATES.map((d) => [field(d), "yes"])),
+    });
+    expect(sent.status).toBe(200);
+    const token = /\/answer\?t=([\w-]+)/.exec(sent.text)?.[1];
+    for (const html of [
+      sent.text,
+      (await site.page("/?date=2027-01-14")).text,
+      (await site.page(`/answer?t=${token}`)).text,
+    ]) {
+      expect(html).not.toContain("<img src=x");
+      expect(html).not.toContain("<b>Thursdays</b>");
+      expect(html).not.toContain('a"b@');
+      expect(html).not.toContain("javascript:");
+    }
+    expect((await site.page("/?date=2027-01-14")).text).toContain("&lt;b&gt;Thursdays&lt;/b&gt;");
+  });
+});

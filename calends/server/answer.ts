@@ -6,7 +6,7 @@
 // with the month and the panel as they are now.
 
 import * as mail from "./lib/mail.ts";
-import { answersOf, closesAt, linkOf, readAll, readFields, viewOf, writeMarks } from "./lib/poll.ts";
+import { answersOf, closesAt, linkOf, ownPage, readAll, readFields, viewOf, writeMarks } from "./lib/poll.ts";
 import { type Context, one } from "./lib/types.ts";
 
 export const answer = "answered";
@@ -47,7 +47,7 @@ export async function action(fields: Record<string, string | string[]>, context:
   const view = viewOf(club, poll, await answersOf(context.sql, poll.id), now, {
     selected: one(fields.date),
     others: polls,
-    url: one(fields.url) || undefined,
+    url: ownPage(one(fields.url)),
   });
   return { name: read.name, link, token, emailed, email: read.email, changed: false, poll: view };
 }
