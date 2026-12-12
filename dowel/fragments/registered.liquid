@@ -8,7 +8,7 @@
   <header class="grid gap-2 px-5">
     {%- if answer.status == "registered" %}
     <span class="badge w-fit whitespace-nowrap" data-variant="outline"><span class="size-1.5 rounded-full bg-success" aria-hidden="true"></span>Registered</span>
-    <h2 id="registered-title" class="text-lg font-semibold tracking-tight">You're in, {{ answer.first_name }}.</h2>
+    <h2 id="registered-title" class="text-lg font-semibold tracking-tight">You're in, {{ answer.first_name | escape }}.</h2>
     <p>{{ answer.kind.label }}, {{ answer.session.date_label }}, {{ answer.session.hours }}.</p>
     {%- else %}
     <span class="badge w-fit whitespace-nowrap" data-variant="outline"><span class="size-1.5 rounded-full bg-warning" aria-hidden="true"></span>Waiting list</span>

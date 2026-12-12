@@ -2,7 +2,7 @@
 <div class="empty gap-4 px-6 py-12" role="status">
   <header class="gap-2">
     <figure class="grid size-10 place-items-center rounded-full bg-success/15 text-foreground"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></figure>
-    <h2 class="text-lg font-semibold tracking-tight">{% if answer.correction %}Thanks for the correction.{% else %}Thanks. {{ answer.name }} is on its way.{% endif %}</h2>
+    <h2 class="text-lg font-semibold tracking-tight">{% if answer.correction %}Thanks for the correction.{% else %}Thanks. {{ answer.name | escape }} is on its way.{% endif %}</h2>
     <p class="text-sm text-muted-foreground">{% if answer.correction %}{{ answer.keeper }} reads it and changes {{ answer.corrected }}'s listing, usually within a week.{% else %}{{ answer.keeper }} checks every listing before it shows, usually within a week.{% endif %}{% if answer.emailed %} A copy is in your inbox.{% endif %}</p>
   </header>
   <section class="flex-row flex-wrap justify-center gap-2">

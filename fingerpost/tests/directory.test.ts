@@ -201,3 +201,36 @@ describe("the directory", () => {
     expect(mails[2]).toMatchObject({ text: expect.stringContaining("They sell duck eggs now, on Saturdays.") });
   });
 });
+
+describe("what a visitor types", () => {
+  test("a stand's name proposed shows as text in the thanks", async () => {
+    const sent = await site.as("marked").send("propose", {
+      name: "<img src=x onerror=alert(1)>",
+      town: "Hollis",
+      what: ["fruit"],
+      how: ["farm stand"],
+      days: ["Saturday"],
+      opens: "8:00",
+      closes: "12:00",
+      season_from: "July",
+      season_to: "August",
+      pay: ["cash"],
+      address: "1 Road, Hollis",
+      proposer: "Marked",
+      email: "marked@example.com",
+    });
+    expect(sent.status).toBe(200);
+    expect(sent.text).not.toContain("<img src=x");
+    expect(sent.text).toContain("&lt;img src=x onerror=alert(1)&gt;");
+  });
+
+  test("the words searched show as text in the finder and the results", async () => {
+    const q = encodeURIComponent('zzz"><img src=x onerror=alert(1)>');
+    for (const address of [`/?q=${q}`, `/fragments/directory?q=${q}`]) {
+      const got = await site.page(address);
+      expect(got.status).toBe(200);
+      expect(got.text).not.toContain("<img src=x");
+      expect(got.text).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    }
+  });
+});

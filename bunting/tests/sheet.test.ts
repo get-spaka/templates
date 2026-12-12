@@ -258,3 +258,20 @@ describe("after the party", () => {
     expect(sent.text).toMatch(/The party(&#39;|')s over: the sheet is closed\./);
   });
 });
+
+describe("what a neighbor types", () => {
+  beforeAll(async () => {
+    await site.clock(A_WEEK_BEFORE);
+  });
+
+  test("shows as text on the row they took", async () => {
+    const sent = await site.as("marked").send("take", {
+      need: "clean-up",
+      name: "<img/src=x/onerror=alert(1)> Doe",
+      email: "marked@example.com",
+    });
+    expect(sent.status).toBe(200);
+    expect(sent.text).not.toContain("<img/src=x");
+    expect(sent.text).toContain("&lt;img/src=x/onerror=alert(1)&gt;");
+  });
+});

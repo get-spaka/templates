@@ -3,7 +3,7 @@
 // one statement and its name, note and e-mail with them. Refused once the
 // poll is closed or its date chosen. Its answer is fragments/answered.liquid.
 
-import { answersOf, byToken, closesAt, linkOf, readAll, readFields, viewOf, writeMarks } from "./lib/poll.ts";
+import { answersOf, byToken, closesAt, linkOf, ownPage, readAll, readFields, viewOf, writeMarks } from "./lib/poll.ts";
 import { type Context, one } from "./lib/types.ts";
 
 export const answer = "answered";
@@ -35,7 +35,7 @@ export async function action(fields: Record<string, string | string[]>, context:
   const view = viewOf(club, poll, await answersOf(context.sql, poll.id), now, {
     selected: one(fields.date),
     others: polls,
-    url: one(fields.url) || undefined,
+    url: ownPage(one(fields.url)),
   });
   return {
     name: read.name,

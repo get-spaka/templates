@@ -31,7 +31,7 @@
   {%- if poll.notes.size > 0 %}
   <ul class="grid gap-2 border-t border-border pt-4" aria-label="Notes">
     {%- for n in poll.notes %}
-    <li class="text-[0.8125rem] leading-relaxed"><span class="font-medium">{{ n.name }}:</span> <span class="text-muted-foreground">{{ n.note }}</span></li>
+    <li class="text-[0.8125rem] leading-relaxed"><span class="font-medium">{{ n.name | escape }}:</span> <span class="text-muted-foreground">{{ n.note | escape }}</span></li>
     {%- endfor %}
   </ul>
   {%- endif %}

@@ -289,3 +289,22 @@ describe("registering for January 9", () => {
     });
   });
 });
+
+describe("what a visitor types", () => {
+  beforeAll(async () => {
+    await site.clock(TUESDAY);
+  });
+
+  test("shows as text in the registration's answer", async () => {
+    const sent = await site.as("marked").send("register", {
+      session: "january-9",
+      kind: "bringing",
+      name: "<img/src=x/onerror=alert(1)> Doe",
+      email: "marked@example.com",
+      "answer-bringing": "A lamp.",
+    });
+    expect(sent.status).toBe(200);
+    expect(sent.text).not.toContain("<img/src=x");
+    expect(sent.text).toContain("&lt;img/src=x/onerror=alert(1)&gt;");
+  });
+});

@@ -248,3 +248,39 @@ describe("the limit", () => {
     expect((await answer("Nell", ["yes", "no", "no", "no", "no"])).status).toBe(200);
   });
 });
+
+describe("what a visitor types", () => {
+  test("shows as text, on the answer and to every later visitor", async () => {
+    await site.clock(OPEN);
+    const marked = "<img src=x onerror=alert(1)>";
+    const sent = await site.as("marked").send("answer", {
+      poll: "january-meeting",
+      name: marked,
+      note: "<b>Thursdays</b>",
+      email: 'a"b@example.com',
+      url: "/\t/elsewhere.example",
+      ...Object.fromEntries(DATES.map((d) => [field(d), "yes"])),
+    });
+    expect(sent.status).toBe(200);
+    const token = /\/answer\?t=([\w-]+)/.exec(sent.text)?.[1];
+    expect(token).toBeTruthy();
+    const scripted = await site.as("scripted").send("answer", {
+      poll: "january-meeting",
+      name: "Script",
+      url: "javascript:alert(1)//",
+      ...Object.fromEntries(DATES.map((d) => [field(d), "yes"])),
+    });
+    expect(scripted.status).toBe(200);
+    const panel = await site.page("/?date=2027-01-14");
+    const mine = await site.page(`/answer?t=${token}`);
+    expect([panel.status, mine.status]).toEqual([200, 200]);
+    for (const html of [sent.text, scripted.text, panel.text, mine.text]) {
+      expect(html).not.toContain("<img src=x");
+      expect(html).not.toContain("<b>Thursdays</b>");
+      expect(html).not.toContain('a"b@');
+      expect(html).not.toContain("elsewhere.example");
+      expect(html).not.toContain("javascript:");
+    }
+    expect((await site.page("/?date=2027-01-14")).text).toContain("&lt;b&gt;Thursdays&lt;/b&gt;");
+  });
+});

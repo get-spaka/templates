@@ -22,7 +22,7 @@
     <span aria-hidden="true"></span>
     {%- elsif c.proposed %}
     {%- assign d = c.d %}
-    {%- capture u %}{{ here }}{{ sep }}date={{ d.date }}{% endcapture %}
+    {%- capture u %}{{ here | escape }}{{ sep }}date={{ d.date }}{% endcapture %}
     <a class="relative flex h-12 flex-col justify-between rounded-md border p-1 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-16 sm:p-1.5" href="{{ u }}#row-{{ d.date }}" hx-get="{{ u }}" hx-select="#date-top" hx-target="#date-top" hx-swap="outerHTML" hx-push-url="{{ u }}" data-date="{{ d.date }}" data-step="{% if poll.chosen %}{% if d.chosen %}3{% else %}none{% endif %}{% else %}{{ d.step }}{% endif %}" data-can="{{ d.can }}" data-total="{{ d.total }}"{% if d.chosen %} data-chosen{% endif %}{% if d.lead or d.level %} data-lead{% endif %}{% if d.selected %} aria-current="date"{% endif %} aria-label="{{ d.aria }}">
       <span class="text-xs font-semibold sm:text-[0.8125rem]">{{ c.n }}</span>
       {%- if d.total > 0 %}

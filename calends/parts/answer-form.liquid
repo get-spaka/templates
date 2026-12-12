@@ -18,7 +18,7 @@
 <div id="answer" class="grid gap-5">
 {%- endif %}
   <div class="grid gap-2 px-5">
-    <h2 class="text-[15px] font-semibold">{% if mine %}Your answer, {{ mine.name }}{% else %}Your answer{% endif %}</h2>
+    <h2 class="text-[15px] font-semibold">{% if mine %}Your answer, {{ mine.name | escape }}{% else %}Your answer{% endif %}</h2>
     {%- unless editable %}
     <p class="text-[0.8125rem] text-muted-foreground">{% if poll.chosen %}The date is chosen, so answers are closed.{% else %}Answers closed on {{ poll.closes_label }}.{% endif %}</p>
     {%- endunless %}
@@ -64,15 +64,15 @@
   <div class="grid gap-4 border-t border-border px-5 pt-5">
     <div class="field">
       <label for="answer-name">First name</label>
-      <input id="answer-name" name="name" type="text" autocomplete="given-name" maxlength="60" value="{{ mine.name }}" required>
+      <input id="answer-name" name="name" type="text" autocomplete="given-name" maxlength="60" value="{{ mine.name | escape }}" required>
     </div>
     <div class="field">
       <label for="answer-note">Note <span class="font-normal text-muted-foreground">· optional</span></label>
-      <input id="answer-note" name="note" type="text" maxlength="200" value="{{ mine.note }}" placeholder="Can do the 14th if I leave work early">
+      <input id="answer-note" name="note" type="text" maxlength="200" value="{{ mine.note | escape }}" placeholder="Can do the 14th if I leave work early">
     </div>
     <div class="field">
       <label for="answer-email">E-mail <span class="font-normal text-muted-foreground">· optional, to hear the date</span></label>
-      <input id="answer-email" name="email" type="email" autocomplete="email" maxlength="200" value="{{ mine.email }}">
+      <input id="answer-email" name="email" type="email" autocomplete="email" maxlength="200" value="{{ mine.email | escape }}">
     </div>
     <div id="answer-problems" aria-live="polite"></div>
   </div>

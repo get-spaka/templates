@@ -1,7 +1,7 @@
 {%- comment -%} What a booking answers (server/book.ts): the lesson, the day, and a link to add it to a calendar. {%- endcomment -%}
 <div class="booked grid gap-5 rounded-box bg-primary p-6 text-primary-content md:p-8" role="status">
   <p class="label">Booked</p>
-  <p class="call text-[clamp(2.75rem,6vw,4.5rem)]">See you {{ answer.day | split: "," | first }}{% if answer.name %}, {{ answer.name }}{% endif %}.</p>
+  <p class="call text-[clamp(2.75rem,6vw,4.5rem)]">See you {{ answer.day | split: "," | first }}{% if answer.name %}, {{ answer.name | escape }}{% endif %}.</p>
   <p class="text-[1.125rem]">{{ answer.lesson }}, {{ answer.day }} at {{ answer.time }}, for {{ answer.people }} {% if answer.people == 1 %}person{% else %}people{% endif %}. Meet at the orange van fifteen minutes before. We write the evening before with the call for the morning.</p>
   <div class="flex flex-wrap gap-3">
     <a href="{{ answer.calendar }}" class="btn btn-neutral">Add it to your calendar</a>

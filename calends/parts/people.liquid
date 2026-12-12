@@ -12,7 +12,7 @@
     {%- if who.size > 0 %}
     <ul class="flex flex-wrap gap-1.5">
       {%- for p in who %}
-      <li class="flex items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pr-2.5 pl-0.5 text-[0.8125rem]"><span class="grid size-6 place-items-center rounded-full bg-muted text-[0.625rem] font-semibold text-muted-foreground" aria-hidden="true">{{ p.initials }}</span>{{ p.name }}</li>
+      <li class="flex items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pr-2.5 pl-0.5 text-[0.8125rem]"><span class="grid size-6 place-items-center rounded-full bg-muted text-[0.625rem] font-semibold text-muted-foreground" aria-hidden="true">{{ p.initials | escape }}</span>{{ p.name | escape }}</li>
       {%- endfor %}
     </ul>
     {%- endif %}
