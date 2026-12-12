@@ -1,6 +1,6 @@
 {
   "id": "calends",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Calends",
   "description": "A date poll: the proposed dates on the month itself, each shaded by how many can come, the leading day ringed and said in words; yes, if need be or no for each date, a private link to change an answer, and the chosen date announced with Add to my calendar.",
   "category": "app",

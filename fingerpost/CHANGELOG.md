@@ -1,5 +1,11 @@
 # Fingerpost
 
+## 2.0.2
+
+### Patch Changes
+
+- fix: show what visitors type as text ([#27](https://github.com/get-spaka/templates/pull/27))
+
 ## 2.0.1
 
 - perf: each picture narrower than the screen says its width (sizes), so a phone or a laptop downloads a smaller copy.

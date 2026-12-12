@@ -1,5 +1,11 @@
 # Dowel
 
+## 2.0.3
+
+### Patch Changes
+
+- fix: show what visitors type as text ([#27](https://github.com/get-spaka/templates/pull/27))
+
 ## 2.0.2
 
 - fix: the tests tell apart the two people racing for the last place by their e-mail address, not by a first name that the waiting list's answer also shows in its stack.
