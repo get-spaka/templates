@@ -1,5 +1,11 @@
 # Calends
 
+## 1.0.1
+
+### Patch Changes
+
+- fix: show what visitors type as text, and link back only to the site's own pages ([#27](https://github.com/get-spaka/templates/pull/27))
+
 ## 1.0.0
 
 - feat: the first version: a date poll written with Basecoat, the proposed dates on the month shaded by how many can come, each day's count written and the leading day ringed, the lead said in words with its rule.

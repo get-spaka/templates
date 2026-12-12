@@ -1,5 +1,11 @@
 # Bunting
 
+## 1.0.2
+
+### Patch Changes
+
+- fix: show what visitors type as text ([#27](https://github.com/get-spaka/templates/pull/27))
+
 ## 1.0.1
 
 - fix: each row's take button is named by its visible word first.
